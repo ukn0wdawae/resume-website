@@ -8,10 +8,11 @@ import { badgeVariants } from '@/components/ui/badge'
 import Layout from '@/layouts/Layout.astro'
 import { Icon } from 'astro-icon/components'
 import { type CollectionEntry, getCollection } from 'astro:content'
+import type { PaginateFunction } from 'astro'
 import { SITE } from '@/consts'
 
 
-const blog = (await getCollection('blog')).filter((post) => !post.data.draft)
+const blog = (await getCollection('blog')).filter((post: CollectionEntry<'blog'>) => !post.data.draft)
 const { page } = Astro.props
 
 export async function getStaticPaths({
@@ -27,7 +28,7 @@ export async function getStaticPaths({
 }
 
 const postsByYear = page.data.reduce(
-  (acc: Record<string, CollectionEntry<'blog'>[]>, post) => {
+  (acc: Record<string, CollectionEntry<'blog'>[]>, post: CollectionEntry<'blog'>) => {
     const year = post.data.date.getFullYear().toString()
     ;(acc[year] ??= []).push(post)
     return acc
@@ -38,7 +39,7 @@ const postsByYear = page.data.reduce(
 const years = Object.keys(postsByYear).sort((a, b) => parseInt(b) - parseInt(a))
 
 const tags = blog
-  .flatMap((post) => post.data.tags)
+  .flatMap((post: CollectionEntry<'blog'>) => post.data.tags)
   .filter((tag, index, self) => self.indexOf(tag) === index)
 ---
 
@@ -66,7 +67,7 @@ const tags = blog
           <section class="flex flex-col gap-y-4">
             <div class="font-semibold">{year}</div>
             <ul class="not-prose flex flex-col gap-4">
-              {postsByYear[year].map((post) => (
+              {postsByYear[year].map((post: CollectionEntry<'blog'>) => (
                 <li>
                   <BlogCard entry={post} />
                 </li>
