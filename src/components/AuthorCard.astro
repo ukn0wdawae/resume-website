@@ -15,20 +15,19 @@ const {
   name,
   avatar,
   bio,
-  pronouns,
-  github,
-  twitter,
-  linkedin,
+  // github,
+  // twitter,
+  // linkedin,
   website,
-  mail,
+  // mail,
 } = author.data
 
 const socialLinks: SocialLink[] = [
   website && { href: website, label: 'Website' },
-  github && { href: github, label: 'GitHub' },
-  twitter && { href: twitter, label: 'Twitter' },
-  linkedin && { href: linkedin, label: 'LinkedIn' },
-  mail && { href: mail, label: 'Email' },
+  // github && { href: github, label: 'GitHub' },
+  // twitter && { href: twitter, label: 'Twitter' },
+  // linkedin && { href: linkedin, label: 'LinkedIn' },
+  // mail && { href: mail, label: 'Email' },
 ].filter(Boolean) as SocialLink[]
 ---
 
@@ -37,7 +36,7 @@ const socialLinks: SocialLink[] = [
 >
   <div class="flex flex-wrap gap-4">
     <Link
-      href={`/authors/${author.slug}`}
+      href={`/recreation/${author.slug}`}
       class={cn('block', linkDisabled && 'pointer-events-none')}
     >
       <AvatarComponent
@@ -56,11 +55,11 @@ const socialLinks: SocialLink[] = [
       <div>
         <div class="flex flex-wrap items-center gap-x-2">
           <h3 class="text-lg font-semibold">{name}</h3>
-          {
+          <!-- {
             pronouns && (
               <span class="text-sm text-muted-foreground">({pronouns})</span>
             )
-          }
+          } -->
         </div>
         <p class="text-sm text-muted-foreground">{bio}</p>
       </div>

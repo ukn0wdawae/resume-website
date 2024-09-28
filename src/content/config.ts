@@ -26,6 +26,7 @@ const blog = defineCollection({
       tags: z.array(z.string()).optional(),
       authors: z.array(z.string()).optional(),
       draft: z.boolean().optional(),
+      
     }),
 })
 
@@ -42,6 +43,7 @@ const authors = defineCollection({
     github: z.string().url().optional(),
     linkedin: z.string().url().optional(),
     discord: z.string().url().optional(),
+    
   }),
 })
 
@@ -57,6 +59,7 @@ const projects = defineCollection({
           'The image must be exactly 1200px × 630px for Open Graph requirements.',
       }),
       link: z.string().url(),
+      
     }),
 })
 

@@ -73,7 +73,7 @@ const blog = (await getCollection('blog'))
       </Card>
     </section>
     <section class="flex flex-col gap-y-4">
-      <h2 class="text-2xl font-bold">Latest posts</h2>
+      <h2 class="text-2xl font-bold">Latest Projects</h2>
       <ul class="not-prose flex flex-col gap-y-4">
         {
           blog.map((post) => (
@@ -85,10 +85,10 @@ const blog = (await getCollection('blog'))
       </ul>
       <div class="flex justify-center">
         <Link
-          href="/blog"
+          href="/projects"
           class={buttonVariants({ variant: 'ghost' }) + ' group'}
         >
-          See all posts <span
+          See all projects <span
             class="ml-1.5 transition-transform group-hover:translate-x-1"
             >&rarr;</span
           >

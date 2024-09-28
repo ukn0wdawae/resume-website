@@ -13,25 +13,25 @@ export type Link = {
 }
 
 export const SITE: Site = {
-  TITLE: 'astro-erudite',
+  TITLE: 'Manvith Reddy Dayam ',
   DESCRIPTION:
-    'astro-erudite is a opinionated, no-frills blogging template—built with Astro, Tailwind, and shadcn/ui.',
-  EMAIL: 'jason@enscribe.dev',
+    'Hey, Welcome to my Resume Page. Please feel free to contact me on the social media provided if you have any employement opportunities',
+  EMAIL: 'manvith10dayam@gmail.com',
   NUM_POSTS_ON_HOMEPAGE: 2,
-  POSTS_PER_PAGE: 3,
+  POSTS_PER_PAGE: 5,
   SITEURL: 'https://astro-erudite.vercel.app',
 }
 
 export const NAV_LINKS: Link[] = [
-  { href: '/blog', label: 'blog' },
-  { href: '/authors', label: 'authors' },
-  { href: '/about', label: 'about' },
-  { href: '/tags', label: 'tags' },
+  { href: '/academics', label: 'academics' },
+  { href: '/projects', label: 'projects' },
+  { href: '/recreation', label: 'recreation' },
+  { href: '/future', label: 'future' },
+  
 ]
 
 export const SOCIAL_LINKS: Link[] = [
-  { href: 'https://github.com/jktrn', label: 'GitHub' },
-  { href: 'https://twitter.com/enscry', label: 'Twitter' },
-  { href: 'jason@enscribe.dev', label: 'Email' },
-  { href: '/rss.xml', label: 'RSS' },
+  { href: 'https://github.com/ukn0wdawae', label: 'GitHub' },
+  { href: 'https://wa.me/+19044970999 ', label: 'Whatsapp' },
+  { href: 'manvith10dayam@gmail.com', label: 'Email' },
 ]

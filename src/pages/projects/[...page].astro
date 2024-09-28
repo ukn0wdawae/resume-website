@@ -1,4 +1,5 @@
 ---
+import FilterDropdown from '@/components/ui/filterdropdown'
 import BlogCard from '@/components/BlogCard.astro'
 import Breadcrumbs from '@/components/Breadcrumbs.astro'
 import Container from '@/components/Container.astro'
@@ -34,11 +35,11 @@ const postsByYear = page.data.reduce(
 const years = Object.keys(postsByYear).sort((a, b) => parseInt(b) - parseInt(a))
 ---
 
-<Layout title="Blog" description="Blog">
+<Layout title="Projects" description="Projects">
   <Container class="flex grow flex-col gap-y-6">
     <Breadcrumbs
       items={[
-        { label: 'Blog', href: '/blog', icon: 'lucide:archive' },
+        { label: 'Projects', href: '/projects', icon: 'lucide:archive' },
         { label: `Page ${page.currentPage}`, icon: 'lucide:folder-open' },
       ]}
     />
@@ -63,7 +64,7 @@ const years = Object.keys(postsByYear).sort((a, b) => parseInt(b) - parseInt(a))
     <PaginationComponent
       currentPage={page.currentPage}
       totalPages={page.lastPage}
-      baseUrl="/blog/"
+      baseUrl="/project/"
       client:load
     />
   </Container>

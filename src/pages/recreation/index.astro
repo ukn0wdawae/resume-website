@@ -8,9 +8,9 @@ import { getCollection } from 'astro:content'
 const authors = await getCollection('authors')
 ---
 
-<Layout title="Authors" description="A list of authors on this site.">
+<Layout title="Recreation" description="A list of my recreational acitivites">
   <Container class="flex flex-col gap-y-6">
-    <Breadcrumbs items={[{ label: 'Authors', icon: 'lucide:users' }]} />
+    <Breadcrumbs items={[{ label: 'Recreation', icon: 'lucide:person-standing' }]} />
     {
       authors.length > 0 ? (
         <ul class="not-prose flex flex-col gap-4">
