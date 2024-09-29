@@ -1,5 +1,18 @@
 import { defineCollection, z } from 'astro:content'
 
+const skills = defineCollection({
+  type: 'content',
+  schema: z.object({
+    title: z.string(),
+    items: z.array(
+      z.object({
+        name: z.string(),
+      }),
+    ),
+  }),
+})
+
+
 const blog = defineCollection({
   type: 'content',
   schema: ({ image }) =>
@@ -63,4 +76,4 @@ const projects = defineCollection({
     }),
 })
 
-export const collections = { blog, authors, projects }
+export const collections = { blog, authors, projects, skills }

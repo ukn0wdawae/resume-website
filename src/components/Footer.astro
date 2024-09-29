@@ -4,7 +4,7 @@ import { SOCIAL_LINKS } from '@/consts'
 import SocialIcons from './SocialIcons.astro'
 ---
 
-<footer class="py-4">
+<footer id= 'footer' class="py-4">
   <Container>
     <div
       class="flex flex-col items-center justify-end gap-y-2 sm:flex-row sm:justify-between"
@@ -15,7 +15,7 @@ import SocialIcons from './SocialIcons.astro'
         </p>
       </div> -->
       <div class="flex-grow"></div> <!-- Fills the space to push the social icons to the right -->
-      <div class = "justify-end">
+      <div id="socials" class = "justify-end">
       <SocialIcons links={SOCIAL_LINKS}/>
       </div>
     </div>

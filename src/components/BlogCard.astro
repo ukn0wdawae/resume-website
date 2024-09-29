@@ -5,9 +5,12 @@ import { Image } from 'astro:assets'
 import type { CollectionEntry } from 'astro:content'
 import Link from './Link.astro'
 
+
 type Props = {
   entry: CollectionEntry<'blog'>
 }
+
+
 
 const { entry } = Astro.props as {
   entry: CollectionEntry<'blog'>

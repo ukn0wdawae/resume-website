@@ -2,6 +2,7 @@
 import BlogCard from '@/components/BlogCard.astro'
 import Container from '@/components/Container.astro'
 import Link from '@/components/Link.astro'
+import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import {
   Card,
@@ -13,6 +14,13 @@ import {
 import { SITE } from '@/consts'
 import Layout from '@/layouts/Layout.astro'
 import { getCollection } from 'astro:content'
+import { getEntry } from 'astro:content';
+
+
+
+// Fetch the 'skills' entry
+const skillsData = await getEntry({ collection: 'skills', slug: 'skills' });
+const items = skillsData?.data.items || []; // Access the 'items' array from skills.md
 
 const blog = (await getCollection('blog'))
   .filter((post) => !post.data.draft)
@@ -25,53 +33,108 @@ const blog = (await getCollection('blog'))
     <section>
       <Card>
         <CardHeader>
-          <CardTitle className="text-3xl">er·u·dite</CardTitle>
-          <CardDescription
-            >/ˈer(y)əˌdīt/ &bull; <span class="font-semibold">adjective</span
-            ></CardDescription
-          >
+          <CardTitle className="text-3xl">Hallow! 🎉</CardTitle>
         </CardHeader>
         <CardContent>
           <p class="mb-2 text-sm text-muted-foreground">
-            astro-erudite is an opinionated, no-frills static blogging template
-            built with <Link
-              href="https://astro.build"
-              class="text-foreground"
-              external
-              underline>Astro</Link
-            >, <Link
-              href="https://tailwindcss.com"
-              class="text-foreground"
-              external
-              underline>Tailwind</Link
-            >, and <Link
-              href="https://ui.shadcn.com"
-              class="text-foreground"
-              external
-              underline>shadcn/ui</Link
-            >. Extraordinarily loosely based on the <Link
-              href="https://astro-micro.vercel.app/"
-              class="text-foreground"
-              external
-              underline>Astro Micro</Link
-            > theme.
+            No time like the <b class="text-foreground">present!</b> 🚀 The progress I see in today's world of engineering gives me such immense joy and unlimited motivation in the work I do. I hope someday my parents realize the passion I have for engineering and are proud that they brought me into this 🌍 😭
           </p>
-          <p class="text-sm text-muted-foreground">
-            To use this template, check out the <Link
-              href="https://github.com/jktrn/astro-erudite"
+         
+          <p class="mb-2 text-sm text-muted-foreground">
+            I have an undergraduate degree in Mechanical Engineering ⚙️ and I'm currently pursuing a master's degree in Computer Science 💻 . Listed in the <Link
+              href="./academics"
               class="text-foreground"
               underline
-              external>GitHub</Link
-            > repository. To learn more about why this template exists, read this
-            blog post: <Link
-              href="/blog/the-state-of-static-blogs"
+              >Academics</Link
+            > section are the various courses I've studied throughout the years. Please check them out 📖
+          </p>
+
+          <p class="mb-4 text-sm text-muted-foreground">
+            How annoying is it when a small little thing that you need fixed takes soo much time 😒. My <Link
+              href="./projects"
               class="text-foreground"
-              underline>The State of Static Blogs in 2024</Link
-            >.
+              underline
+              >Projects</Link
+            > 🛠️ bring back so many of these memories. 
+          </p>
+
+          <p class="text-sm text-muted-foreground">
+            Where would I be without all my friends and colleagues👥........<br/> You're welcome to reach out to me on <Link
+              href="#socials"
+              class="text-foreground"
+              underline
+              >Socials</Link
+            >📱for employment opportunities or if you want to work on any cool projects 🤝  
           </p>
         </CardContent>
       </Card>
     </section>
+    <section class="flex flex-col gap-y-4">
+      <h2 class="text-2xl font-bold">Skills</h2>
+      <div class="ml-5 mb-4 flex justify-between gap-4">
+        <!-- First Column -->
+        <ul class="not-prose flex flex-col gap-y-4 flex-1">
+          {items.slice(0, 4).map((item) => (
+      <li >
+        <Badge variant="secondary">{item.name}</Badge>
+        </li>
+    ))}
+        </ul>
+        
+        <!-- Second Column -->
+        <ul class="not-prose flex flex-col gap-y-4 flex-1">
+          {items.slice(0, 4).map((item) => (
+      <li>
+        <Badge variant="secondary">{item.name}</Badge>
+        </li>
+    ))}
+        </ul>
+
+        <!-- Third Column -->
+        <ul class="not-prose flex flex-col gap-y-4 flex-1">
+          {items.slice(0, 4).map((item) => (
+      <li>
+        <Badge variant="secondary">{item.name}</Badge>
+        </li>
+    ))}
+        </ul>
+
+        <!-- Fourth Column -->
+        <ul class="not-prose flex flex-col gap-y-4 flex-1">
+          {items.slice(0, 4).map((item) => (
+      <li>
+        <Badge variant="secondary">{item.name}</Badge>
+        </li>
+    ))}
+        </ul>
+      </div>
+      
+    </section>
+
+    <section class="flex flex-col gap-y-4">
+      <h2 class="text-2xl font-bold">Current Academics</h2>
+      <ul class="not-prose flex flex-col gap-y-4">
+        {
+          blog.map((post) => (
+            <li>
+              <BlogCard entry={post} />
+            </li>
+          ))
+        }
+      </ul>
+      <div class="flex justify-center">
+        <Link
+          href="/projects"
+          class={buttonVariants({ variant: 'ghost' }) + ' group'}
+        >
+          See all courses <span
+            class="ml-1.5 transition-transform group-hover:translate-x-1"
+            >&rarr;</span
+          >
+        </Link>
+      </div>
+    </section>
+
     <section class="flex flex-col gap-y-4">
       <h2 class="text-2xl font-bold">Latest Projects</h2>
       <ul class="not-prose flex flex-col gap-y-4">
@@ -95,5 +158,7 @@ const blog = (await getCollection('blog'))
         </Link>
       </div>
     </section>
+
+
   </Container>
 </Layout>
