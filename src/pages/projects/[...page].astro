@@ -7,6 +7,12 @@ import { SITE } from '@/consts'
 import Layout from '@/layouts/Layout.astro'
 import type { PaginateFunction } from 'astro'
 import { type CollectionEntry, getCollection } from 'astro:content'
+import Link from '@/components/Link.astro'
+import { badgeVariants } from '@/components/ui/badge'
+import { Icon } from 'astro-icon/components'
+
+const blog = (await getCollection('blog')).filter((post: CollectionEntry<'blog'>) => !post.data.draft)
+const { page } = Astro.props
 
 export async function getStaticPaths({
   paginate,
@@ -20,7 +26,6 @@ export async function getStaticPaths({
   )
 }
 
-const { page } = Astro.props
 
 const postsByYear = page.data.reduce(
   (acc: Record<string, CollectionEntry<'blog'>[]>, post: CollectionEntry<'blog'>) => {
@@ -32,6 +37,11 @@ const postsByYear = page.data.reduce(
 )
 
 const years = Object.keys(postsByYear).sort((a, b) => parseInt(b) - parseInt(a))
+
+const tags = blog
+  .flatMap((post: CollectionEntry<'blog'>) => post.data.tags)
+  .filter((tag, index, self) => self.indexOf(tag) === index)
+
 ---
 
 <Layout title="Projects" description="Projects">
@@ -39,10 +49,23 @@ const years = Object.keys(postsByYear).sort((a, b) => parseInt(b) - parseInt(a))
     <Breadcrumbs
       items={[
         { label: 'Projects', href: '/projects', icon: 'lucide:archive' },
-        { label: `Page ${page.currentPage}`, icon: 'lucide:folder-open' },
+        // { label: `Page ${page.currentPage}`, icon: 'lucide:folder-open' },
       ]}
     />
-
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-wrap gap-2">
+        {
+          tags.map((tag) => (
+            <Link
+              href={`/projects/${tag}`}
+              class={badgeVariants({ variant: 'secondary' })}
+            >
+              <Icon name="lucide:hash" class="size-3 -translate-x-0.5" />
+              {tag}
+            </Link>
+          ))
+        }
+      </div>
     <div class="flex min-h-[calc(100vh-18rem)] flex-col gap-y-8">
       {
         years.map((year) => (

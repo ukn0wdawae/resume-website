@@ -1,7 +1,7 @@
 ---
 import Breadcrumbs from '@/components/Breadcrumbs.astro'
 import PaginationComponent from '@/components/ui/pagination'
-import BlogCard from '@/components/BlogCard.astro'
+import AcademicsCard from '@/components/AcademicsCard.astro'
 import Container from '@/components/Container.astro'
 import Link from '@/components/Link.astro'
 import { badgeVariants } from '@/components/ui/badge'
@@ -12,7 +12,7 @@ import type { PaginateFunction } from 'astro'
 import { SITE } from '@/consts'
 
 
-const blog = (await getCollection('blog')).filter((post: CollectionEntry<'blog'>) => !post.data.draft)
+const academics = (await getCollection('academics')).filter((post: CollectionEntry<'academics'>) => !post.data.draft)
 const { page } = Astro.props
 
 export async function getStaticPaths({
@@ -20,7 +20,7 @@ export async function getStaticPaths({
 }: {
   paginate: PaginateFunction
 }) {
-  const allPosts = await getCollection('blog', ({ data }) => !data.draft)
+  const allPosts = await getCollection('academics', ({ data }) => !data.draft)
   return paginate(
     allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()),
     { pageSize: SITE.POSTS_PER_PAGE },
@@ -28,7 +28,7 @@ export async function getStaticPaths({
 }
 
 const postsByYear = page.data.reduce(
-  (acc: Record<string, CollectionEntry<'blog'>[]>, post: CollectionEntry<'blog'>) => {
+  (acc: Record<string, CollectionEntry<'academics'>[]>, post: CollectionEntry<'academics'>) => {
     const year = post.data.date.getFullYear().toString()
     ;(acc[year] ??= []).push(post)
     return acc
@@ -38,12 +38,12 @@ const postsByYear = page.data.reduce(
 
 const years = Object.keys(postsByYear).sort((a, b) => parseInt(b) - parseInt(a))
 
-const tags = blog
-  .flatMap((post: CollectionEntry<'blog'>) => post.data.tags)
+const tags = academics
+  .flatMap((post: CollectionEntry<'academics'>) => post.data.tags)
   .filter((tag, index, self) => self.indexOf(tag) === index)
 ---
 
-<Layout title="Tags" description="A list of all tags used in project posts">
+<Layout title="Academics" description="A list of all courses I've taken.">
   <Container class="flex flex-col gap-y-6">
     <Breadcrumbs items={[{ label: 'Academics', icon: 'lucide:graduation-cap' }]} />
 
@@ -67,9 +67,9 @@ const tags = blog
           <section class="flex flex-col gap-y-4">
             <div class="font-semibold">{year}</div>
             <ul class="not-prose flex flex-col gap-4">
-              {postsByYear[year].map((post: CollectionEntry<'blog'>) => (
+              {postsByYear[year].map((post: CollectionEntry<'academics'>) => (
                 <li>
-                  <BlogCard entry={post} />
+                  <AcademicsCard entry={post} />
                 </li>
               ))}
             </ul>

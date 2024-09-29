@@ -9,7 +9,7 @@ import { getCollection } from 'astro:content'
 const projects = await getCollection('projects')
 ---
 
-<Layout title="Future Work" description={SITE.DESCRIPTION}>
+<Layout title="Future Work" description="Projects I'm currently working on">
   <Container class="flex flex-col gap-y-6">
     <Breadcrumbs items={[{ label: 'Future', icon: 'lucide:sun' }]} />
 

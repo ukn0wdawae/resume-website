@@ -1,12 +1,13 @@
 ---
-import BlogCard from '@/components/BlogCard.astro'
+import AcademicsCard from '@/components/AcademicsCard.astro'
 import Breadcrumbs from '@/components/Breadcrumbs.astro'
 import Container from '@/components/Container.astro'
 import Layout from '@/layouts/Layout.astro'
 import { Icon } from 'astro-icon/components'
 import { type CollectionEntry, getCollection } from 'astro:content'
 
-type BlogPost = CollectionEntry<'blog'>
+
+type BlogPost = CollectionEntry<'academics'>
 
 type Props = {
   tag: string
@@ -16,7 +17,7 @@ type Props = {
 const { tag, posts } = Astro.props
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog')
+  const posts = await getCollection('academics')
   const tags = posts.flatMap((post) => post.data.tags || [])
   const uniqueTags = Array.from(
     new Set(tags.filter((tag): tag is string => typeof tag === 'string')),
@@ -33,8 +34,8 @@ export async function getStaticPaths() {
 ---
 
 <Layout
-  title={`Posts tagged with "${tag}"`}
-  description={`A collection of posts tagged with ${tag}.`}
+  title={`Academics tagged with "${tag}"`}
+  description={`A collection of academics tagged with ${tag}.`}
 >
   <Container class="flex flex-col gap-y-6">
     <Breadcrumbs
@@ -58,7 +59,7 @@ export async function getStaticPaths() {
             <div>
               <ul class="not-prose flex flex-col gap-4">
                 <li>
-                  <BlogCard entry={post} />
+                  <AcademicsCard entry={post} />
                 </li>
               </ul>
             </div>
