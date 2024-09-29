@@ -1,27 +1,38 @@
 ---
+import AcademicsCard from '@/components/AcademicsCard.astro'
 import BlogCard from '@/components/BlogCard.astro'
 import Container from '@/components/Container.astro'
 import Link from '@/components/Link.astro'
-import { Badge } from '@/components/ui/badge'
+import { badgeVariants } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
-import {SwitchButton} from '@/components/ui/switch-button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { SITE } from '@/consts'
 import Layout from '@/layouts/Layout.astro'
-import { getCollection, getEntry } from 'astro:content'
+import { getCollection } from 'astro:content'
+import { Badge } from '@/components/ui/badge'
 
-// Fetch the 'skills' entry
-const skillsData = await getEntry({ collection: 'skills', slug: 'skills' })
-const items = skillsData?.data.items || [] // Access the 'items' array from skills.md
 
 const blog = (await getCollection('blog'))
   .filter((post) => !post.data.draft)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE)
+
+const academics = (await getCollection('academics'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+
+// Extract tags from blog and academic posts
+const blogTags = blog
+  .flatMap((post) => post.data.tags || [])
+  .filter((tag, index, self) => self.indexOf(tag) === index) // Remove duplicates
+
+const academicTags = academics
+  .flatMap((post) => post.data.tags || [])
+  .filter((tag, index, self) => self.indexOf(tag) === index) // Remove duplicates
 ---
 
 <Layout title="Home" description={SITE.DESCRIPTION}>
-  <Container class="flex flex-col gap-y-6">
+  <Container class="flex flex-col gap-y-14">
+    
     <section>
       <Card>
         <CardHeader>
@@ -66,70 +77,70 @@ const blog = (await getCollection('blog'))
         </CardContent>
       </Card>
     </section>
+
     <section class="mb-4 flex flex-col gap-y-4">
-      <h2 class="text-2xl font-bold">Skills</h2>
-      <SwitchButton />
-      <div class="mt-4 flex justify-between gap-4">
-        <!-- First Column -->
-        <ul class="not-prose flex flex-1 flex-col gap-y-4">
-          {
-            items.slice(0, 4).map((item) => (
-              <li>
-                <Badge variant="secondary">{item.name}</Badge>
-              </li>
-            ))
-          }
-        </ul>
+  <h2 class="text-2xl font-bold">Skills</h2>
 
-        <!-- Second Column -->
-        <ul class="not-prose flex flex-1 flex-col gap-y-4">
-          {
-            items.slice(0, 4).map((item) => (
-              <li>
-                <Badge variant="secondary">{item.name}</Badge>
-              </li>
-            ))
-          }
-        </ul>
-
-        <!-- Third Column -->
-        <ul class="not-prose flex flex-1 flex-col gap-y-4">
-          {
-            items.slice(0, 4).map((item) => (
-              <li>
-                <Badge variant="secondary">{item.name}</Badge>
-              </li>
-            ))
-          }
-        </ul>
-
-        <!-- Fourth Column -->
-        <ul class="not-prose flex flex-1 flex-col gap-y-4">
-          {
-            items.slice(0, 4).map((item) => (
-              <li>
-                <Badge variant="secondary">{item.name}</Badge>
-              </li>
-            ))
-          }
-        </ul>
+  <!-- switch toggle -->
+  <!-- <div class="flex justify-center">
+    <label class="inline-flex cursor-pointer items-center">
+      <input type="checkbox" value="" class="peer sr-only" />
+      <span class="mr-3 text-sm font-medium text-gray-900 dark:text-gray-300 ml-0">Academics</span>
+      <div
+        id="switch"
+        class="peer relative h-6 w-11 rounded-full bg-blue-800 after:absolute after:start-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-red-800 peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-white rtl:peer-checked:after:-translate-x-full dark:border-gray-600 dark:peer-focus:ring-black"
+      >
       </div>
-    </section>
+      <span class="ms-3 mr-5 text-sm font-medium text-gray-900 dark:text-gray-300">Projects</span>
+    </label>
+  </div> -->
+  <!-- End switch toggle -->
+
+  
+  <!-- <div class="flex flex-row flex-wrap justify-between gap-8">  -->
+
+
+  <div id="academictags" class="mt-4 flex flex-wrap justify-start items-center gap-8">
+  {
+          academicTags.map((tag) => (
+            <Link
+              href={`/academics/${tag}`}
+              class={badgeVariants({ variant: 'secondary' })}
+            >
+              <Badge variant="secondary">{tag}</Badge>
+            </Link>
+          ))
+        }
+
+    {
+      blogTags.map((item) => (
+          <Link
+              href={`/projects/${item}`}
+              class={badgeVariants({ variant: 'secondary' })}
+            >
+          <Badge variant="secondary">{item}</Badge>
+          </Link>
+      
+      ))
+    }
+  </div>
+  </div>
+</section>
 
     <section class="flex flex-col gap-y-4">
       <h2 class="text-2xl font-bold">Current Academics</h2>
       <ul class="not-prose flex flex-col gap-y-4">
         {
-          blog.map((post) => (
+          academics.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE).map((post) => (
             <li>
-              <BlogCard entry={post} />
+              <AcademicsCard entry={post} />
             </li>
           ))
         }
       </ul>
       <div class="flex justify-center">
         <Link
-          href="/projects"
+          href="/academics"
           class={buttonVariants({ variant: 'ghost' }) + ' group'}
         >
           See all courses <span
@@ -144,7 +155,7 @@ const blog = (await getCollection('blog'))
       <h2 class="text-2xl font-bold">Latest Projects</h2>
       <ul class="not-prose flex flex-col gap-y-4">
         {
-          blog.map((post) => (
+          blog.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE).map((post) => (
             <li>
               <BlogCard entry={post} />
             </li>
@@ -164,4 +175,63 @@ const blog = (await getCollection('blog'))
       </div>
     </section>
   </Container>
+  
+  <script >
+    
+    // import { isOpen } from '../components/utils/store'
+
+    // // Set initial state
+    // if (isOpen.get()) {
+    //   document.getElementById('academictags').style.display = 'none'
+    //   document.getElementById('blogtags').style.display = 'flex'
+    // }
+    // // Set the store to true when the button is clicked
+    // function openDialog() {
+    //   isOpen.set(!isOpen.get())
+    // }
+
+    // // Add an event listener to the button
+    // document
+    //   .getElementById('switch')
+    //   .addEventListener('click', () => openDialog())
+
+    // isOpen.subscribe((open) => {
+    //   if (open) {
+    //     document.getElementById('academictags').style.display = 'none'
+    //     document.getElementById('blogtags').style.display = 'flex'
+    //   } else {
+    //     document.getElementById('blogtags').style.display = 'none'
+    //     document.getElementById('academictags').style.display = 'flex'
+    //   }
+    // })
+    // import { isOpen } from '../components/utils/store';
+
+    // // Initialize the state of the tags based on the value of isOpen
+    // function initializeTags() {
+    //   const isCurrentlyOpen = isOpen.get();
+    //   document.getElementById('academictags').style.display = isCurrentlyOpen ? 'none' : 'flex';
+    //   document.getElementById('blogtags').style.display = isCurrentlyOpen ? 'flex' : 'none';
+    //   document.getElementById('switch').checked = isCurrentlyOpen;
+    // }
+
+    // // Toggle the visibility of the tags based on the switch value
+    // function toggleTags() {
+    //   isOpen.set(!isOpen.get());
+    // }
+
+    // // Attach event listener to the switch
+    // function attachSwitchListener() {
+    //   document.getElementById('switch').addEventListener('click', toggleTags);
+    // }
+
+    // // Reinitialize when navigating back to this page
+    // document.addEventListener('astro:page-load', () => {
+    //   initializeTags();
+    //   attachSwitchListener();
+    // });
+
+    // // Also initialize immediately when the page is loaded directly
+    // initializeTags();
+    // attachSwitchListener();
+  </script>
 </Layout>
