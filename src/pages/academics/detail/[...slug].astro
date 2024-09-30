@@ -3,6 +3,7 @@ import Breadcrumbs from '@/components/Breadcrumbs.astro'
 import Container from '@/components/Container.astro'
 // import PostNavigation from '@/components/PostNavigation.astro'
 import TableOfContents from '@/components/TableOfContents.astro'
+import { badgeVariants } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import Layout from '@/layouts/Layout.astro'
 import { formatDate } from '@/lib/utils'
@@ -121,11 +122,11 @@ const { Content, headings } = await post.render()
           </div>
         </div>
         <div class="mt-4 flex flex-wrap justify-center gap-2">
-          <!-- {
+          {
             post.data.tags && post.data.tags.length > 0 ? (
               post.data.tags.map((tag) => (
                 <a
-                  href={`/tags/${tag}`}
+                  href={`/academics/${tag}`}
                   class={badgeVariants({ variant: 'secondary' })}
                 >
                   <Icon name="lucide:hash" class="size-3 -translate-x-0.5" />
@@ -137,7 +138,7 @@ const { Content, headings } = await post.render()
                 No tags available
               </span>
             )
-          } -->
+          }
         </div>
       </div>
 

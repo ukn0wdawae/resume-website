@@ -3,6 +3,7 @@ import Link from '@/components/Link.astro'
 import { buttonVariants } from '@/components/ui/button'
 import type { Link as SocialLink } from '@/consts'
 import { cn } from '@/lib/utils'
+import { InstagramLogoIcon } from '@radix-ui/react-icons'
 import { Icon } from 'astro-icon/components'
 
 interface Props {
@@ -16,7 +17,8 @@ const iconMap = {
   Website: 'lucide:globe',
   GitHub: 'lucide:github',
   Email: 'lucide:mail',
-  Whatsapp: 'lucide:message-circle'
+  Whatsapp: 'lucide:message-circle',
+  Instagram: 'lucide:instagram'
 }
 
 const getSocialLink = ({ href, label }: SocialLink) => ({

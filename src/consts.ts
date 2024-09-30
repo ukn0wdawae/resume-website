@@ -32,6 +32,7 @@ export const NAV_LINKS: Link[] = [
 
 export const SOCIAL_LINKS: Link[] = [
   { href: 'https://github.com/ukn0wdawae', label: 'GitHub' },
-  { href: 'https://wa.me/+19044970999 ', label: 'Whatsapp' },
+  // { href: 'https://wa.me/+19044970999 ', label: 'Whatsapp' },
   { href: 'manvith10dayam@gmail.com', label: 'Email' },
+  { href: 'https://www.instagram.com/manvithdayam/', label: 'Instagram' },
 ]
