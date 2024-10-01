@@ -12,7 +12,7 @@ type Props = {
 const { href, external, class: className, underline, ...rest } = Astro.props
 ---
 
-<a
+<a 
   href={href}
   target={external ? '_blank' : '_self'}
   class={cn(
