@@ -69,7 +69,7 @@ const blog = defineCollection({
       tags: z.array(z.string()).optional(),
       authors: z.array(z.string()).optional(),
       draft: z.boolean().optional(),
-      
+      url: z.string().url().optional(),
     }),
 })
 
@@ -78,6 +78,7 @@ const authors = defineCollection({
   schema: z.object({
     name: z.string(),
     pronouns: z.string().optional(),
+    tags: z.array(z.string()).optional(),
     avatar: z.string().url(),
     bio: z.string().optional(),
     mail: z.string().email().optional(),

@@ -8,13 +8,16 @@ import Link from './Link.astro'
 
 type Props = {
   entry: CollectionEntry<'blog'>
+  showTags?: boolean 
 }
 
+// Destructure the props
+const { entry, showTags = true } = Astro.props as Props // Set default to true for showTags
 
-
-const { entry } = Astro.props as {
-  entry: CollectionEntry<'blog'>
-}
+// Set the href conditionally based on showTags
+const linkHref = showTags
+  ? `/academics/detail/${entry.slug}` // Default href when tags are shown
+  : `${entry.data.url}` // Custom href when tags are hidden
 
 const formattedDate = formatDate(entry.data.date)
 ---

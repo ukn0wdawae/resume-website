@@ -18,12 +18,18 @@ const academics = (await getCollection('academics'))
   .filter((post) => !post.data.draft)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 
+const authors = (await getCollection('authors'))
+
 // Extract tags from blog and academic posts
 const blogTags = blog
   .flatMap((post) => post.data.tags || [])
   .filter((tag, index, self) => self.indexOf(tag) === index) // Remove duplicates
 
 const academicTags = academics
+  .flatMap((post) => post.data.tags || [])
+  .filter((tag, index, self) => self.indexOf(tag) === index) // Remove duplicates
+
+const authorTags = authors
   .flatMap((post) => post.data.tags || [])
   .filter((tag, index, self) => self.indexOf(tag) === index) // Remove duplicates
 ---
@@ -97,7 +103,6 @@ const academicTags = academics
       <!-- <div class="flex flex-row flex-wrap justify-between gap-8">  -->
 
       <div
-        id="academictags"
         class="mt-4 flex flex-wrap items-center justify-start gap-8"
       >
       {
@@ -114,6 +119,16 @@ const academicTags = academics
           academicTags.map((tag) => (
             <Link
               href={`/academics/${tag}`}
+              class={badgeVariants({ variant: 'secondary' })}
+            >
+              <Badge variant="secondary">{tag}</Badge>
+            </Link>
+          ))
+        }
+        {
+          authorTags.map((tag) => (
+            <Link
+              href={`/recreation`}
               class={badgeVariants({ variant: 'secondary' })}
             >
               <Badge variant="secondary">{tag}</Badge>
@@ -176,60 +191,4 @@ const academicTags = academics
   </Container>
 </Layout>
 
-<script>
-  // import { isOpen } from '../components/utils/store'
 
-  // // Set initial state
-  // if (isOpen.get()) {
-  //   document.getElementById('academictags').style.display = 'none'
-  //   document.getElementById('blogtags').style.display = 'flex'
-  // }
-  // // Set the store to true when the button is clicked
-  // function openDialog() {
-  //   isOpen.set(!isOpen.get())
-  // }
-
-  // // Add an event listener to the button
-  // document
-  //   .getElementById('switch')
-  //   .addEventListener('click', () => openDialog())
-
-  // isOpen.subscribe((open) => {
-  //   if (open) {
-  //     document.getElementById('academictags').style.display = 'none'
-  //     document.getElementById('blogtags').style.display = 'flex'
-  //   } else {
-  //     document.getElementById('blogtags').style.display = 'none'
-  //     document.getElementById('academictags').style.display = 'flex'
-  //   }
-  // })
-  // import { isOpen } from '../components/utils/store';
-
-  // // Initialize the state of the tags based on the value of isOpen
-  // function initializeTags() {
-  //   const isCurrentlyOpen = isOpen.get();
-  //   document.getElementById('academictags').style.display = isCurrentlyOpen ? 'none' : 'flex';
-  //   document.getElementById('blogtags').style.display = isCurrentlyOpen ? 'flex' : 'none';
-  //   document.getElementById('switch').checked = isCurrentlyOpen;
-  // }
-
-  // // Toggle the visibility of the tags based on the switch value
-  // function toggleTags() {
-  //   isOpen.set(!isOpen.get());
-  // }
-
-  // // Attach event listener to the switch
-  // function attachSwitchListener() {
-  //   document.getElementById('switch').addEventListener('click', toggleTags);
-  // }
-
-  // // Reinitialize when navigating back to this page
-  // document.addEventListener('astro:page-load', () => {
-  //   initializeTags();
-  //   attachSwitchListener();
-  // });
-
-  // // Also initialize immediately when the page is loaded directly
-  // initializeTags();
-  // attachSwitchListener();
-</script>
