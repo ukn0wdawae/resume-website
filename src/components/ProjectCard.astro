@@ -14,7 +14,6 @@ const { project } = Astro.props
 <div
   class="overflow-hidden rounded-xl border transition-colors duration-300 ease-in-out hover:bg-secondary/50"
 >
-  <Link href={project.data.link} class="block" external>
     <Image
       src={project.data.image}
       alt={project.data.name}
@@ -37,5 +36,4 @@ const { project } = Astro.props
         }
       </div>
     </div>
-  </Link>
 </div>
