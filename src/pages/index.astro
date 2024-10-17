@@ -114,16 +114,6 @@ const authorTags = authors
           ))
         }
         {
-          academicTags.map((tag) => (
-            <Link
-              href={`/academics/${tag}`}
-              class={badgeVariants({ variant: 'secondary' })}
-            >
-              <Badge variant="secondary">{tag}</Badge>
-            </Link>
-          ))
-        }
-        {
           authorTags.map((tag) => (
             <Link
               href={`/recreation`}
