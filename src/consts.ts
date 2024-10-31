@@ -26,8 +26,7 @@ export const NAV_LINKS: Link[] = [
   { href: '/academics', label: 'academics' },
   { href: '/projects', label: 'projects' },
   // { href: '/recreation', label: 'recreation' },
-  { href: '/future', label: 'future' },
-  
+  { href: '/future', label: 'future' }
 ]
 
 export const SOCIAL_LINKS: Link[] = [
@@ -38,7 +37,5 @@ export const SOCIAL_LINKS: Link[] = [
   },
   // { href: 'https://wa.me/+19044970999 ', label: 'Whatsapp' },
   { href: 'https://www.instagram.com/manvithdayam/', label: 'Instagram' },
-  { href: 'manvith10dayam@gmail.com', label: 'Email' },
-
-  ,
+  { href: 'manvith10dayam@gmail.com', label: 'Email' }
 ]
