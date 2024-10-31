@@ -13,9 +13,9 @@ const badgeVariants = cva(
         secondary:
           'border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80',
         destructive:
-          'border-transparent bg-destructive text-destructive-foreground shadow hover:bg-destructive/80',
+          'border-transparent bg-red-950 text-destructive-foreground shadow hover:bg-secondary/80',
         outline: 'text-foreground',
-      
+        academics: 'border-transparent bg-purple-950 text-secondary-foreground shadow hover:bg-secondary/80',
       },
     },
     defaultVariants: {
@@ -32,7 +32,10 @@ export interface BadgeProps
 
 function Badge({ className, variant, showHash = true, ...props }: BadgeProps) {
   return (
-    <div className={cn(badgeVariants({ variant }), className)} {...props}>
+    <div
+      className={cn(badgeVariants({ variant }), className)}
+      {...props}
+    >
       {showHash && <Hash className="size-3 -translate-x-0.5" />}
       {props.children}
     </div>

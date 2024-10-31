@@ -22,6 +22,7 @@ const academics = defineCollection({
           60,
           'Title should be 60 characters or less for optimal Open Graph display.',
         ),
+      linkOpen: z.boolean().default(false),
       description: z
         .string()
         .max(
@@ -53,6 +54,7 @@ const blog = defineCollection({
           60,
           'Title should be 60 characters or less for optimal Open Graph display.',
         ),
+      linkOpen: z.boolean().default(false),
       description: z
         .string()
         .max(

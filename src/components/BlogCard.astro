@@ -16,18 +16,19 @@ const { entry, showTags = true } = Astro.props as Props // Set default to true f
 
 // Set the href conditionally based on showTags
 const linkHref = showTags
-  ? `/academics/detail/${entry.slug}` // Default href when tags are shown
+  ? `/projects/detail/${entry.slug}` // Default href when tags are shown
   : `${entry.data.url}` // Custom href when tags are hidden
 
 const formattedDate = formatDate(entry.data.date)
 ---
 
 
-<div
+{
+  entry.data.linkOpen ? (<div
   class="not-prose rounded-xl border p-4 transition-colors duration-300 ease-in-out hover:bg-secondary/50"
 >
   <Link
-    href={`/projects/detail/${entry.slug}`}
+    href={linkHref}
     class="flex flex-col gap-4 sm:flex-row"
   >
     {
@@ -67,3 +68,44 @@ const formattedDate = formatDate(entry.data.date)
     </div>
   </Link>
 </div>
+  ) : (
+    <div
+  class="not-prose rounded-xl border p-4 transition-colors duration-300 ease-in-out "
+>
+    <div class="flex flex-col gap-4 sm:flex-row">
+    {
+      entry.data.image && (
+        <div class="max-w-[200px] sm:flex-shrink-0">
+          <Image
+            src={entry.data.image}
+            alt={entry.data.title}
+            width={1200}
+            height={630}
+            class="object-cover"
+          />
+        </div>
+      )
+    }
+    <div class="flex-grow">
+      <h3 class="mb-1 text-lg font-semibold">
+        {entry.data.title}
+      </h3>
+      <p class="mb-2 text-sm text-muted-foreground">
+        {entry.data.description}
+      </p>
+      <div
+        class="mb-2 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground"
+      >
+        <span>{formattedDate}</span> <!-- Keep only the date -->
+      </div>
+      { showTags && entry.data.tags && (
+        <div class="flex flex-wrap gap-2">
+          {entry.data.tags.map((tag) => (
+            <Badge variant="secondary">{tag}</Badge>
+          ))}
+        </div>
+      )}
+    </div>
+    </div>
+    </div>
+    )}
