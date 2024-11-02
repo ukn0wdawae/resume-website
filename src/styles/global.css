@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Set max height and make the sidebar scrollable */
+/* #toc-container {
+  max-height: calc(80vh - 4rem); /* Limits height to 80% of viewport height with padding */
+  /*overflow-y: auto; /* Enables vertical scrolling */
+/*} */
+
 @font-face {
   font-family: 'Geist';
   src: url('/fonts/GeistVF.woff2') format('woff2');
