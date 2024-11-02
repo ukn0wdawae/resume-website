@@ -99,7 +99,7 @@ plt.ylabel('Loss')
 plt.legend()
 plt.show()
 
-  ```
+```
 
 ## Model Architecture
 
@@ -161,7 +161,7 @@ A ConvLSTM (Convolutional Long Short-Term Memory) model, developed to capture sp
 
 ConvLSTM models have been effective in handling sequences of spatial data. For example, Hou et al. (2022) demonstrated that a CNN-LSTM model, separating spatial and temporal components, was an effective predictor of hourly air temperature in China from 2000-2020.
 
-```python title="_CNN_Modified.py" caption="ConvLSTM Model" showLineNumbers
+```python title="_CNN_Modified.py" caption="" showLineNumbers
   # Reshape the data for ConvLSTM
 X_train = X_train[:, np.newaxis, :, :, :]
 Y_train = Y_train[:, np.newaxis, :, :, :]
@@ -504,7 +504,7 @@ Although increasing the number of filters beyond (128, 128, 128) led to improved
 it came at the cost of significantly higher training time. This trade-off between performance and
 training time needs careful consideration depending on the application's requirements.
 
-## Findings
+## Observations 
 The experiments with the ConvLSTM model revealed that balancing the number of filters, batch
 size, and learning rate is crucial for optimizing performance. While higher filter counts and
 learning rates can improve accuracy and reduce errors, they also increase training time.
@@ -523,8 +523,6 @@ Factors such as data distribution, underlying trends, and the complexity of temp
 can vary significantly between variables, impacting the model's ability to perform well in a
 general manner.
 
-
-# Conclusions
 The evaluation metrics are not the sole indicator of which algorithm is better. Even though the
 training loss curve and the error metrics were better for our new model on dataset variable
 TMP_prl (the one finally used in the paper), evaluation on another metric TMP_2m gave a
@@ -538,9 +536,62 @@ ConvLSTM’s performance did not change much for this new dataset variable, so u
 original variable as intended here as well. Hence, the hypothesis that ConvLSTM would show
 comparable performance to CNN has failed.
 
-Some possible next steps could be exploring Batch Normalization with higher learning rates and
-finetuning more parameters if the results seem to improve, trying different kinds of layers in the
-model, experimenting with different combinations of activation functions.
+
+# Future
+
+- (Not completed) Making a Spherical CNN to take into account the 3D nature of weather physics, and trying to include numerical methods of fluid dynamics into the model for better predictions. 
+
+```python title="scnn.py" caption="" showLineNumbers
+
+# Install s2cnn library for spherical convolutions
+!pip install s2cnn
+
+import torch
+import torch.nn as nn
+from s2cnn import S2Convolution, SO3Convolution
+
+# Define the spherical CNN model
+class SphericalCNN(nn.Module):
+    def __init__(self):
+        super(SphericalCNN, self).__init__()
+        # Spherical convolutional layers
+        self.s2conv1 = S2Convolution(nfeature_in=1, nfeature_out=32, b_in=30, b_out=20)
+        self.s2conv2 = S2Convolution(nfeature_in=32, nfeature_out=64, b_in=20, b_out=10)
+        self.s2conv3 = S2Convolution(nfeature_in=64, nfeature_out=128, b_in=10, b_out=5)
+        self.s2conv4 = S2Convolution(nfeature_in=128, nfeature_out=256, b_in=5, b_out=3)
+
+        # Fully connected layers
+        self.fc1 = nn.Linear(256 * 3 * 3, 64)
+        self.fc2 = nn.Linear(64, 1)
+
+        # Pooling and dropout layers
+        self.pool = nn.MaxPool1d(kernel_size=2, stride=2)
+        self.dropout = nn.Dropout(p=0.3)
+
+    def forward(self, x):
+        # Pass through spherical convolutions, activation, and pooling
+        x = self.pool(nn.functional.relu(self.s2conv1(x)))
+        x = self.pool(nn.functional.relu(self.s2conv2(x)))
+        x = self.pool(nn.functional.relu(self.s2conv3(x)))
+        x = self.pool(nn.functional.relu(self.s2conv4(x)))
+
+        # Flatten and pass through fully connected layers
+        x = x.view(x.size(0), -1)
+        x = nn.functional.relu(self.fc1(x))
+        x = self.dropout(x)
+        x = self.fc2(x)
+        return x
+
+# Instantiate model, define loss and optimizer
+model = SphericalCNN()
+criterion = nn.MSELoss()
+optimizer = torch.optim.Adam(model.parameters(), lr=1e-4)
+
+print(model)
+
+
+```
+
 
 # Refernces 
 
