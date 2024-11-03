@@ -6,3 +6,361 @@ tags: [ 'physics-simulation', 'CAD']
 image: './cd-nozzle.jpg'
 linkOpen: true
 ---
+
+# List of Symbols
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left;">NAME</th>
+      <th style="text-align: left;">SYMBOL</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left;">Chord length of hydrofoil, m</td>
+      <td style="text-align: left;"><i>c</i></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Reynold’s number based on chord length</td>
+      <td style="text-align: left;"><i>Re</i></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Area of hydrofoil, m<sup>2</sup></td>
+      <td style="text-align: left;"><i>A</i></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Lift coefficient</td>
+      <td style="text-align: left;"><i>c<sub>l</sub></i></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Drag coefficient</td>
+      <td style="text-align: left;"><i>c<sub>d</sub></i></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Pressure coefficient</td>
+      <td style="text-align: left;"><i>c<sub>p</sub></i></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Reynold’s averaged velocity, m/s</td>
+      <td style="text-align: left;"><i>u<sub>i</sub></i></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Freestream velocity, m/s</td>
+      <td style="text-align: left;"><i>U<sub>&infin;</sub></i></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Local static pressure, Pa</td>
+      <td style="text-align: left;"><i>p</i></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Vapor pressure of liquid, Pa</td>
+      <td style="text-align: left;"><i>p<sub>v</sub></i></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Freestream pressure, Pa</td>
+      <td style="text-align: left;"><i>p<sub>&infin;</sub></i></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Evaporation rate, kg/(m<sup>3</sup> s)</td>
+      <td style="text-align: left;"><i>R<sub>e</sub></i></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Condensation rate, kg/(m<sup>3</sup> s)</td>
+      <td style="text-align: left;"><i>R<sub>c</sub></i></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Angle of attack, °</td>
+      <td style="text-align: left;">&alpha;</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Cavitation number</td>
+      <td style="text-align: left;">&sigma;</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Molecular viscosity, Pa s</td>
+      <td style="text-align: left;">&mu;</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Viscosity of water, Pa s</td>
+      <td style="text-align: left;">&mu;<sub>l</sub></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Viscosity of water-vapor, Pa s</td>
+      <td style="text-align: left;">&nu;<sub>v</sub></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Turbulent viscosity, Pa s</td>
+      <td style="text-align: left;">&mu;<sub>t</sub></td>
+    </tr>
+    <tr>
+  <td style="text-align: left;">Effective viscosity, Pa s</td>
+  <td style="text-align: left;"><i>&mu;<sub>eff</sub></i></td>
+</tr>
+<tr>
+  <td style="text-align: left;">Turbulent kinetic energy, m<sup>2</sup>/s<sup>2</sup></td>
+  <td style="text-align: left;"><i>K</i></td>
+</tr>
+<tr>
+  <td style="text-align: left;">Rate of dissipation of turbulent kinetic energy, m<sup>2</sup>/s<sup>3</sup></td>
+  <td style="text-align: left;"><i>E</i></td>
+</tr>
+<tr>
+  <td style="text-align: left;">Vapor volume fraction</td>
+  <td style="text-align: left;"><i>&alpha;<sub>v</sub></i></td>
+</tr>
+<tr>
+  <td style="text-align: left;">Liquid density, kg/m<sup>3</sup></td>
+  <td style="text-align: left;"><i>&rho;<sub>l</sub></i></td>
+</tr>
+<tr>
+  <td style="text-align: left;">Vapor density, kg/m<sup>3</sup></td>
+  <td style="text-align: left;"><i>&rho;<sub>v</sub></i></td>
+</tr>
+<tr>
+  <td style="text-align: left;">Mixture density, kg/m<sup>3</sup></td>
+  <td style="text-align: left;"><i>&rho;<sub>m</sub></i></td>
+</tr>
+  </tbody>
+</table>
+
+# Equations
+
+The most common model used to solve the cavitating flow is the homogeneous mixture model. In this model, the pressure, temperature, and velocity between the phases are equal. The governing equations for this mixture model involve solving the unsteady Reynold’s Navier–Stokes (URANS) equations using the turbulence model.
+
+
+
+   $$
+   \frac{\partial \rho_m}{\partial t} + \frac{\partial (u_j \rho_m)}{\partial x_j} = 0,\tag{1}
+   $$
+
+
+   $$
+   \frac{\partial (\rho_m u_i)}{\partial t} + \frac{\partial (\rho_m u_i u_j)}{\partial x_j} = -\frac{\partial p}{\partial x_i} + \frac{\partial}{\partial x_j} \left[ \mu_{eff} \left( \frac{\partial u_i}{\partial x_j} + \frac{\partial u_j}{\partial x_i} - \frac{2}{3} \frac{\partial u_k}{\partial x_k}  \right) \right]\tag{2}
+   $$
+
+    
+    $$
+    \rho_m \text{ - fluid mixture density}
+    $$
+
+    $$
+    u_i \text{ - Reynold's averaged velocity}
+    $$
+
+    $$
+    p \text{ - local static pressure}
+    $$
+
+    $$
+    \mu_{eff} \text{ - effective viscosity, the sum of molecular viscosity and turbulent viscosity}
+    $$
+
+    **Effective Viscosity**
+    $$
+    \mu_{eff} = \mu + \mu_t \tag{3}
+    $$
+
+    **For K-E turbulence model** 
+
+    $$
+    \mu_t = \rho_m C_\mu \frac{K^2}{E} \tag{4}
+    $$
+
+    $$
+    K \text{ - turbulent kinetic energy}
+    $$
+
+    $$
+    E \text{ - rate of dissipation of kinetic energy}
+    $$
+
+    <p><i>C<sub>&mu;</sub></i> is the model parameter. The Realizable <i>K</i>−<i>E</i> model does not assume <i>C<sub>&mu;</sub></i> as a constant. Instead, <i>C<sub>&mu;</sub></i> varies according to the flow field to satisfy the physics of turbulent flows (Reynolds, 1987).</p>
+
+    $$
+    \text{The fluid mixture density } \rho_m \text{ using the Zwart–Gerber–Belamri cavitation model.}
+    $$
+
+    $$
+    \rho_m = \alpha_v \rho_v + (1 - \alpha_v) \rho_l \tag{5}
+    $$
+
+    $$
+    \alpha_v \text{ - vapor volume fraction}
+    $$
+
+    $$
+    \rho_v \text{ - vapor density}
+    $$
+
+    $$
+    \rho_l \text{ - liquid density}
+    $$
+
+    # Turbulence model
+
+    In cavitating flows, the Realizable κ − model found to be more effective than other models (Shih et al. 1995). The modelled transport equations for turbulent kinetic energy (K) and its rate of dissipation (E ) for Realizable K − E model are (Shih et al. 1995)
+
+    $$
+    \frac{\partial (\rho_m K)}{\partial t} + \frac{\partial (\rho_m K u_i)}{\partial x_j} = \frac{\partial}{\partial x_j} \left( \mu + \frac{\mu_t}{\sigma_K} \frac{\partial K}{\partial x_j} \right) + G_K - \rho_m - Y_M \tag{6}
+    $$
+
+    $$
+    \frac{\partial (\rho_m E)}{\partial t} + \frac{\partial (\rho_m E u_i)}{\partial x_j} = \frac{\partial}{\partial x_j} \left( \mu + \frac{\mu_t}{\sigma_E} \frac{\partial E}{\partial x_j} \right) - \rho_m C_2 \frac{E^2}{K + \sqrt{\nu E}}
+    \tag{7}
+    $$
+
+    $$
+    G_K \text{ - Turbulent Kinetic Energy due to mean velocity gradients}
+    $$
+    $$
+    Y_M \text{ - Contribution of the fluctuating dilatation in compressible turbulence}
+    $$
+
+    $$
+    \text{to the overall dissipation rate.}
+    $$
+    $$
+    C_2 = 1.9, \, \sigma_K = 1.0, \, \sigma_E = 1.2 \text{ are model constants}
+    $$
+
+    # Cavitation Model 
+
+    Zwart–Gerber–Belamri cavitation model is used to determine the vapor volume fraction. The transport equation for this model is given as (Nied´zwiedzka 2017)
+
+    $$
+    \frac{\partial (\rho_v \alpha_v)}{\partial t} + \frac{\partial (u_j \alpha_v \rho_v)}{\partial x_j} = R_e - R_c \tag{8}
+    $$
+
+    $$
+    R_e \text{ and } R_c \text{ are source terms related to evaporation and condensation of vapor bubbles.}
+    $$
+
+    $$
+    R_e = F_{vap} \frac{3 \alpha_{nuc} (1 - \alpha_v) \rho_v}{R_b} \sqrt{\frac{2}{3}} \sqrt{\frac{(p - p_{sat})}{\rho_l}} \tag{9}
+    $$
+
+    $$
+    R_c = - F_{cond} \frac{3 \alpha_v \rho_v}{R_b} \sqrt{\frac{2}{3}} \sqrt{\frac{(p_{sat} - p)}{\rho_l}} \tag{10}
+    $$
+
+    $$
+    R_b \text{ - Radius of the bubble, } R_b = 10^{-6} \, \text{m}
+    $$
+
+    $$
+    p_{sat} \text{ - Saturation pressure of the liquid}
+    $$
+
+    $$
+    \text{ Evaporation Coefficient, } F_{vap} = 50
+    $$
+
+    $$
+    \text{ Condensation Coefficient, } F_{cond} = 0.001
+    $$
+
+    $$
+    \text{ Nucleation site Volume Fraction, } \alpha_{nuc} = 0.0005
+    $$
+
+    # Performance Parameters
+
+    <p><b><i>Cavitation number</i> (<i>&sigma;</i>), <i>pressure coefficient</i> (<i>C<sub>p</sub></i>), <i>lift coefficient</i> (<i>C<sub>l</sub></i>), and <i>drag coefficient</i> (<i>C<sub>d</sub></i>)</b> define the hydrodynamic performance of a hydrofoil. The <b><i>cavitation number</i> (<i>&sigma;</i>)</b> is a nondimensional number that determines the cavity formation on the hydrofoil. It is expressed as the ratio of the difference between local absolute pressure and fluid vapor pressure to dynamic pressure (Brennen 2014).</p>
+
+    $$
+    \sigma = \frac{p - p_v}{\frac{1}{2} \rho U_{\infty}^2} \tag{11}
+    $$
+
+    <p>The <b><i>pressure coefficient</i> (<i>C<sub>p</sub></i>)</b> is defined as the ratio of the pressure difference on the hydrofoil to the dynamic pressure.</p>
+
+    $$
+    C_p = \frac{p - p_\infty}{\frac{1}{2} \rho U_\infty^2} \tag{12}
+    $$
+
+    <p>The <b><i>lift coefficient</i> (<i>C<sub>l</sub></i>)</b> represents the nondimensional form of the lift force. Similarly, the <b><i>drag coefficient</i> (<i>C<sub>d</sub></i>)</b> quantifies the resistive force developed in the opposite direction of fluid flow.</p>
+
+    $$
+    C_l = \frac{Lift}{\frac{1}{2} \rho U_{\infty}^2} \tag{13}
+    $$
+
+    $$
+    C_d = \frac{Drag}{\frac{1}{2} \rho U_{\infty}^2} \tag{14}
+    $$
+
+    $$
+    \begin{align*}
+    &U_{\infty} \text{ - Free-stream velocity (m/s)} \\
+    &\rho \text{ - Density of water (kg/m}^3\text{)} \\
+    &p_{\infty} \text{ - Pressure at free stream (Pa)} \\
+    &p_v \text{ - Vapor pressure (Pa)}
+    \end{align*}
+    $$
+
+    # Computational Domain
+
+    A NACA4418 hydrofoil having 0.1m chord length (c) is simulated using rectangular computational fluid domain. The fluid domain around the hydrofoil is considered to be rectangular with a C type inlet which gives the advantage of reduced computational cost. (Berntsen et al. 2001; Ghadimi et al. 2018; Mokhtar and Zheng 2006; Huang et al. 2010; Karim and Ahmmed 2012). The simulation domain was designed with dimensions of 25.5 times the chord length in the x-direction and 15 times the chord length in the y-direction, to minimize the influence of wall boundary conditions on the flow near the hydrofoil. An inlet with a circular cross-section and a radius of 7.5 times the chord length was positioned at 13.5 times the chord length upstream from the leading edge of the hydrofoil, while the outlet was placed at 12 times the chord length downstream from the leading edge of the hydrofoil.
+
+    **Number of Cells** = 100580 
+
+    **Maximum Aspect Ratio** = 4.22647e+02
+
+    **Minimum Orthogonal Quality** =  2.29297e-01
+
+    ![Domain](./domain.png)
+
+    # Boundary conditions
+
+    A uniform x-component velocity of 7 m/s is specified at the inlet. Based on the chord length and inlet velocity, the Reynold’s number is 0.7 &times; 10<sup>6</sup>. The upper and lower walls of the domain are stationary walls set to no slip conditions. All the reference values are mentioned in Table 1.
+
+    The Zwart–Gerber–Belamri cavitation model is used to model cavitation. The Realizable K-E turbulence model with enhanced wall treatment is used for the viscosity in the fluid domain. For pressure and velocity coupling, the Coupled scheme is used. This scheme provides robust solutions by solving the
+    pressure and momentum-based continuity equations together (Srijna 2021). For pressure the PRESTO scheme is used and for momentum, volume fraction, turbulent kinetic energy and dissipation rate, the QUICK scheme is used.
+
+    <table>
+  <tr>
+    <th style="text-align: center;">Variable</th>
+    <th style="text-align: center;">Value</th>
+  </tr>
+  <tr>
+    <td style="text-align: center;">U<sub>&infin;</sub></td>
+    <td style="text-align: center;">7 m/s</td>
+  </tr>
+  <tr>
+    <td style="text-align: center;">&rho;<sub>l</sub></td>
+    <td style="text-align: center;">998.2 kg/m<sup>3</sup></td>
+  </tr>
+  <tr>
+    <td style="text-align: center;">&rho;<sub>v</sub></td>
+    <td style="text-align: center;">0.55 kg/m<sup>3</sup></td>
+  </tr>
+  <tr>
+    <td style="text-align: center;">&mu;<sub>l</sub></td>
+    <td style="text-align: center;">1 &times; 10<sup>-3</sup></td>
+  </tr>
+  <tr>
+    <td style="text-align: center;">&mu;<sub>v</sub></td>
+    <td style="text-align: center;">1.35 &times; 10<sup>-5</sup></td>
+  </tr>
+  <tr>
+    <td style="text-align: center;">p<sub>v</sub></td>
+    <td style="text-align: center;">3540 Pa</td>
+  </tr>
+  <tr>
+    <td style="text-align: center;">Re</td>
+    <td style="text-align: center;">0.7 &times; 10<sup>6</sup></td>
+  </tr>
+  <tr>
+    <td style="text-align: center;">c</td>
+    <td style="text-align: center;">0.1 m</td>
+  </tr>
+</table>
+
+# Results 
+
+The results are validated by comparing the pressure coefficients from the simulation to the experimental data of NACA 4418(airfoiltools.com) at high Reynold’s numbers as shown in Fig . The simulation generated pressure coefficients are consistent with experimental data. The hydrofoil’s pressure coefficients at the pressure and suction sides are also compared with the results from Srijna 2021 paper, the angle of attack is the same (12 degrees), but the cavitation numbers are different. The graphs are inverted because negative pressure coefficient is considered in the Srijna 2021 paper. The graphs are for different cavitation numbers, so they are not equal, but they seem to be consistent with each other. The Volume Fraction contours also seem to be consistent with the Srijna 2021 paper. 
+
+## Pressure and Velocity Distributions
+
+The x-velocity distribution in the domain is displayed in figure 8. The velocity behind the hydrofoil with respect to the fluid flow goes below zero and then to 0, indicating a change in flow direction. This can be explained with the angle of attack and orientation of the hydrofoil, which blocks the incoming flow and creates a low-pressure region. This affects the x-velocity behind the hydrofoil.
+
+![Domain](./fig9.png)
