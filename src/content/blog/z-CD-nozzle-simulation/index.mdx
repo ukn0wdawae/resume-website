@@ -308,6 +308,7 @@ The most common model used to solve the cavitating flow is the homogeneous mixtu
     **Minimum Orthogonal Quality** =  2.29297e-01
 
     ![Domain](./domain.png)
+    Figure 1 : Computational Domain
 
     # Boundary conditions
 
@@ -363,4 +364,108 @@ The results are validated by comparing the pressure coefficients from the simula
 
 The x-velocity distribution in the domain is displayed in figure 8. The velocity behind the hydrofoil with respect to the fluid flow goes below zero and then to 0, indicating a change in flow direction. This can be explained with the angle of attack and orientation of the hydrofoil, which blocks the incoming flow and creates a low-pressure region. This affects the x-velocity behind the hydrofoil.
 
-![Domain](./fig9.png)
+![X-Velocity σ = 2.3  and α = 12](./fig9.png)
+
+Figure 2 : X-Velocity σ = 2.3  and α = 12
+
+![X-Velocity σ = 0.28  and α = 12](./fig10.png)
+
+Figure 3 : X-Velocity σ = 0.28  and α = 12
+
+The difference in Cp in the regions above and below the hydrofoil is what enables the lift of the hydrofoil. Due to the presence of the hydrofoil, the entire domain is split into two parts of different pressure coefficients seen in figure 10 & 11. The pressure differences near the hydrofoil are greater than the rest of the domain.
+
+![Pressure Coefficient σ = 2.3  and α = 12](./fig11.png)
+
+Figure 4 : X-Velocity σ = 2.3  and α = 12
+
+![Pressure Coefficient σ = 0.28  and α = 12](./fig12.png)
+
+Figure 5 : X-Velocity σ = 0.28  and α = 12
+
+## Performance Parameters of the Hydrofoil
+
+The red color indicates the pressure at the upper side (suction side) and the green indicates the pressure at the lower side (pressure side). The 0 m position coincides with the tip of the hydrofoil (Figure 5 & 6). The pressure differences close to the tip of the hydrofoil vary a lot, indicating the lift force is mostly experienced from the tip of the hydrofoil.
+
+![Pressure Coefficient vs X-Position σ = 2.3  and α = 12](./fig13.png)
+
+Figure 6 : Pressure Coefficient vs X-Position σ = 2.3  and α = 12
+
+![Pressure Coefficient vs X-Position σ = 0.28  and α = 12](./fig14.png)
+
+Figure 7 : Pressure Coefficient vs X-Position σ = 0.28  and α = 12
+
+For σ = 2.3 , The cavity length is determined by considering the x-distance for which the pressure coefficient value on the suction side is below -3 (Zhang 2021). The cavity length is around 0.05m for σ = 2.3  and α = 12. (Figure 7)
+
+For σ = 0.28, The cavity extends beyond the suction side of the hydrofoil and into the fluid domain. In this case, the cavity length is determined by the x-distance for which the pressure coefficient goes below -0.45.
+The cavity length is around 0.26m for σ = 0.28  and α = 12 (Figure 8).
+The Volume Fraction contours are given in Figure 10 and 11 for visualization.
+
+![Pressure Coefficient on the suction side vs X-position for σ = 2.3  and α = 12](./fig15.png)
+
+Figure 8 : Pressure Coefficient on the suction side vs X-position for σ = 2.3  and α = 12
+
+![Pressure Coefficient on the suction side vs X-position for σ = 0.28  and α = 12](./fig16.png)
+
+Figure 9 : Pressure Coefficient on the suction side vs X-position for σ = 0.28  and α = 12
+
+![Volume Fraction for σ = 2.3  and α = 12](./fig17.png)
+
+Figure 10 : Volume Fraction for σ = 2.3  and α = 12                
+
+![Volume Fraction for σ = 0.28  and α = 12](./fig18.png)
+
+Figure 11 : Volume Fraction for σ = 0.28  and α = 12
+
+The coefficients of lift (C_l) and drag (C_d) are two important aerodynamic coefficients that describe the performance of an airfoil or hydrofoil. The coefficient of lift and drag on the hydrofoil are given in Figure 12, 13, 14, and 15. 
+The cavity length for σ = 2.3  and α = 12 is 0.05 m and the cavity length for σ = 0.28  and α = 12 is 0.26 m.                                                                
+
+![Cd  for σ = 2.3  and α = 12](./fig19.png)
+
+Figure 12 : Cd  for σ = 2.3  and α = 12                                                    
+
+![Cl  for σ = 2.3  and α = 12](./fig20.png)
+
+Figure 13 : Cl  for σ = 2.3  and α = 12                                         
+
+![Cd for σ = 0.28  and α = 12](./fig21.png)
+
+Figure 14 : Cd for σ = 0.28  and α = 12                                                        
+
+![Cl for σ = 0.28  and α = 12](./fig22.png)
+
+Figure 15 : Cl for σ = 0.28  and α = 12
+
+### Performance Parameters Table σ = 0.28  and 2.3
+<table style="text-align: center; margin: auto;">
+  <tr>
+    <th>Cavitation Number</th>
+    <td>2.3</td>
+    <td>0.28</td>
+  </tr>
+  <tr>
+    <th>Lift Coefficient</th>
+    <td>1.1850</td>
+    <td>0.1838</td>
+  </tr>
+  <tr>
+    <th>Drag Coefficient</th>
+    <td>0.0538</td>
+    <td>0.1085</td>
+  </tr>
+  <tr>
+    <th>Cavity Length</th>
+    <td>0.05 m</td>
+    <td>0.26 m</td>
+  </tr>
+  <tr>
+    <th>Maximum Pressure Coefficient</th>
+    <td>-1.4</td>
+    <td>0.6</td>
+  </tr>
+  <tr>
+    <th>Minimum Pressure Coefficient</th>
+    <td>-4.7</td>
+    <td>-0.7</td>
+  </tr>
+</table>
+
