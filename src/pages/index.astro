@@ -11,12 +11,14 @@ import Layout from '@/layouts/Layout.astro'
 import { getCollection } from 'astro:content'
 
 const blog = (await getCollection('blog'))
-  .filter((post) => !post.data.draft)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 
 const academics = (await getCollection('academics'))
-  .filter((post) => !post.data.draft)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+
+const blog2 = blog.filter((post) => !post.data.draft && post.data.homepage)
+
+const academics2 = academics.filter((post) => !post.data.draft && post.data.homepage)
 
 const authors = (await getCollection('authors'))
 
@@ -81,7 +83,7 @@ const authorTags = authors
     </section>
 
     <section class="mb-4 flex flex-col gap-y-4">
-      <h2 class="text-2xl font-bold">Browse Projects/Academics</h2>
+      <h2 class="text-2xl font-bold">Tags for Projects and Academics</h2>
 
       <!-- switch toggle -->
       <!-- <div class="flex justify-center">
@@ -140,12 +142,37 @@ const authorTags = authors
         
       </div>
     </section>
-  
+    
+    <section class="flex flex-col gap-y-4">
+    <h2 class="text-2xl font-bold">Projects</h2>
+    <ul class="not-prose flex flex-col gap-y-4">
+      {
+        blog2.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE).map((post) => (
+          <li>
+            <BlogCard entry={post} />
+          </li>
+        ))
+      }
+    </ul>
+    <div class="flex justify-center">
+      <Link
+        href="/projects"
+        class={buttonVariants({ variant: 'ghost' }) + ' group'}
+      >
+        See all projects <span
+          class="ml-1.5 transition-transform group-hover:translate-x-1"
+          >&rarr;</span
+        >
+      </Link>
+    </div>
+  </section>
+
+
     <section class="flex flex-col gap-y-4">
     <h2 class="text-2xl font-bold">Academics</h2>
     <ul class="not-prose flex flex-col gap-y-4">
       {
-        academics.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE).map((post) => (
+        academics2.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE).map((post) => (
           <li>
             <AcademicsCard entry={post} />
           </li>
@@ -165,29 +192,7 @@ const authorTags = authors
     </div>
   </section>
 
-  <section class="flex flex-col gap-y-4">
-    <h2 class="text-2xl font-bold">Projects</h2>
-    <ul class="not-prose flex flex-col gap-y-4">
-      {
-        blog.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE).map((post) => (
-          <li>
-            <BlogCard entry={post} />
-          </li>
-        ))
-      }
-    </ul>
-    <div class="flex justify-center">
-      <Link
-        href="/projects"
-        class={buttonVariants({ variant: 'ghost' }) + ' group'}
-      >
-        See all projects <span
-          class="ml-1.5 transition-transform group-hover:translate-x-1"
-          >&rarr;</span
-        >
-      </Link>
-    </div>
-  </section>
+
 
   
   </Container>
