@@ -2,10 +2,11 @@
 import Container from '@/components/Container.astro'
 import Link from '@/components/Link.astro'
 import MobileMenu from '@/components/ui/mobile-menu'
-// import { ModeToggle } from '@/components/ui/mode-toggle'
+import { ModeToggle } from '@/components/ui/mode-toggle'
 import { NAV_LINKS, SITE } from '@/consts'
 import { Image } from 'astro:assets'
 import logo from '../../public/static/logo.svg'
+
 ---
 
 <header
@@ -35,7 +36,7 @@ import logo from '../../public/static/logo.svg'
           }
         </nav>
         <MobileMenu client:load transition:persist />
-        <!-- <ModeToggle client:load transition:persist /> -->
+        <ModeToggle client:load transition:persist />
       </div>
     </div>
   </Container>
