@@ -15,18 +15,18 @@ export type Link = {
 export const SITE: Site = {
   TITLE: 'Manvith Reddy Dayam ',
   DESCRIPTION:
-    'Hey, Welcome to my Resume Page. Please feel free to contact me on the social media provided if you have any employement opportunities',
+    'Hey, Welcome to my website! Please feel free to contact me on the social media provided if you have any employement opportunities',
   EMAIL: 'manvith10dayam@gmail.com',
-  NUM_POSTS_ON_HOMEPAGE: 3,
+  NUM_POSTS_ON_HOMEPAGE: 6,
   POSTS_PER_PAGE: 5,
   SITEURL: 'https://un0wdawae.vercel.app/',
 }
 
 export const NAV_LINKS: Link[] = [
+  { href: '/chatbot', label: 'chatbot'},
   { href: '/academics', label: 'academics' },
   { href: '/projects', label: 'projects' },
-  // { href: '/recreation', label: 'recreation' },
-  { href: '/future', label: 'future' }
+  { href: '/blog', label: 'blog' },
 ]
 
 export const SOCIAL_LINKS: Link[] = [

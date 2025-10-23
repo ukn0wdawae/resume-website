@@ -1,6 +1,4 @@
 ---
-import AcademicsCard from '@/components/AcademicsCard.astro'
-import BlogCard from '@/components/BlogCard.astro'
 import Container from '@/components/Container.astro'
 import Link from '@/components/Link.astro'
 import { Badge, badgeVariants } from '@/components/ui/badge'
@@ -9,8 +7,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { SITE } from '@/consts'
 import Layout from '@/layouts/Layout.astro'
 import { getCollection } from 'astro:content'
+import CarouselWrapperTakesMerged from "@/components/carousel/CarouselWrapperTakesMerged";
+import type { VariantProps } from "class-variance-authority";
+
 
 const blog = (await getCollection('blog'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+
+const projects = (await getCollection('projects'))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 
 const academics = (await getCollection('academics'))
@@ -18,9 +22,11 @@ const academics = (await getCollection('academics'))
 
 const blog2 = blog.filter((post) => !post.data.draft && post.data.homepage)
 
-const academics2 = academics.filter((post) => !post.data.draft && post.data.homepage)
+const academics2 = academics.filter((post) => !post.data.draft && post.data.homepage )
 
-const authors = (await getCollection('authors'))
+const projects2 = projects.filter((post) => !post.data.draft && post.data.homepage )
+
+
 
 // Extract tags from blog and academic posts
 const blogTags = blog
@@ -31,9 +37,57 @@ const academicTags = academics
   .flatMap((post) => post.data.tags || [])
   .filter((tag, index, self) => self.indexOf(tag) === index) // Remove duplicates
 
-const authorTags = authors
-  .flatMap((post) => post.data.tags || [])
-  .filter((tag, index, self) => self.indexOf(tag) === index) // Remove duplicates
+const projectTags = projects.flatMap((post) => post.data.tags || [])
+  .filter((tag, index, self) => self.indexOf(tag) === index)
+
+// Merge and shuffle home items from projects (blog) and academics
+const merged = [
+  ...blog2.map((entry) => ({ kind: 'blog' as const, entry })),
+  ...academics2.map((entry) => ({ kind: 'academics' as const, entry })),
+  ...projects2.map((entry) => ({ kind: 'projects' as const, entry }))
+]
+
+const mergedTags = [
+  ...blogTags.map((entry) => ({ kind: 'blog' as const, entry })),
+  ...academicTags.map((entry) => ({ kind: 'academics' as const, entry })),
+  ...projectTags.map((entry) => ({ kind: 'projects' as const, entry }))
+]
+
+type Kind = "blog" | "projects" | "academics";
+
+const toPathSegment = (s: string) =>
+  encodeURIComponent(s.toLowerCase().replace(/\s+/g, "-"));
+
+
+const routeBase: Record<Kind, string> = {
+  blog: "/blog",
+  projects: "/projects",
+  academics: "/academics",
+};
+
+const shuffleTags = shuffleArray(mergedTags);
+
+function shuffleArray<T>(arr: T[]): T[] {
+  const a = [...arr]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+
+const MAX_HOME_ITEMS = SITE.NUM_POSTS_ON_HOMEPAGE 
+
+const mergedShuffled = shuffleArray(merged).slice(0, MAX_HOME_ITEMS)
+
+type Variant = VariantProps<typeof badgeVariants>["variant"];
+const variantByKind: Record<Kind, Variant> = {
+  blog: "secondary",
+  projects: "projects",
+  academics: "academics",
+};
+
 ---
 
 <Layout title="Home" description={SITE.DESCRIPTION}>
@@ -45,11 +99,13 @@ const authorTags = authors
         </CardHeader>
         <CardContent>
           <p class="mb-2 text-sm text-muted-foreground">
-            No time like the present! 🚀 The progress
+            No time like the present! 🚀 
+          </p>
+<p class="mb-2 text-sm text-muted-foreground">
+          The progress
             I see in today's world of engineering gives me immense joy and unlimited
             motivation. 
-          </p>
-
+</p>
           <p class="mb-4 text-sm text-muted-foreground">
             I have an undergraduate degree in Mechanical Engineering ⚙️ and I'm
             currently pursuing a master's degree in Computer Science 💻. </p>
@@ -58,7 +114,7 @@ const authorTags = authors
             Listed
             in the <Link href="./academics" class="text-foreground" underline
               >Academics</Link
-            > 📚 section are various topics explained to the best of my ability. 
+            > 📚 section are the various courses I took. 
           </p>  
 
           <p class="mb-4 text-sm text-muted-foreground">
@@ -70,12 +126,11 @@ const authorTags = authors
           </p>
 
           <p class="text-sm text-muted-foreground">
-            You're welcome to reach out to me on email or <Link
+           For employment opportunities You're welcome to reach out to me on email or <Link
               href="#socials"
               class="text-foreground"
               underline>Socials</Link
-            >📱for employment opportunities or if you want to work on any cool
-            projects 🤝
+            >📱 .
           </p>
           <p class="mt-4 text-sm text-muted-foreground">
             <b class="text-foreground">Email: </b> manvith10dayam@gmail.com
@@ -84,107 +139,72 @@ const authorTags = authors
       </Card>
     </section>
 
-    <section class="mb-4 flex flex-col gap-y-4">
-      <h2 class="text-2xl font-bold">Browse by tags</h2>
-
-      <!-- switch toggle -->
-      <!-- <div class="flex justify-center">
-    <label class="inline-flex cursor-pointer items-center">
-      <input type="checkbox" value="" class="peer sr-only" />
-      <span class="mr-3 text-sm font-medium text-gray-900 dark:text-gray-300 ml-0">Academics</span>
-      <div
-        id="switch"
-        class="peer relative h-6 w-11 rounded-full bg-blue-800 after:absolute after:start-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-red-800 peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-white rtl:peer-checked:after:-translate-x-full dark:border-gray-600 dark:peer-focus:ring-black"
-      >
+    <section class = "mb-4 flex flex-col gap-y-4">
+      <h2 class="text-2xl font-bold">Check out</h2>
+     <CarouselWrapperTakesMerged items={mergedShuffled} client:load />
+      <div class="flex justify-center gap-4 mt-2">
+        <Link
+         href="/projects"
+          class={buttonVariants({ variant: 'projects' }) + ' group'}
+       >
+          See all projects
+          <span
+            class="ml-1.5 transition-transform group-hover:translate-x-1"
+            >&rarr;</span
+          >
+        </Link>
+        <Link
+         href="/blog"
+          class={buttonVariants({ variant: 'ghost' }) + ' group'}
+       >
+          See Blog
+          <span
+            class="ml-1.5 transition-transform group-hover:translate-x-1"
+            >&rarr;</span
+          >
+        </Link>
+        <Link
+          href="/academics"
+          class={buttonVariants({ variant: 'academics' }) + ' group'}
+        >
+          See all courses
+          <span
+            class="ml-1.5 transition-transform group-hover:translate-x-1"
+            >&rarr;</span
+          >
+        </Link>
       </div>
-      <span class="ms-3 mr-5 text-sm font-medium text-gray-900 dark:text-gray-300">Projects</span>
-    </label>
-  </div> -->
-      <!-- End switch toggle -->
 
-      <!-- <div class="flex flex-row flex-wrap justify-between gap-8">  -->
-      <!-- Color Indicators for Tag Types -->
+    </section>
+
+    <section class="mb-4 flex flex-col gap-y-4">
+      <h2 class="text-2xl font-bold">Tags</h2>
   
-
       <div
-        class="mt-4 flex flex-wrap items-center justify-start gap-8"
+        class="mt-4 flex flex-wrap items-center justify-start gap-3"
       >
 
       {
-          academicTags.map((item) => (
-            <Link
-              href={`/academics/${item}`}
-              class={badgeVariants({ variant: 'secondary' })}
-            >
-              <Badge variant="secondary">{item}</Badge>
-            </Link>
-          ))
-        }
+    shuffleTags.map(({ kind, entry }) => {
+      const href = `${routeBase[kind]}/${toPathSegment(entry)}`;
+      const variant = variantByKind[kind];
+      return (
+        
+          <Link
+            href={href}
+            class="inline-block"
+          >
+            <Badge variant={variant}>{entry}</Badge>
+          </Link>
 
-      {
-          blogTags.map((item) => (
-            <Link
-              href={`/projects/${item}`}
-              class={badgeVariants({ variant: 'secondary' })}
-            >
-              <Badge variant="secondary">{item}</Badge>
-            </Link>
-          ))
-        }
+      );
+    })
+  }
 
       </div>
     </section>
     
-    <section class="flex flex-col gap-y-4">
-    <h2 class="text-2xl font-bold">Projects</h2>
-    <ul class="not-prose flex flex-col gap-y-4">
-      {
-        blog2.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE).map((post) => (
-          <li>
-            <BlogCard entry={post} />
-          </li>
-        ))
-      }
-    </ul>
-    <div class="flex justify-center">
-      <Link
-        href="/projects"
-        class={buttonVariants({ variant: 'ghost' }) + ' group'}
-      >
-        See all projects <span
-          class="ml-1.5 transition-transform group-hover:translate-x-1"
-          >&rarr;</span
-        >
-      </Link>
-    </div>
-  </section>
-
-
-    <section class="flex flex-col gap-y-4">
-    <h2 class="text-2xl font-bold">Academics</h2>
-    <ul class="not-prose flex flex-col gap-y-4">
-      {
-        academics2.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE).map((post) => (
-          <li>
-            <AcademicsCard entry={post} />
-          </li>
-        ))
-      }
-    </ul>
-    <div class="flex justify-center">
-      <Link
-        href="/academics"
-        class={buttonVariants({ variant: 'ghost' }) + ' group'}
-      >
-        See all courses <span
-          class="ml-1.5 transition-transform group-hover:translate-x-1"
-          >&rarr;</span
-        >
-      </Link>
-    </div>
-  </section>
-
-
+    
 
   
   </Container>

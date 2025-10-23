@@ -16,6 +16,10 @@ const buttonVariants = cva(
           'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
+        projects:
+          "bg-emerald-950 text-secondary-foreground shadow hover:bg-emerald-900",
+        academics:
+          "bg-purple-950 text-secondary-foreground shadow hover:bg-purple-900",
       },
       size: {
         default: 'h-9 px-4 py-2',

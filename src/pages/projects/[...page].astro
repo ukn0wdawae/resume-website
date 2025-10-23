@@ -11,7 +11,7 @@ import Link from '@/components/Link.astro'
 import { badgeVariants } from '@/components/ui/badge'
 import { Icon } from 'astro-icon/components'
 
-const blog = (await getCollection('blog')).filter((post: CollectionEntry<'blog'>) => !post.data.draft)
+const projects = (await getCollection('projects')).filter((post: CollectionEntry<'projects'>) => !post.data.draft)
 const { page } = Astro.props
 
 export async function getStaticPaths({
@@ -19,7 +19,7 @@ export async function getStaticPaths({
 }: {
   paginate: PaginateFunction
 }) {
-  const allPosts = await getCollection('blog', ({ data }) => !data.draft)
+  const allPosts = await getCollection('projects', ({ data }) => !data.draft)
   return paginate(
     allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()),
     { pageSize: SITE.POSTS_PER_PAGE },
@@ -28,7 +28,7 @@ export async function getStaticPaths({
 
 
 const postsByYear = page.data.reduce(
-  (acc: Record<string, CollectionEntry<'blog'>[]>, post: CollectionEntry<'blog'>) => {
+  (acc: Record<string, CollectionEntry<'projects'>[]>, post: CollectionEntry<'projects'>) => {
     const year = post.data.date.getFullYear().toString()
     ;(acc[year] ??= []).push(post)
     return acc
@@ -38,8 +38,8 @@ const postsByYear = page.data.reduce(
 
 const years = Object.keys(postsByYear).sort((a, b) => parseInt(b) - parseInt(a))
 
-const tags = blog
-  .flatMap((post: CollectionEntry<'blog'>) => post.data.tags)
+const tags = projects
+  .flatMap((post: CollectionEntry<'projects'>) => post.data.tags)
   .filter((tag, index, self) => self.indexOf(tag) === index)
 
 ---
@@ -72,7 +72,7 @@ const tags = blog
           <section class="flex flex-col gap-y-4">
             <div class="font-semibold">{year}</div>
             <ul class="not-prose flex flex-col gap-4">
-              {postsByYear[year].map((post:CollectionEntry<'blog'>) => (
+              {postsByYear[year].map((post:CollectionEntry<'projects'>) => (
                 <li>
                   <BlogCard entry={post} />
                 </li>

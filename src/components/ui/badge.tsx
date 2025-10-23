@@ -16,6 +16,10 @@ const badgeVariants = cva(
           'border-transparent bg-red-950 text-destructive-foreground shadow hover:bg-secondary/80',
         outline: 'text-foreground',
         academics: 'border-transparent bg-purple-950 text-secondary-foreground shadow hover:bg-secondary/80',
+        projects:
+          "border-transparent bg-emerald-950 text-secondary-foreground hover:bg-emerald-900",
+        academics2:
+          "border-transparent bg-purple-950 text-secondary-foreground shadow hover:bg-secondary/80"
       },
     },
     defaultVariants: {
