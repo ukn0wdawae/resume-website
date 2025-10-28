@@ -1,8 +1,0 @@
-{
-  "rewrites": [
-    {
-      "source": "/chatbot/:path*",
-      "destination": "https://resume-chatbot-silk.vercel.app/:path*"
-    }
-  ]
-}
