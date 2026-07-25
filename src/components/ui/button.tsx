@@ -17,14 +17,16 @@ const buttonVariants = cva(
         ghost: 'hover:bg-accent hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
         projects:
-          "bg-emerald-950 text-secondary-foreground shadow hover:bg-emerald-900",
+          'border border-violet-400/40 bg-gradient-to-r from-violet-500/20 to-fuchsia-500/10 text-violet-700 shadow-sm hover:from-violet-500/30 hover:to-fuchsia-500/20 dark:border-violet-500/30 dark:text-violet-300',
         academics:
-          "bg-purple-950 text-secondary-foreground shadow hover:bg-purple-900",
+          'border border-emerald-400/40 bg-gradient-to-r from-emerald-500/20 to-lime-500/10 text-emerald-700 shadow-sm hover:from-emerald-500/30 hover:to-lime-500/20 dark:border-emerald-500/30 dark:text-emerald-300',
+        blog:
+          'border border-orange-400/40 bg-gradient-to-r from-orange-500/20 via-red-500/15 to-yellow-500/10 text-orange-700 shadow-sm hover:from-orange-500/30 hover:via-red-500/25 hover:to-yellow-500/20 dark:border-orange-500/30 dark:text-orange-300',
       },
       size: {
-        default: 'h-9 px-4 py-2',
+        default: 'h-11 px-6 py-2.5 text-base',
         sm: 'h-8 rounded-md px-3 text-xs',
-        lg: 'h-10 rounded-md px-8',
+        lg: 'h-12 rounded-md px-10 text-base',
         icon: 'h-9 w-9',
       },
     },

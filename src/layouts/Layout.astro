@@ -34,5 +34,50 @@ const { title, description, image } = Astro.props
       <Footer/>
     </div>
     <Analytics/>
+
+    <style is:global>
+      /* Scroll-reveal for sections; only applies once JS has loaded so
+         content stays visible without JavaScript */
+      @media (prefers-reduced-motion: no-preference) {
+        html.js section {
+          opacity: 0;
+          transform: translateY(28px);
+          transition:
+            opacity 0.7s ease-out,
+            transform 0.7s ease-out;
+        }
+        html.js section.in-view {
+          opacity: 1;
+          transform: none;
+        }
+      }
+    </style>
+    <script>
+      document.documentElement.classList.add('js')
+
+      const revealSections = () => {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('in-view')
+                observer.unobserve(entry.target)
+              }
+            }
+          },
+          { threshold: 0.1, rootMargin: '0px 0px -40px 0px' },
+        )
+        document.querySelectorAll('section').forEach((section) => {
+          if (section.getBoundingClientRect().top < window.innerHeight) {
+            section.classList.add('in-view')
+          } else {
+            observer.observe(section)
+          }
+        })
+      }
+
+      revealSections()
+      document.addEventListener('astro:page-load', revealSections)
+    </script>
   </body>
 </html>

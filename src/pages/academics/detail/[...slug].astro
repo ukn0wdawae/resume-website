@@ -55,7 +55,7 @@ const { Content, headings } = await post.render()
   description={post.data.description}
   image={post.data.image?.src ?? '/static/1200x630.png'}
 >
-  <Container class="flex flex-col gap-y-6">
+  <Container class="flex max-w-screen-md flex-col gap-y-6">
     <Breadcrumbs
       items={[
         { href: '/academics', label: 'Academics', icon: 'lucide:graduation-cap' },

@@ -23,7 +23,6 @@ export const SITE: Site = {
 }
 
 export const NAV_LINKS: Link[] = [
-  { href: 'https://chatbot.manvith.space/', label: 'chatbot'},
   { href: '/academics', label: 'academics' },
   { href: '/projects', label: 'projects' },
   { href: '/blog', label: 'blog' },
