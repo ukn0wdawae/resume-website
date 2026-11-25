@@ -1,5 +1,6 @@
 import type { Config } from 'tailwindcss'
 import defaultTheme from 'tailwindcss/defaultTheme'
+import plugin from 'tailwindcss/plugin'
 
 const config: Config = {
   darkMode: ['selector'],
@@ -9,7 +10,18 @@ const config: Config = {
       fontFamily: {
         sans: ['Geist', ...defaultTheme.fontFamily.sans],
         mono: ['Geist Mono', ...defaultTheme.fontFamily.mono],
+        serif: [
+          'Instrument Serif',
+          'Playfair Display',
+          'Iowan Old Style',
+          'Palatino Linotype',
+          'Book Antiqua',
+          'Georgia',
+          ...defaultTheme.fontFamily.serif,
+        ],
       },
+      // Steps the world HUD uses that Tailwind's 5% scale does not generate
+      opacity: { 12: '0.12', 92: '0.92' },
       colors: {
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
@@ -42,7 +54,12 @@ const config: Config = {
       },
     },
   },
-  plugins: [require('@tailwindcss/typography'), require('tailwindcss-animate')],
+  plugins: [
+    require('@tailwindcss/typography'),
+    require('tailwindcss-animate'),
+    // Fingers need bigger targets than a mouse does
+    plugin(({ addVariant }) => addVariant('touch', '@media (pointer: coarse)')),
+  ],
 }
 
 export default config

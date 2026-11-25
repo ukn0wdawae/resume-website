@@ -1,22 +1,35 @@
 ---
 import Container from '@/components/Container.astro'
-import { SOCIAL_LINKS } from '@/consts'
+import Link from '@/components/Link.astro'
+import { SITE, SOCIAL_LINKS, STATIC_HOME } from '@/consts'
+import { ENTER_3D } from '@/lib/phone-entry'
 import SocialIcons from './SocialIcons.astro'
 ---
 
-<footer id= 'footer' class="py-4">
+<footer id="footer" class="mt-12 border-t border-border/60 py-8">
   <Container>
     <div
-      class="flex flex-col items-center justify-end gap-y-2 sm:flex-row sm:justify-between"
+      class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"
     >
-      <!-- <div class="flex items-center">
-        <p class="text-center text-sm text-muted-foreground">
-          &copy; {new Date().getFullYear()} All rights reserved.
+      <div class="space-y-1">
+        <p class="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
+          {SITE.TITLE.trim()} // 43.0845° N · 77.6749° W
         </p>
-      </div> -->
-      <div class="flex-grow"></div> <!-- Fills the space to push the social icons to the right -->
-      <div id="socials" class = "justify-end">
-      <SocialIcons links={SOCIAL_LINKS}/>
+        <div class="flex flex-wrap gap-4 font-mono text-xs text-muted-foreground">
+          <Link href={STATIC_HOME} class="hover:text-foreground">Home</Link>
+          <Link href={ENTER_3D} class="hover:text-foreground">3D Campus</Link>
+          <Link href="/?mode=editorial" class="hover:text-foreground">
+            Editorial Index
+          </Link>
+          <Link href="/projects" class="hover:text-foreground">Projects</Link>
+          <Link href="/blog" class="hover:text-foreground">Blog</Link>
+          <Link href="/academics" class="hover:text-foreground">Academics</Link>
+          <Link href="/credits" class="hover:text-foreground">Credits</Link>
+        </div>
+      </div>
+
+      <div id="socials" class="justify-end">
+        <SocialIcons links={SOCIAL_LINKS} />
       </div>
     </div>
   </Container>

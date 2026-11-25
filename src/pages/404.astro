@@ -3,7 +3,7 @@ import Breadcrumbs from '@/components/Breadcrumbs.astro'
 import Container from '@/components/Container.astro'
 import Link from '@/components/Link.astro'
 import { buttonVariants } from '@/components/ui/button'
-import { SITE } from '@/consts'
+import { SITE, STATIC_HOME } from '@/consts'
 import Layout from '@/layouts/Layout.astro'
 import { cn } from '@/lib/utils'
 ---
@@ -22,7 +22,7 @@ import { cn } from '@/lib/utils'
         </p>
       </div>
       <Link
-        href="/"
+        href={STATIC_HOME}
         class={cn(
           buttonVariants({ variant: 'outline' }),
           'flex gap-x-1.5 group',

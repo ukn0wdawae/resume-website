@@ -12,6 +12,7 @@ type Props = {
 }
 
 const { title, description, image } = Astro.props
+const enableVercelAnalytics = Boolean(process.env.VERCEL)
 ---
 
 <!doctype html>
@@ -33,7 +34,7 @@ const { title, description, image } = Astro.props
       </main>
       <Footer/>
     </div>
-    <Analytics/>
+    {enableVercelAnalytics && <Analytics />}
 
     <style is:global>
       /* Scroll-reveal for sections; only applies once JS has loaded so

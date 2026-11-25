@@ -1,8 +1,11 @@
 ---
+import { enter3d } from '@/lib/phone-entry'
 import Breadcrumbs from '@/components/Breadcrumbs.astro'
 import Container from '@/components/Container.astro'
+import Link from '@/components/Link.astro'
 import PostNavigation from '@/components/PostNavigation.astro'
 import TableOfContents from '@/components/TableOfContents.astro'
+import { badgeVariants } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import Layout from '@/layouts/Layout.astro'
 import { formatDate } from '@/lib/utils'
@@ -25,25 +28,11 @@ const posts = (await getCollection('blog'))
   .filter((post) => !post.data.draft)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 
-function getPostIndex(slug: string): number {
-  return posts.findIndex((post) => post.slug === slug)
-}
-
-function getNextPost(slug: string): Props | null {
-  const postIndex = getPostIndex(slug)
-  return postIndex !== -1 && postIndex < posts.length - 1
-    ? posts[postIndex + 1]
-    : null
-}
-
-function getPrevPost(slug: string): Props | null {
-  const postIndex = getPostIndex(slug)
-  return postIndex > 0 ? posts[postIndex - 1] : null
-}
-
 const currentPostSlug = Astro.params.slug
-const nextPost = getNextPost(currentPostSlug)
-const prevPost = getPrevPost(currentPostSlug)
+const postIndex = posts.findIndex((p) => p.slug === currentPostSlug)
+const nextPost =
+  postIndex !== -1 && postIndex < posts.length - 1 ? posts[postIndex + 1] : null
+const prevPost = postIndex > 0 ? posts[postIndex - 1] : null
 
 const post = Astro.props
 const { Content, headings } = await post.render()
@@ -54,13 +43,56 @@ const { Content, headings } = await post.render()
   description={post.data.description}
   image={post.data.image?.src ?? '/static/1200x630.png'}
 >
-  <Container class="flex max-w-screen-md flex-col gap-y-6">
-    <Breadcrumbs
-      items={[
-        { href: '/blog', label: 'Blogs', icon: 'lucide:archive' },
-        { label: post.data.title, icon: 'lucide:file-text' },
-      ]}
-    />
+  <Container class="flex max-w-screen-xl flex-col gap-y-8">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <Breadcrumbs
+        items={[
+          { href: '/blog', label: 'Blog', icon: 'lucide:archive' },
+          { label: post.data.title, icon: 'lucide:file-text' },
+        ]}
+      />
+      <Link
+        href={enter3d('blog')}
+        class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3.5 py-1.5 font-mono text-xs font-medium text-amber-600 transition hover:bg-amber-500/20 dark:text-amber-300"
+      >
+        <Icon name="lucide:compass" class="size-3.5" />
+        <span>Fly to 06 · Editorial Press &rarr;</span>
+      </Link>
+    </div>
+
+    <section class="border-b border-border/70 pb-8">
+      <div class="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.16em] text-amber-500">
+        <span>
+          DISPATCH // ART-{String(postIndex + 1).padStart(2, '0')}
+        </span>
+        <span class="text-muted-foreground">/</span>
+        <span class="text-muted-foreground">{formatDate(post.data.date)}</span>
+      </div>
+
+      <h1 class="mt-3 max-w-4xl text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+        {post.data.title}
+      </h1>
+
+      <p class="mt-4 max-w-3xl font-serif text-xl italic text-muted-foreground sm:text-2xl">
+        {post.data.description}
+      </p>
+
+      {
+        post.data.tags && post.data.tags.length > 0 && (
+          <div class="mt-5 flex flex-wrap gap-2">
+            {post.data.tags.map((tag) => (
+              <a
+                href={`/blog/${encodeURIComponent(tag)}`}
+                class={badgeVariants({ variant: 'secondary' })}
+              >
+                <Icon name="lucide:hash" class="size-3 -translate-x-0.5" />
+                {tag}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </section>
 
     {
       post.data.image && (
@@ -69,88 +101,45 @@ const { Content, headings } = await post.render()
           alt={post.data.title}
           width={1200}
           height={630}
-          class="object-cover"
+          class="w-full rounded-2xl border border-border/60 object-cover shadow-xl"
         />
       )
     }
 
-    <section class="flex flex-col gap-6 text-center">
-      <div>
-        <h1 class="mb-4 text-4xl font-bold leading-tight sm:text-5xl">
-          {post.data.title}
-        </h1>
-
-        <div
-          class="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground"
-        >
-          <!-- {
-            authors.length > 0 && (
-              <>
-                <div class="flex items-center gap-x-2">
-                  {authors.map((author) => (
-                    <div class="flex items-center gap-x-1.5">
-                      <Image
-                        src={author.avatar}
-                        alt={author.name}
-                        width={24}
-                        height={24}
-                        class="rounded-full"
-                      />
-                      {author.isRegistered ? (
-                        <Link
-                          href={`/authors/${author.slug}`}
-                          underline
-                          class="text-foreground"
-                        >
-                          <span>{author.name}</span>
-                        </Link>
-                      ) : (
-                        <span>{author.name}</span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                <Separator orientation="vertical" className="h-4" />
-              </>
-            )
-          } -->
-          <div class="flex items-center gap-2">
-            <span>{formatDate(post.data.date)}</span>
-            <!-- <Separator orientation="vertical" className="h-4" /> -->
-            <!-- <span>{readingTime(post.body)}</span> -->
+    <div class="grid gap-10 lg:grid-cols-12">
+      <aside class="space-y-6 lg:col-span-4 xl:col-span-3">
+        <div class="lg:sticky lg:top-24 space-y-6">
+          <div class="rounded-2xl border border-border/70 bg-secondary/15 p-4 space-y-2 text-xs">
+            <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+              Technical Essay
+            </p>
+            <div class="flex justify-between">
+              <span class="text-muted-foreground">Published</span>
+              <span class="font-mono">{formatDate(post.data.date)}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted-foreground">3D District</span>
+              <Link
+                href={enter3d('blog')}
+                class="font-mono text-amber-500 hover:underline"
+              >
+                06 · Editorial Press
+              </Link>
+            </div>
           </div>
+
+          {headings.length > 0 && <TableOfContents headings={headings} />}
         </div>
-        <div class="mt-4 flex flex-wrap justify-center gap-2">
-          <!-- {
-            post.data.tags && post.data.tags.length > 0 ? (
-              post.data.tags.map((tag) => (
-                <a
-                  href={`/tags/${tag}`}
-                  class={badgeVariants({ variant: 'secondary' })}
-                >
-                  <Icon name="lucide:hash" class="size-3 -translate-x-0.5" />
-                  {tag}
-                </a>
-              ))
-            ) : (
-              <span class="text-sm text-muted-foreground">
-                No tags available
-              </span>
-            )
-          } -->
-        </div>
+      </aside>
+
+      <div class="min-w-0 space-y-8 lg:col-span-8 xl:col-span-9">
+        <article class="prose prose-neutral max-w-none dark:prose-invert">
+          <Content />
+        </article>
+
+        <PostNavigation prevPost={prevPost} nextPost={nextPost} />
       </div>
-
-      <PostNavigation prevPost={prevPost} nextPost={nextPost} />
-    </section>
-
-    {headings.length > 0 && <TableOfContents headings={headings} />}
-
-    <article class="prose prose-neutral max-w-none dark:prose-invert">
-      <Content />
-    </article>
-
-    <PostNavigation prevPost={prevPost} nextPost={nextPost} />
+    </div>
   </Container>
 
   <Button

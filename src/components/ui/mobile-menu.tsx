@@ -6,7 +6,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { NAV_LINKS } from '@/consts'
+import { NAV_LINKS, STATIC_HOME } from '@/consts'
+import { ENTER_3D } from '@/lib/phone-entry'
 import { Menu } from 'lucide-react'
 
 const MobileMenu = () => {
@@ -41,6 +42,24 @@ const MobileMenu = () => {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="bg-background">
+        <DropdownMenuItem asChild>
+          <a
+            href={ENTER_3D}
+            className="w-full text-lg font-semibold text-amber-500"
+            onClick={() => setIsOpen(false)}
+          >
+            Enter 3D campus
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <a
+            href={STATIC_HOME}
+            className="w-full text-lg font-medium"
+            onClick={() => setIsOpen(false)}
+          >
+            Home
+          </a>
+        </DropdownMenuItem>
         {NAV_LINKS.map((item) => (
           <DropdownMenuItem key={item.href} asChild>
             <a

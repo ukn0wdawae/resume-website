@@ -1,0 +1,145 @@
+---
+import Container from '@/components/Container.astro'
+import Layout from '@/layouts/Layout.astro'
+
+const groups = [
+  {
+    title: 'Vehicles',
+    items: [
+      {
+        name: 'Car Concept',
+        by: 'Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH',
+        href: 'https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept',
+        license: 'CC BY 4.0',
+        licenseHref: 'https://creativecommons.org/licenses/by/4.0/',
+        note: 'Geometry simplified, logos removed, re-materialed, ambient occlusion re-baked, front wheels straightened.',
+      },
+      {
+        name: 'Concept Car 038',
+        by: 'Unity Fan (unityfan777)',
+        href: 'https://sketchfab.com/3d-models/0b4ca2a15ba7478db2a42ac9f0e687bf',
+        license: 'Public domain (per author) / CC BY 4.0',
+        licenseHref: 'https://creativecommons.org/licenses/by/4.0/',
+        note: 'Simplified, re-materialed, ambient occlusion baked. Via the Objaverse dataset.',
+      },
+      {
+        name: 'Concept Car 039',
+        by: 'Unity Fan (unityfan777)',
+        href: 'https://sketchfab.com/3d-models/f17b9d37e0e34f15b4c2e417a98f5ed6',
+        license: 'Public domain (per author) / CC BY 4.0',
+        licenseHref: 'https://creativecommons.org/licenses/by/4.0/',
+        note: 'Simplified, re-materialed, ambient occlusion baked. Via the Objaverse dataset.',
+      },
+      {
+        name: 'Concept Car 040',
+        by: 'Unity Fan (unityfan777)',
+        href: 'https://sketchfab.com/3d-models/9363e93183274ea1bad403ea6fe3ee79',
+        license: 'Public domain (per author) / CC BY 4.0',
+        licenseHref: 'https://creativecommons.org/licenses/by/4.0/',
+        note: 'Simplified, re-materialed, ambient occlusion baked. Via the Objaverse dataset.',
+      },
+    ],
+  },
+  {
+    title: 'People & motion capture',
+    items: [
+      {
+        name: 'Microsoft Rocketbox Avatar Library',
+        by: 'Copyright (c) 2020 Microsoft',
+        href: 'https://github.com/microsoft/Microsoft-Rocketbox',
+        license: 'MIT',
+        licenseHref:
+          'https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md',
+        note: 'Twenty-two avatars and thirty-five motion clips, converted to glTF with resized textures.',
+      },
+    ],
+  },
+  {
+    title: 'Trees',
+    items: [
+      {
+        name: 'ez-tree',
+        by: 'Copyright (c) 2024 Daniel Greenheck',
+        href: 'https://github.com/dgreenheck/ez-tree',
+        license: 'MIT',
+        licenseHref: 'https://github.com/dgreenheck/ez-tree/blob/main/LICENSE',
+        note: 'Three generated species, baked to glTF.',
+      },
+    ],
+  },
+  {
+    title: 'Skies, surfaces & street furniture',
+    items: [
+      {
+        name: 'Poly Haven',
+        by: 'Poly Haven contributors',
+        href: 'https://polyhaven.com',
+        license: 'CC0',
+        licenseHref: 'https://polyhaven.com/license',
+        note: 'Skies: kloofendal_48d_partly_cloudy, belfast_sunset, kloppenheim_02. Surfaces: asphalt_04, concrete_pavement, leafy_grass, red_brick_03, concrete_wall_008, wood_floor_deck, oak_veneer_01, herringbone_parquet. Street: outdoor_table_chair_set_01, street_lamp_01, fire_hydrant, planter_box_02, shrub_04, flower_gazania, potted_plant_02. Interiors: sofa_02, modern_arm_chair_01, mid_century_lounge_chair, metal_office_desk, modern_coffee_table_01, coffee_table_round_01, wooden_display_shelves_01, steel_frame_shelves_03, modern_wooden_cabinet, metal_tool_chest, drill_press_01, bench_vice_01, portable_welding_cart, portable_generator, metal_toolbox, industrial_microscope, circuit_board, korean_fire_extinguisher_01, marble_bust_01, horse_statue_01, bronze_whale_statue, antique_ceramic_vase_01, standing_chalkboard_01, projector_screen, SchoolDesk_01, SchoolChair_01, vintage_video_camera, boombox, CoffeeCart_01, potted_plant_04, modern_ceiling_lamp_01, hanging_industrial_lamp, desk_lamp_arm_01, metal_stool_02',
+      },
+    ],
+  },
+]
+---
+
+<Layout title="Credits" description="Third-party assets used in the 3D campus">
+  <Container class="max-w-3xl space-y-10">
+    <header class="space-y-2">
+      <h1 class="text-3xl font-bold tracking-tight">Credits</h1>
+      <p class="text-sm text-muted-foreground">
+        The 3D campus is built on work these people generously share.
+      </p>
+    </header>
+
+    {
+      groups.map((g) => (
+        <section class="space-y-4">
+          <h2 class="text-lg font-semibold">{g.title}</h2>
+          <ul class="space-y-4">
+            {g.items.map((i) => (
+              <li class="space-y-1 border-l-2 border-border pl-4">
+                <p class="text-sm">
+                  <a
+                    href={i.href}
+                    class="font-medium underline underline-offset-4"
+                  >
+                    {i.name}
+                  </a>{' '}
+                  <span class="text-muted-foreground">by {i.by}</span>
+                </p>
+                <p class="text-xs text-muted-foreground">
+                  <a href={i.licenseHref} class="underline underline-offset-4">
+                    {i.license}
+                  </a>
+                  . {i.note}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold">MIT License</h2>
+      <p class="text-xs leading-relaxed text-muted-foreground">
+        Permission is hereby granted, free of charge, to any person obtaining a
+        copy of this software and associated documentation files (the
+        "Software"), to deal in the Software without restriction, including
+        without limitation the rights to use, copy, modify, merge, publish,
+        distribute, sublicense, and/or sell copies of the Software, and to
+        permit persons to whom the Software is furnished to do so, subject to
+        the following conditions: The above copyright notices and this
+        permission notice shall be included in all copies or substantial
+        portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT
+        WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+        THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+        NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+        LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+        OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+        WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+      </p>
+    </section>
+  </Container>
+</Layout>

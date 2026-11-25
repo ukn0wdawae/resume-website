@@ -1,4 +1,5 @@
 ---
+import { STATIC_HOME } from '@/consts'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -25,7 +26,7 @@ const { items } = Astro.props
 <Breadcrumb>
   <BreadcrumbList>
     <BreadcrumbItem>
-      <BreadcrumbLink href="/">
+      <BreadcrumbLink href={STATIC_HOME}>
         <Icon name="lucide:home" class="size-4" />
       </BreadcrumbLink>
     </BreadcrumbItem>

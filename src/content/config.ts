@@ -39,6 +39,7 @@ const academics = defineCollection({
       tags: z.array(z.string()).optional(),
       authors: z.array(z.string()).optional(),
       homepage: z.boolean().optional(),
+      highlight: z.boolean().optional(),
       draft: z.boolean().optional(),
       url: z.string().url().optional()
     }),
@@ -73,6 +74,7 @@ const projects = defineCollection({
       authors: z.array(z.string()).optional(),
       draft: z.boolean().optional(),
       homepage: z.boolean().optional(),
+      highlight: z.boolean().optional(),
       url: z.string().url().optional(),
     }),
 })
@@ -122,6 +124,7 @@ const blog = defineCollection({
       authors: z.array(z.string()).optional(),
       draft: z.boolean().optional(),
       homepage: z.boolean().optional(),
+      highlight: z.boolean().optional(),
       url: z.string().url().optional(),
     }),
 })

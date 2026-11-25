@@ -9,15 +9,25 @@ interface Props {
   title: string
   description: string
   image?: string
+  /** 'cover' draws under notches; the page must then respect safe areas itself */
+  viewportFit?: 'auto' | 'cover'
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 
-const { title, description, image = '/static/logo.png' } = Astro.props
+const {
+  title,
+  description,
+  image = '/static/logo.png',
+  viewportFit = 'auto',
+} = Astro.props
 ---
 
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta
+  name="viewport"
+  content={`width=device-width,initial-scale=1,viewport-fit=${viewportFit}`}
+/>
 <meta name="generator" content={Astro.generator} />
 
 <link rel="canonical" href={canonicalURL} />

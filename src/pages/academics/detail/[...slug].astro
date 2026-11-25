@@ -1,7 +1,8 @@
 ---
+import { enter3d } from '@/lib/phone-entry'
 import Breadcrumbs from '@/components/Breadcrumbs.astro'
 import Container from '@/components/Container.astro'
-// import PostNavigation from '@/components/PostNavigation.astro'
+import Link from '@/components/Link.astro'
 import TableOfContents from '@/components/TableOfContents.astro'
 import { badgeVariants } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -22,30 +23,6 @@ export async function getStaticPaths() {
 }
 type Props = CollectionEntry<'academics'>
 
-// const posts = (await getCollection('academics'))
-//   .filter((post) => !post.data.draft)
-//   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-
-// function getPostIndex(slug: string): number {
-//   return posts.findIndex((post) => post.slug === slug)
-// }
-
-// function getNextPost(slug: string): Props | null {
-//   const postIndex = getPostIndex(slug)
-//   return postIndex !== -1 && postIndex < posts.length - 1
-//     ? posts[postIndex + 1]
-//     : null
-// }
-
-// function getPrevPost(slug: string): Props | null {
-//   const postIndex = getPostIndex(slug)
-//   return postIndex > 0 ? posts[postIndex - 1] : null
-// }
-
-// const currentPostSlug = Astro.params.slug
-// const nextPost = getNextPost(currentPostSlug)
-// const prevPost = getPrevPost(currentPostSlug)
-
 const post = Astro.props
 const { Content, headings } = await post.render()
 ---
@@ -55,13 +32,53 @@ const { Content, headings } = await post.render()
   description={post.data.description}
   image={post.data.image?.src ?? '/static/1200x630.png'}
 >
-  <Container class="flex max-w-screen-md flex-col gap-y-6">
-    <Breadcrumbs
-      items={[
-        { href: '/academics', label: 'Academics', icon: 'lucide:graduation-cap' },
-        { label: post.data.title, icon: 'lucide:file-text' },
-      ]}
-    />
+  <Container class="flex max-w-screen-xl flex-col gap-y-8">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <Breadcrumbs
+        items={[
+          {
+            href: '/academics',
+            label: 'Academics',
+            icon: 'lucide:graduation-cap',
+          },
+          { label: post.data.title, icon: 'lucide:file-text' },
+        ]}
+      />
+      <Link
+        href={enter3d('academics')}
+        class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3.5 py-1.5 font-mono text-xs font-medium text-amber-600 transition hover:bg-amber-500/20 dark:text-amber-300"
+      >
+        <Icon name="lucide:compass" class="size-3.5" />
+        <span>Fly to 05 · Academic Cloister &rarr;</span>
+      </Link>
+    </div>
+
+    <section class="border-b border-border/70 pb-8">
+      <p class="font-mono text-xs uppercase tracking-[0.16em] text-amber-500">
+        COURSE RECORD // {formatDate(post.data.date)}
+      </p>
+      <h1 class="mt-3 max-w-4xl text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">
+        {post.data.title}
+      </h1>
+      <p class="mt-4 max-w-3xl font-serif text-xl italic text-muted-foreground">
+        {post.data.description}
+      </p>
+      {
+        post.data.tags && post.data.tags.length > 0 && (
+          <div class="mt-5 flex flex-wrap gap-2">
+            {post.data.tags.map((tag) => (
+              <a
+                href={`/academics/${encodeURIComponent(tag)}`}
+                class={badgeVariants({ variant: 'secondary' })}
+              >
+                <Icon name="lucide:hash" class="size-3 -translate-x-0.5" />
+                {tag}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </section>
 
     {
       post.data.image && (
@@ -70,88 +87,29 @@ const { Content, headings } = await post.render()
           alt={post.data.title}
           width={1200}
           height={630}
-          class="object-cover"
+          class="w-full rounded-2xl border border-border/60 object-cover shadow-xl"
         />
       )
     }
 
-    <section class="flex flex-col gap-6 text-center">
-      <div>
-        <h1 class="mb-4 text-4xl font-bold leading-tight sm:text-5xl">
-          {post.data.title}
-        </h1>
-
-        <div
-          class="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground"
-        >
-          <!-- {
-            authors.length > 0 && (
-              <>
-                <div class="flex items-center gap-x-2">
-                  {authors.map((author) => (
-                    <div class="flex items-center gap-x-1.5">
-                      <Image
-                        src={author.avatar}
-                        alt={author.name}
-                        width={24}
-                        height={24}
-                        class="rounded-full"
-                      />
-                      {author.isRegistered ? (
-                        <Link
-                          href={`/authors/${author.slug}`}
-                          underline
-                          class="text-foreground"
-                        >
-                          <span>{author.name}</span>
-                        </Link>
-                      ) : (
-                        <span>{author.name}</span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                <Separator orientation="vertical" className="h-4" />
-              </>
-            )
-          } -->
-          <div class="flex items-center gap-2">
-            <span>{formatDate(post.data.date)}</span>
-            <!-- <Separator orientation="vertical" className="h-4" /> -->
-            <!-- <span>{readingTime(post.body)}</span> -->
-          </div>
-        </div>
-        <div class="mt-4 flex flex-wrap justify-center gap-2">
-          {
-            post.data.tags && post.data.tags.length > 0 ? (
-              post.data.tags.map((tag) => (
-                <a
-                  href={`/academics/${tag}`}
-                  class={badgeVariants({ variant: 'secondary' })}
-                >
-                  <Icon name="lucide:hash" class="size-3 -translate-x-0.5" />
-                  {tag}
-                </a>
-              ))
-            ) : (
-              <span class="text-sm text-muted-foreground">
-                No tags available
-              </span>
-            )
-          }
-        </div>
-      </div>
-
-      <!-- <PostNavigation prevPost={prevPost} nextPost={nextPost} /> -->
-    </section>
-
-    {headings.length > 0 && <TableOfContents headings={headings} />}
-
-    <article class="prose prose-neutral max-w-none dark:prose-invert">
-      <Content />
-    </article>
-
-    <!-- <PostNavigation prevPost={prevPost} nextPost={nextPost} /> -->
+    <div class="grid gap-10 lg:grid-cols-12">
+      {
+        headings.length > 0 && (
+          <aside class="lg:col-span-4 xl:col-span-3">
+            <div class="lg:sticky lg:top-24">
+              <TableOfContents headings={headings} />
+            </div>
+          </aside>
+        )
+      }
+      <article
+        class={`prose prose-neutral max-w-none dark:prose-invert ${
+          headings.length > 0 ? 'lg:col-span-8 xl:col-span-9' : 'lg:col-span-12'
+        }`}
+      >
+        <Content />
+      </article>
+    </div>
   </Container>
 
   <Button
@@ -167,27 +125,4 @@ const { Content, headings } = await post.render()
       class="mx-auto size-4 transition-all group-hover:-translate-y-0.5"
     />
   </Button>
-
-  <script>
-    document.addEventListener('astro:page-load', () => {
-      const scrollToTopButton = document.getElementById('scroll-to-top')
-      const footer = document.querySelector('footer')
-
-      if (scrollToTopButton && footer) {
-        scrollToTopButton.addEventListener('click', () => {
-          window.scrollTo({ top: 0, behavior: 'smooth' })
-        })
-
-        window.addEventListener('scroll', () => {
-          const footerRect = footer.getBoundingClientRect()
-          const isFooterVisible = footerRect.top <= window.innerHeight
-
-          scrollToTopButton.classList.toggle(
-            'hidden',
-            window.scrollY <= 300 || isFooterVisible,
-          )
-        })
-      }
-    })
-  </script>
 </Layout>

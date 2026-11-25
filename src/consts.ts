@@ -22,6 +22,15 @@ export const SITE: Site = {
   SITEURL: 'https://un0wdawae.vercel.app/',
 }
 
+/** Landing page of the non-3D site. */
+export const STATIC_HOME = '/home'
+
+/** Served from /public: replace public/resume.pdf to update every download button. */
+export const RESUME = {
+  href: '/resume.pdf',
+  filename: 'Manvith_Reddy_Dayam_Resume.pdf',
+}
+
 export const NAV_LINKS: Link[] = [
   { href: '/academics', label: 'academics' },
   { href: '/projects', label: 'projects' },
@@ -36,5 +45,47 @@ export const SOCIAL_LINKS: Link[] = [
   },
   // { href: 'https://wa.me/+19044970999 ', label: 'Whatsapp' },
   { href: 'https://www.instagram.com/manvithdayam/', label: 'Instagram' },
-  { href: 'manvith10dayam@gmail.com', label: 'Email' }
+  { href: 'manvith10dayam@gmail.com', label: 'Email' },
+]
+
+/**
+ * Curated Highlights Section (Articles & Signature Projects).
+ * To feature any new blog post or project in the Highlights section:
+ * - Either add its slug here, OR set `highlight: true` in its MDX frontmatter.
+ */
+export const HIGHLIGHT_SLUGS: {
+  slug: string
+  badge?: string
+  note?: string
+}[] = [
+  {
+    slug: 'pdf-generation',
+    badge: 'Featured Article',
+    note: 'Store JSON payloads and render dynamic PDFs on demand in Next.js with @react-pdf/renderer.',
+  },
+  {
+    slug: 'react-server-comopnents-setup',
+    badge: 'Featured Article',
+    note: 'A practical architecture guide to pairing modern React & Vite with any backend without Next.js lock-in.',
+  },
+  {
+    slug: 'vasavi-diagnostics',
+    badge: 'Production System',
+    note: 'Full-stack Next.js & Prisma medical lab platform handling live diagnostic reports, billing, and patient records.',
+  },
+  {
+    slug: 'news-classifier-kafka',
+    badge: 'Streaming AI',
+    note: 'Real-time Apache Kafka streaming pipeline paired with ML classification and a React dashboard.',
+  },
+  {
+    slug: 'spotify2youtube',
+    badge: 'Serverless Automation',
+    note: 'Automated cron synchronization engine keeping Spotify and YouTube playlists in sync across APIs.',
+  },
+  {
+    slug: 'functional-geometry',
+    badge: 'CS & Mathematics',
+    note: 'Reconstructing classical violin & lute geometry in Haskell using pure functional combinators.',
+  },
 ]
