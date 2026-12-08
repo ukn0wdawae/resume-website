@@ -1,0 +1,105 @@
+---
+title: 'Hearing Frogs: 3D Sound Localization with SRP-PHAT'
+description: 'How a 5-microphone array on a robot finds a calling frog in 3D, rejects overlapping calls, and turns bearings into a position.'
+date: 2026-11-20
+tags: [ 'robotics', 'signal-processing', 'python' ]
+image: './cover.jpg'
+linkOpen: true
+homepage: true
+---
+
+My [coquí survey rover](/projects/detail/autonomous-ugv-coqui-survey) has to find frogs by ear before it
+can see them. This post explains the listening part: how five microphones on an array 19 cm across turn a
+two-note call into a direction, and how the robot turns directions into a 3D position.
+
+# The signal
+
+A male coquí calls *"co-quí"*: a steady note at about **1160 Hz**, then a rising sweep from
+**1820 to 2180 Hz**. The robot records 5 channels at 16 kHz in 2048-sample frames (128 ms), takes
+an FFT of each channel, and keeps only the bins inside the call's band.
+
+Before anything else, a detector decides whether a frame contains a call at all. It compares the
+energy in the call band with the median noise in **guard bands** that contain no harmonics of the
+call or the motors (550–920 Hz, 1380–1620 Hz and 4800–6500 Hz). Using guard bands rather than
+"everything else" keeps a loud call from raising its own noise floor, and stops the robot's
+gearmotor whine from looking like a frog.
+
+# Why not just cross-correlate?
+
+The array is small: the capsules sit ±9.5 cm front-to-back and ±7.5 cm side-to-side, with a fifth
+capsule 4 cm higher. Sound takes at most about **0.55 ms** to cross it, which is under **9
+samples** at 16 kHz. Picking the peak of a time-domain cross-correlation gives you only a handful
+of possible delays. That is far too coarse for degree-level bearings.
+
+Working in the frequency domain avoids that problem. A delay is just a phase shift, and phase is
+continuous.
+
+# SRP-PHAT in a few lines
+
+**Steered Response Power with Phase Transform** asks: *if the sound came from direction **d**,
+how well would the five channels line up?* For each candidate direction, it predicts each
+microphone's phase delay, undoes it, sums the channels, and measures the power. The true direction
+gives the most power.
+
+```python title="estimate_doa (simplified)"
+mag  = np.abs(spec)                    # spec: (5 mics, F bins) in the coqui band
+phat = spec / np.maximum(mag ** 0.7, 1e-9)   # partial PHAT: keep |X|^0.3
+top  = np.argsort(mag.mean(axis=0))[-40:]    # the 40 strongest bins
+f, X = freqs[top], phat[:, top]
+k = -2 * np.pi / 343.0                 # speed of sound, m/s
+
+def power(proj):                       # proj: (directions, 5) = d · mic_position
+    steered = np.sum(np.exp(1j * k * proj[:, :, None] * f) * X, axis=1)
+    return np.sum(np.abs(steered) ** 2, axis=1)
+```
+
+Two details matter:
+
+- **Partial whitening.** Classic PHAT divides each bin by its magnitude, so every frequency gets an
+  equal vote. That is great against echoes but gives noisy bins as much say as the call. Dividing
+  by `|X|^0.7` instead keeps a little magnitude (`|X|^0.3`), so the strong *Co* and *Quí* bins lead
+  while echoes are still flattened.
+- **Coarse to fine.** A coarse grid of 72 azimuths × 17 elevations finds the peak, then a 25 × 25
+  grid within ±6° of it refines to about **0.5°**. Elevation is limited to −25°…75°, which covers
+  frogs on the ground and up tree trunks.
+
+The raised fifth capsule is what makes elevation possible. With four capsules in one plane, a
+sound from above and its mirror image from below give the same delays.
+
+# Knowing when not to trust it
+
+Frogs call in choruses. When two calls overlap, SRP-PHAT still returns a peak, but it can point
+between the two frogs, at neither of them. So the localizer also reports a **coherence**: the share
+of the call's energy that the best single direction explains.
+
+```python
+coherence = p_best / (n_mics * np.sum(np.abs(X) ** 2))
+```
+
+One frog gives **≥ 0.97** at any range. Two overlapping calls give **0.60–0.95**. Bearings below the
+threshold are dropped before they reach triangulation.
+
+# From bearings to a position
+
+One bearing is a ray, not a point. The mission keeps listening as the robot moves, and plans its
+next listening spot to **widen the angle** between rays. It needs at least 3 places and 15° of
+parallax before it commits.
+
+The triangulation has to deal with the rest of the chorus:
+
+- **MSAC** picks the largest group of rays that agree, then an angular Gauss-Newton fit refines
+  the point.
+- Rays are grouped by **calling bout** and checked against the first stable call they were anchored
+  to.
+- **Loudness consistency** helps too. Received level falls with distance, so two frogs on the same
+  bearing at 3 m and 9 m don't merge into one phantom between them.
+
+A fix is accepted when its uncertainty is under 0.6 m. In simulated forest missions this found
+**12 of 12 frogs with no false positives** and a mean horizontal error of **0.17 m**, close enough
+for the pan-tilt camera to take over and photograph the frog.
+
+# Testing it honestly
+
+The simulator that plays the frogs knows where they are; the robot must not. The answer key stays
+on the simulator side, and a test scans every robot-side package to check that none of them reads
+it. Every run also places the frogs in new spots, so the localizer can't be tuned to one layout.

@@ -4,6 +4,7 @@ import { createAvatarRig } from '@/world/avatars'
 import { batchStatic, markDynamic, PICK_LAYER } from '@/world/batch'
 import { buildCampusScene } from '@/world/campus-scene'
 import { PARKED } from '@/world/layout'
+import { LIVE_CARS } from '@/world/vehicles'
 import { arc, Kit, lathe, place, rng, sweep } from '@/world/kit'
 import { createInitialKinematicState } from '@/world/physics'
 import { stubAssets } from './stub-assets'
@@ -72,8 +73,43 @@ describe('Procedural Three.js Geometry Kit, Avatars & Campus Scene Graph', () =>
 
   it('populates the street from loaded assets', () => {
     const campus = buildCampusScene(stubAssets(), 'high')
-    expect(campus.vehicleCount).toBe(8 + PARKED.length)
-    expect(campus.pedestrianCount).toBeGreaterThan(80)
+    const parked = PARKED.filter((p) => !p.empty).length
+    expect(campus.vehicleCount).toBe(LIVE_CARS.desktop + parked)
+    // A lived-in street, but not a crowd: every one of these is a skinned figure
+    expect(campus.pedestrianCount).toBeGreaterThan(30)
+    expect(campus.pedestrianCount).toBeLessThan(60)
+    campus.dispose()
+  })
+
+  it('puts each district cover on its own lobby screen, cropped to fit', () => {
+    const cover = (w: number, h: number) => {
+      const t = new THREE.Texture()
+      t.image = { width: w, height: h }
+      return t
+    }
+    const exhibits = {
+      software: cover(1200, 630),
+      mechanical: cover(1200, 630),
+      blog: cover(1600, 600),
+    }
+    const campus = buildCampusScene(stubAssets(), 'high', [], exhibits)
+    const shown = new Map<THREE.Texture, number>()
+    campus.group.traverse((o) => {
+      const mesh = o as THREE.Mesh
+      if (!mesh.isMesh) return
+      for (const m of [mesh.material].flat() as THREE.MeshStandardMaterial[]) {
+        if (m.name === 'exhibit' && m.emissiveMap)
+          shown.set(m.emissiveMap, (shown.get(m.emissiveMap) ?? 0) + 1)
+      }
+    })
+    expect([...shown.keys()].sort()).toEqual(Object.values(exhibits).sort())
+    // A 1200×630 cover is slightly taller than the 2:1 screen: trim top and bottom
+    expect(exhibits.software.repeat.x).toBe(1)
+    expect(exhibits.software.repeat.y).toBeCloseTo(1200 / 630 / 2, 5)
+    expect(exhibits.software.offset.y).toBeCloseTo((1 - 1200 / 630 / 2) / 2, 5)
+    // A wider one loses its sides instead
+    expect(exhibits.blog.repeat.y).toBe(1)
+    expect(exhibits.blog.repeat.x).toBeCloseTo(2 / (1600 / 600), 5)
     campus.dispose()
   })
 

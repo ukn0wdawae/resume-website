@@ -1,7 +1,8 @@
 // Material library: world-scaled PBR surfaces, interior-mapped curtain-wall glass, rippling
 // water, and a helper that turns an authored GLB into GPU-instanced meshes.
 import * as THREE from 'three'
-import { chunkOf } from './batch'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { chunkOf, floatGeometry } from './batch'
 import type { SurfaceTextures } from './assets'
 import { U } from './env'
 
@@ -429,9 +430,7 @@ export function instanceModel(
     return out
   }
   const m = new THREE.Matrix4()
-  model.traverse((o) => {
-    const mesh = o as THREE.Mesh
-    if (!mesh.isMesh || (opts.filter && !opts.filter(mesh))) return
+  for (const mesh of mergedParts(model, opts.filter)) {
     const im = new THREE.InstancedMesh(
       mesh.geometry,
       mesh.material,
@@ -449,6 +448,80 @@ export function instanceModel(
     im.computeBoundingSphere()
     parent.add(im)
     out.push(im)
-  })
+  }
   return out
+}
+
+type Part = Pick<THREE.Mesh, 'geometry' | 'material' | 'matrixWorld' | 'name'>
+const IDENTITY = new THREE.Matrix4()
+const partCache = new WeakMap<
+  THREE.Object3D,
+  Map<InstanceOptions['filter'] | undefined, Part[]>
+>()
+
+/**
+ * The meshes of `model`, with every group of parts that share one material welded into a single
+ * geometry in model space. Authored props often split one material over many nodes (a drill press
+ * is 13); welded, each is one draw call per pass instead of one per node. Parts that cannot be
+ * welded safely (mirrored, morphing, mismatched attributes) are passed through untouched.
+ * Welded geometry is kept on `model.userData.weldedGeometry` so it is freed with the model.
+ */
+export function mergedParts(
+  model: THREE.Object3D,
+  filter?: InstanceOptions['filter'],
+): Part[] {
+  const byFilter = partCache.get(model) ?? new Map()
+  partCache.set(model, byFilter)
+  const hit = byFilter.get(filter)
+  if (hit) return hit
+
+  model.updateMatrixWorld(true)
+  const groups = new Map<THREE.Material, THREE.Mesh[]>()
+  const parts: Part[] = []
+  model.traverse((o) => {
+    const mesh = o as THREE.Mesh
+    if (!mesh.isMesh || (filter && !filter(mesh))) return
+    const weldable =
+      !Array.isArray(mesh.material) &&
+      !(mesh as THREE.Mesh & { isSkinnedMesh?: boolean }).isSkinnedMesh &&
+      Object.keys(mesh.geometry.morphAttributes).length === 0 &&
+      mesh.matrixWorld.determinant() > 0
+    if (!weldable) {
+      parts.push(mesh)
+      return
+    }
+    const mat = mesh.material as THREE.Material
+    const list = groups.get(mat)
+    if (list) list.push(mesh)
+    else groups.set(mat, [mesh])
+  })
+
+  const welded: THREE.BufferGeometry[] = (model.userData.weldedGeometry ??= [])
+  for (const [material, meshes] of groups) {
+    if (meshes.length === 1) {
+      parts.push(meshes[0])
+      continue
+    }
+    const geos = meshes.map((mesh) => {
+      const g = floatGeometry(mesh.geometry)
+      g.applyMatrix4(mesh.matrixWorld)
+      return g
+    })
+    const merged = mergeGeometries(geos, false)
+    for (const g of geos) g.dispose()
+    if (!merged) {
+      parts.push(...meshes)
+      continue
+    }
+    merged.computeBoundingSphere()
+    welded.push(merged)
+    parts.push({
+      geometry: merged,
+      material,
+      matrixWorld: IDENTITY,
+      name: meshes[0].name,
+    })
+  }
+  byFilter.set(filter, parts)
+  return parts
 }

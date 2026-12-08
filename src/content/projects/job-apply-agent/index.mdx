@@ -1,0 +1,84 @@
+---
+title: 'Job Apply Agent: an LLM That Fills Out Applications'
+description: 'A browser agent that reads my job matches, fills in each application form with a vision LLM, logs every step and pauses for a human when needed.'
+date: 2026-10-18
+tags: [ 'computer-science-projects', 'python-projects', 'machine-learning/ai-projects' ]
+image: './cover.jpg'
+linkOpen: true
+homepage: true
+---
+
+# Why
+
+Every application form asks the same 30 questions in a different layout: Greenhouse, Lever,
+Workday, company-built forms, dropdowns that only open after you type. I wanted a tool that fills
+those forms the way I would, records exactly what it did, and stops when it shouldn't continue.
+
+# What it does
+
+The agent runs in the background on my laptop:
+
+1. Reads my matched jobs from jobright.ai (or the results of a list of search terms).
+2. Opens each job's real employer application in Chromium through **Playwright**.
+3. Lets an LLM drive the browser step by step until the form is filled and submitted, with my
+   resume PDF uploaded.
+4. Marks the job as applied and logs it to a local **SQLite** tracker with a web dashboard.
+
+# How the browser agent works
+
+Each step, the agent takes a **snapshot** of the page: the URL, the visible text, a numbered list
+of every interactive element (with its label, the question it belongs to, its current value and
+whether it is required) and, optionally, a screenshot. The model replies with strict JSON:
+
+```json title="one agent step"
+{"thought": "Work authorization dropdown is open; pick the matching option.",
+ "actions": [
+   {"type": "choose", "id": 41, "value": "Yes"},
+   {"type": "upload", "id": 57, "file": "resume"},
+   {"type": "click",  "id": 63}
+ ]}
+```
+
+The action set is small and explicit: `click`, `fill`, `choose`, `type`, `select`, `check`,
+`upload`, `press`, `scroll`, `goto`, `switch_tab` and `done`. Most of the engineering went into
+what happens around the model:
+
+- **Dropdown handling.** Custom React selects are the most common failure. The agent rewrites
+  actions that target a closed dropdown, and it batches form fills so one step can answer several
+  fields.
+- **Required-field checks.** Before "submit", it lists required fields that are still empty and
+  feeds them back to the model.
+- **Loop detection.** It fingerprints the page and each action. If the page doesn't change, or the
+  same action repeats `loop_limit` times, the job is abandoned with a reason instead of burning
+  tokens.
+- **Tabs and email codes.** It follows new tabs and can read a verification code from an open
+  Gmail tab.
+
+# Guard rails
+
+- **CAPTCHAs are never attempted.** If a robot check is detected, the job is marked
+  `needs_captcha` and never retried.
+- `--dry-run` fills everything but never submits. `--review` asks `Submit? [y/N]` in the terminal
+  before each final click.
+- SMS codes or logins it can't handle make it beep and **wait for a human**, then skip after a
+  timeout.
+- Caps per search term and per cycle (plus a daily cap for LinkedIn Easy Apply), a company
+  skip-list, and no account creation unless I turn it on.
+
+Every job ends with a status (`applied`, `skipped`, `failed`, `need_human`, `dry_run`, ...), a
+reason, the full step log and a final screenshot on the dashboard.
+
+# Two model back ends
+
+- **Cloud:** Claude Sonnet (or any OpenAI-compatible endpoint) with screenshots. This is the most
+  reliable option.
+- **Local:** a second build points the same agent at **Qwen2.5-VL 7B** through Ollama, sized for the
+  6 GB RTX 3060 in my laptop. It costs nothing per step and nothing leaves the machine, but it is
+  slower (several seconds per step) and less reliable on hard forms, so it always starts in
+  dry-run.
+
+# Stack
+
+Python, Playwright (sync API), Anthropic and OpenAI SDKs, Ollama, `pypdf` for resume text, SQLite,
+and a small standard-library HTTP dashboard. PyInstaller packages it as a single Linux binary that
+downloads its own Chromium on first launch.

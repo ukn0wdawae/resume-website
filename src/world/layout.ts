@@ -316,14 +316,16 @@ const DOCKS: { side: -1 | 0 | 1; z: number }[] = [
 export interface ParkedBay {
   side: -1 | 1
   z: number
+  /** A free charging bay: markings and post, but no car and nothing to bump into */
+  empty?: boolean
 }
 export const PARKED: ParkedBay[] = [
   { side: 1, z: -14 },
-  { side: 1, z: -29.5 },
+  { side: 1, z: -29.5, empty: true },
   { side: -1, z: -43.5 },
-  { side: -1, z: -56.5 },
+  { side: -1, z: -56.5, empty: true },
   { side: 1, z: -72 },
-  { side: -1, z: -137 },
+  { side: -1, z: -137, empty: true },
   { side: 1, z: -154 },
 ]
 export const BAY = { x: 5.4, halfW: 1.35, halfL: 3.1 } as const
@@ -376,8 +378,9 @@ for (const side of [-1, 1] as const) {
       BENCHES.push({ x: side * 5.75, z: bz, yaw: side * (Math.PI / 2) })
     }
   }
-  // Bollards along the kerb, leaving crossings, docks and bays open
-  for (let z = -0.6; z > STREET.zNorth + 1; z -= 2.6) {
+  // Bollards along the kerb, leaving crossings, docks and bays open; spaced out so the kerb
+  // reads as a line rather than a fence
+  for (let z = -0.6; z > STREET.zNorth + 1; z -= 5.2) {
     if (clearOf(side, z, 3.6, 3.6, 2.1)) BOLLARDS.push({ x: side * 4.42, z })
   }
 }
@@ -479,17 +482,17 @@ export interface Cafe extends Placed {
 }
 const side = (s: -1 | 1) => s * 11.75
 export const CAFES: Cafe[] = [
-  { x: side(1), z: -14.2, yaw: 0.35, guests: 2, color: '#25483c' },
+  { x: side(1), z: -14.2, yaw: 0.35, guests: 1, color: '#25483c' },
   { x: side(1), z: -18.9, yaw: -0.3, guests: 1, color: '#25483c' },
-  { x: side(-1), z: -41.6, yaw: 0.2, guests: 2, color: '#e8dfcc' },
+  { x: side(-1), z: -41.6, yaw: 0.2, guests: 1, color: '#e8dfcc' },
   { x: side(-1), z: -46.3, yaw: -0.4, guests: 1, color: '#e8dfcc' },
-  { x: side(1), z: -84.4, yaw: 0.3, guests: 2, color: '#a14a30' },
+  { x: side(1), z: -84.4, yaw: 0.3, guests: 1, color: '#a14a30' },
   { x: side(1), z: -71, yaw: -0.2, guests: 1, color: '#e8dfcc' },
-  { x: side(-1), z: -124.5, yaw: 0.4, guests: 2, color: '#a14a30' },
-  { x: side(-1), z: -155, yaw: -0.35, guests: 2, color: '#25483c' },
+  { x: side(-1), z: -124.5, yaw: 0.4, guests: 1, color: '#a14a30' },
+  { x: side(-1), z: -155, yaw: -0.35, guests: 1, color: '#25483c' },
   { x: side(-1), z: -159.4, yaw: 0.3, guests: 1, color: '#25483c' },
   { x: side(1), z: -152.4, yaw: 0.2, guests: 1, color: '#e8dfcc' },
-  { x: -12.6, z: 41, yaw: 0.5, guests: 2, color: '#e8dfcc' },
+  { x: -12.6, z: 41, yaw: 0.5, guests: 1, color: '#e8dfcc' },
   { x: 12.6, z: 41, yaw: -0.4, guests: 1, color: '#a14a30' },
 ]
 export const PARASOL_RADIUS = 1.38
@@ -533,15 +536,15 @@ for (const id of Object.keys(SITES) as DistrictId[]) {
     PLANTERS.push({ x, z, yaw: s.yaw })
   }
 }
-for (const b of INFILL) {
-  for (const k of [-1, 1]) {
-    PLANTERS.push({
-      x: b.side * 12.95,
-      z: b.z + k * (b.w / 2 - 1.5),
-      yaw: b.side > 0 ? E : W,
-    })
-  }
-}
+// One planter per shopfront, at alternating ends so the row does not repeat
+INFILL.forEach((b, i) => {
+  const k = i % 2 ? -1 : 1
+  PLANTERS.push({
+    x: b.side * 12.95,
+    z: b.z + k * (b.w / 2 - 1.5),
+    yaw: b.side > 0 ? E : W,
+  })
+})
 export const BIKE_RACKS: (Placed & { yaw: number })[] = [
   { x: 11.6, z: -139.6, yaw: 0 },
   { x: -11.6, z: -67.6, yaw: 0 },
@@ -578,23 +581,19 @@ function huddle(x: number, z: number, turn: number, poses: Pose[]) {
     })
   })
 }
+// A few pairs along the street, not a crowd at every corner
 huddle(11.7, -8.0, 0.4, ['talk', 'listen'])
-huddle(-15.2, -14.0, 0.2, ['talk', 'listen', 'listen2'])
-huddle(11.9, -58.2, 1.0, ['listen', 'talk2', 'idle'])
+huddle(11.9, -58.2, 1.0, ['listen', 'talk2'])
 huddle(-11.7, -86.4, 0.9, ['talk2', 'listen2'])
-huddle(11.8, -121.4, 0.3, ['talk', 'listen', 'idle'])
-huddle(-11.7, -149.4, 1.3, ['listen', 'talk'])
-huddle(7.4, 46.5, 0.6, ['talk2', 'listen', 'listen2'])
-huddle(-7.2, 45.2, 1.1, ['listen2', 'talk'])
-huddle(6.6, -214.6, 0.2, ['talk', 'listen', 'idle'])
+huddle(11.8, -121.4, 0.3, ['talk', 'listen'])
+huddle(7.4, 46.5, 0.6, ['talk2', 'listen'])
+huddle(6.6, -214.6, 0.2, ['talk', 'listen'])
 STANDERS.push(
   { x: -10.9, z: -3.2, yaw: 1.2, pose: 'phone' },
-  { x: 11.8, z: -106.4, yaw: Math.PI / 2, pose: 'idle' },
   { x: -11.8, z: -101.8, yaw: -Math.PI / 2, pose: 'phone' },
   { x: 12.2, z: -165.6, yaw: -1.9, pose: 'phone' },
-  { x: 13.4, z: 30.2, yaw: -2.2, pose: 'idle' },
 )
-for (const i of [1, 4, 7, 10, 13]) {
+for (const i of [1, 7, 13]) {
   const b = BENCHES[i]
   if (!b) continue
   STANDERS.push({
@@ -1014,7 +1013,8 @@ CAFES.forEach((c, i) => {
     mode: 'drone',
   })
 })
-PARKED.forEach((p, i) =>
+PARKED.forEach((p, i) => {
+  if (p.empty) return
   BOX_COLLIDERS.push({
     id: `parked-${i}`,
     kind: 'prop',
@@ -1023,8 +1023,8 @@ PARKED.forEach((p, i) =>
     maxX: p.side * BAY.x + 1.15,
     minZ: p.z - 2.5,
     maxZ: p.z + 2.5,
-  }),
-)
+  })
+})
 PARKED.forEach((p, i) =>
   circle(
     `charger-${i}`,

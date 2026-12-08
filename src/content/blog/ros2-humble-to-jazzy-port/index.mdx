@@ -1,0 +1,92 @@
+---
+title: 'Porting a ROS 2 Robot from Humble to Jazzy'
+description: 'Notes from moving a Waveshare UGV workspace to ROS 2 Jazzy and Gazebo Harmonic: generated SDF, Nav2 params, GCC 13 and Docker.'
+date: 2026-12-05
+tags: [ 'robotics', 'ros2', 'docker' ]
+image: './cover.jpg'
+linkOpen: true
+homepage: true
+---
+
+Gazebo Classic reached end of life in January 2025 and ROS 2 Humble follows in May 2027. My
+[coquí survey rover](/projects/detail/autonomous-ugv-coqui-survey) is built on both. Before moving
+the research stack, I'm porting the base Waveshare UGV workspace (`ugv_rover`, `ugv_beast`,
+`rasp_rover`, simulation and real-robot packages) to **ROS 2 Jazzy + Gazebo Harmonic** on Ubuntu
+24.04, Python 3.12 and GCC 13, all in Docker.
+
+> **Status:** every change below has been checked statically: XML parses, Python compiles, YAML
+> loads. Nothing has been built or launched yet. The first `colcon build` and `ros2 launch` are the
+> real test, and I'll update this post with what breaks.
+
+# 1. Generate the SDF from the URDF
+
+Gazebo Classic plugins don't exist in Harmonic, and the old hand-written SDF files didn't agree
+with themselves (`relative_to` cycles, missing poses, wrong wheel axes). Instead of patching them,
+I wrote `tools/urdf_to_gz_sdf.py`, which builds each `model.sdf` (SDF 1.9) from the robot's URDF:
+
+- links get absolute poses at the zero joint configuration; only wheel joints are revolute;
+- wheels are cylinders with **different side and forward friction** (`mu 0.4`, `mu2 1.0`,
+  `fdir1 0 0 1`) so skid steering can turn;
+- plugins become `DiffDrive` for the wheeled rovers and `VelocityControl` + `OdometryPublisher` for
+  the tracked Beast;
+- sensors become `gpu_lidar`, `rgbd_camera`, `camera` and `imu`, with `gz_frame_id` set to the URDF
+  link name so TF lines up.
+
+Now a URDF change is one command away from the simulator. Measuring the meshes also showed the
+rover's wheel radius is **0.0388 m**, not the 0.025 m I had planned to use.
+
+# 2. Launch files and the bridge
+
+- A single `bringup.launch.py` (model, world, pose, GUI) starts `gz sim`, spawns the robot with
+  `ros_gz_sim create`, and runs `ros_gz_bridge` from one YAML file.
+- In Jazzy, `robot_state_publisher` and `joint_state_publisher` read the URDF **only** from the
+  `robot_description` parameter. Every launch file that passed a file path as an argument had to
+  change.
+- Harmonic labels the RGB-D point cloud's frame differently from Classic, so the cloud now comes
+  from `depth_image_proc` in the camera's optical frame.
+- `model://` URIs resolve through `GZ_SIM_RESOURCE_PATH`, which the launch file extends. The old
+  "unzip the description package" step is gone.
+
+# 3. Nav2 parameters
+
+There were 14 Nav2 parameter files on the old schema. `tools/port_nav2_params.py` rewrote them for
+Jazzy:
+
+- `behavior_server` replaces `recoveries_server`;
+- plugin names use the `nav2_pkg::Plugin` form, and the checker keys are now plural;
+- `smoother_server`, `velocity_smoother`, `collision_monitor` and `docking_server` were added.
+
+One catch: converting YAML this way drops the comments. It was a one-shot conversion, and the
+files are edited by hand from now on.
+
+# 4. C++ and GCC 13
+
+- `#include <cstdint>` added to **35 files**. GCC 13 no longer pulls it in through other headers.
+- `.h` → `.hpp` for `cv_bridge`, `tf2_geometry_msgs`, `tf2_eigen`, `image_transport` and friends.
+- C++14 → **C++17** everywhere, since Jazzy's `rclcpp` requires it.
+- Vendored packages (TEB local planner, costmap converter, explore_lite, apriltag) got missing
+  dependencies and lost their ROS 1 leftovers.
+- The cartographer wrapper package was renamed `ugv_cartographer` so it doesn't clash with the
+  apt package.
+
+# 5. Python 3.12 and Docker
+
+Ubuntu 24.04 follows PEP 668, so pip won't install into the system Python. The image builds a
+venv at `/opt/venv` with `--system-site-packages` so ROS Python packages stay visible. It pins
+`numpy<2`, because Jazzy's `cv_bridge` bindings are built against NumPy 1.x. Hard-coded
+`/home/...` paths became a `UGV_WS` variable or paths relative to each package's share
+directory. The serial port now comes from `UGV_SERIAL_PORT` instead of a filesystem search at
+import time.
+
+# What I expect to break
+
+- **Vendored C++** (TEB, gmapping, rf2o, emcl2) against Jazzy APIs. If gmapping is a lost cause,
+  `slam_toolbox` is already installed as a drop-in replacement.
+- **Skid-steer tuning.** The friction values and the Beast's velocity-controlled base are first
+  guesses.
+- **The Nav2 command chain** (`cmd_vel_smoothed` → `collision_monitor` → `cmd_vel`). The topic
+  names may need tuning before commands reach the base.
+- **Real hardware.** Serial and camera passthrough and arm64 builds are untested.
+
+Generating files instead of hand-editing them (SDF from URDF, Nav2 YAML from the old schema)
+should make the rest of the port much easier to repeat when the build errors come in.

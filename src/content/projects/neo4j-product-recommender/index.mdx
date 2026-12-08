@@ -1,0 +1,101 @@
+---
+title: 'Graph Product Recommender on Neo4j'
+description: 'Recommends products by walking a Neo4j graph of real retail orders, plus a study of how Neo4j stores, plans and protects data compared with an RDBMS.'
+date: 2026-11-13
+tags: [ 'computer-science-projects', 'python-projects', 'databases' ]
+image: './cover.jpg'
+linkOpen: true
+homepage: true
+---
+
+A team project for CSCI-621 (Foundations of Database System Implementation) at RIT, built with
+three classmates. We studied one database system in depth, **Neo4j**, a native graph database, in a
+term paper, and built a product recommender for an online store to show its features in use.
+
+# Why a graph
+
+"Customers who bought this also bought..." is a question about relationships. In a relational
+database it becomes several self-joins on a large purchases table, and those get slower as the
+data grows. In Neo4j each relationship is a direct pointer to the next record, so the query walks
+only the part of the graph it touches.
+
+# The data and the graph
+
+The data is the **UCI Online Retail** dataset: about 540,000 real transaction lines from a UK
+online shop, 2010–2011. It is modelled as:
+
+```text title="graph model"
+(Customer)-[:PLACED]->(Order)-[:CONTAINS]->(Product)
+(Customer)-[:PURCHASED]->(Product)
+```
+
+`CONTAINS` holds the quantity, unit price and line total. `PURCHASED` is a per-customer summary
+(total quantity, total spent, number of orders, first and last purchase), so recommendation
+queries don't have to re-add every order line.
+
+# Importing it safely
+
+- **Cleaning.** pandas drops cancelled invoices, returns, missing customers and non-positive
+  prices, and rejects invoices whose rows disagree on customer, country or time.
+- **Batched transactions.** Invoices are written in batches of 500, each one **managed write
+  transaction**, so a batch either commits completely or not at all and stays small enough for
+  Neo4j's in-memory transaction state.
+- **Safe re-runs.** Each invoice carries a SHA-256 fingerprint of its contents. Re-running the
+  import skips invoices that are already there, and refuses to overwrite one whose data has
+  changed.
+- **Constraints.** Unique constraints on customer, order and product IDs keep `MERGE` from creating
+  duplicates and give each query an indexed starting node.
+
+# The recommendations
+
+**Customers like you** (collaborative filtering): find customers who bought the same products,
+weight them by how much they overlap, and rank what they bought that you haven't.
+
+```cypher title="collaborative filtering"
+MATCH (me:Customer {customerId: $customer_id})-[:PURCHASED]->(shared:Product)
+      <-[:PURCHASED]-(peer:Customer)
+WHERE peer <> me
+WITH me, peer, count(DISTINCT shared) AS overlap
+MATCH (peer)-[:PURCHASED]->(candidate:Product)
+WHERE NOT EXISTS { MATCH (me)-[:PURCHASED]->(candidate) }
+RETURN candidate.stockCode, candidate.description,
+       sum(overlap) AS score, count(DISTINCT peer) AS supportingCustomers
+ORDER BY score DESC, supportingCustomers DESC
+LIMIT $limit
+```
+
+**Frequently bought together**: start from one product, step to every order that contains it, and
+count the other products in those orders.
+
+Both are a few lines of Cypher. The same queries in SQL would need a chain of joins on the
+order-lines table.
+
+# The application
+
+A Python command line (`check`, `setup`, `import`, `customers`, `products`, `history`,
+`recommend`, `together`) plus an **interactive mode**. There you pick a customer, browse and search
+products, see their purchase history and personal recommendations, then pick any product to see
+what is bought with it, all without retyping IDs.
+
+# What we compared
+
+The term paper walks through Neo4j's internals against a relational system:
+
+- **Storage:** fixed-size node and relationship records, so a record's location is computed rather
+  than looked up. Each node's relationships form a doubly linked list. Very dense nodes (a best-
+  selling product) get grouped relationship storage.
+- **Query processing:** Cypher is parsed and rewritten, then a cost-based planner picks the anchor
+  node, the direction of traversal and where to filter. `EXPLAIN` and `PROFILE` show the plan and
+  the actual database hits.
+- **Transactions:** full ACID. But Neo4j uses lock-based concurrency at read-committed, with no
+  snapshot isolation. That is fine for recommendations, but a weaker guarantee than PostgreSQL's
+  MVCC for long analytical reads.
+- **Recovery:** a write-ahead log with checkpoints. After a crash it replays committed work only,
+  where ARIES-style recovery also has to undo unfinished transactions.
+
+Our conclusion: Neo4j is a strong fit when the questions are about relationships. Relational
+systems still win for tabular reporting, heavy aggregation and strict isolation.
+
+# Stack
+
+Python 3.10+, the official Neo4j driver (Neo4j 5), pandas and openpyxl for cleaning, and Cypher.

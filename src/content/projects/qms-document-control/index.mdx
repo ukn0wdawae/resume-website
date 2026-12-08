@@ -1,0 +1,53 @@
+---
+title: 'QMS Document Control and Approval Workflow'
+description: 'A React and tRPC app for a quality management system: create controlled documents, route them for approval, and get live notifications.'
+date: 2025-08-12
+tags: [ 'computer-science-projects', 'full-stack-projects', 'react', 'typescript/javascript-projects' ]
+image: './cover.jpg'
+linkOpen: true
+---
+
+Built during my time at SiMPore. The code is private, so this page describes the design.
+
+# Problem
+
+A quality management system (QMS) has to prove that every procedure, work instruction and form
+in use is the **approved** revision, who approved it, and when. Shared folders and email threads
+can't answer "which version was in effect last March, and who signed it off?"
+
+# What I built
+
+The front end of a document-control system that sits on top of Google Workspace:
+
+- **Sign in with Google.** OAuth with Drive and Docs scopes, so documents stay as Google Docs that
+  people already know how to edit.
+- **Controlled document types.** SOPs, engineering change notices (ECN), management of change
+  (MOC), policies, manuals, guides and templates, each linked to its Google Doc and Drive folder,
+  with an author and a list of approvers. (The create-document form was still in progress.)
+- **Approval workflow.** Each document moves through explicit states: *Initial version in
+  progress → Waiting for approval → Waiting on supervisor → Approved*, with *Needs revision*,
+  *Revision in progress* and *Obsolete* for its later life. Approvers can approve or send a
+  document back, and there is a separate supervisor step.
+- **Approval timeline.** A timeline view of each document's approvals.
+- **Action required, approved, uncontrolled and search views.** Tables (TanStack Table) that show
+  each person what is waiting on them, what is in effect, and what still needs to be brought under
+  control.
+- **Subscriptions and live notifications.** Anyone can follow a document, or subscribe a colleague.
+  Status changes are pushed over a **WebSocket tRPC subscription**, so the notification bell
+  updates without a refresh.
+
+# Architecture
+
+- **React 18, TypeScript and Vite**, with Tailwind CSS, shadcn/ui on Radix primitives, and Framer
+  Motion.
+- **tRPC v11** with a split link: queries and mutations go over batched HTTP, subscriptions over a
+  WebSocket client. Types are shared end to end with the server, so a renamed field is a compile
+  error, not a production bug.
+- **TanStack Query** for caching and refetching after mutations; **React Router** for the routes.
+- Shipped as a **Docker** image.
+
+# What I learned
+
+The hard part of a QMS isn't the forms. It is making the **state machine** strict enough to pass
+an audit while keeping it simple for people who just want to fix a typo in a procedure. That is why the
+UI always shows who a document is waiting on, and why.

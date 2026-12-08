@@ -676,8 +676,8 @@ export function buildStreet(
   for (const p of PLANTERS) {
     planterM.push(place(p.x, 0.012, p.z, p.yaw, 1.55, 1.25, 1.55))
     small.add('soil', place(p.x, 0.5, p.z, p.yaw))
-    for (let i = 0; i < 3; i++) {
-      const u = (i - 1) * 0.55 - 0.35
+    for (let i = 0; i < 2; i++) {
+      const u = (i - 0.5) * 0.75 - 0.35
       shrubM.push(
         place(
           p.x + Math.cos(p.yaw) * u,

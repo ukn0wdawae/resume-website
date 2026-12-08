@@ -59,6 +59,11 @@ export const HIGHLIGHT_SLUGS: {
   note?: string
 }[] = [
   {
+    slug: 'autonomous-ugv-coqui-survey',
+    badge: 'Graduate Research',
+    note: 'ROS 2 rover that explores a forest without GPS, locates calling coquí frogs in 3D with a 5-mic array, and photographs them.',
+  },
+  {
     slug: 'pdf-generation',
     badge: 'Featured Article',
     note: 'Store JSON payloads and render dynamic PDFs on demand in Next.js with @react-pdf/renderer.',

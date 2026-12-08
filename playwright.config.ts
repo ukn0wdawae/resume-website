@@ -19,8 +19,22 @@ function findCachedChromium(): string | undefined {
 
 const executablePath = findCachedChromium()
 
+/**
+ * The functional suite renders with SwiftShader so it runs anywhere. The performance suite needs
+ * the machine's real GPU: ANGLE over the native GL driver (set PERF_ANGLE=vulkan to compare).
+ */
+const gpuArgs = [
+  '--enable-webgl',
+  '--ignore-gpu-blocklist',
+  '--enable-gpu',
+  '--use-gl=angle',
+  `--use-angle=${process.env.PERF_ANGLE ?? 'gl-egl'}`,
+  '--no-sandbox',
+]
+
 export default defineConfig({
-  testDir: './tests/e2e',
+  testDir: './tests',
+  testMatch: ['e2e/**/*.spec.ts', 'perf/**/*.spec.ts'],
   timeout: 60_000,
   expect: {
     timeout: 15_000,
@@ -46,9 +60,25 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium-desktop',
+      testMatch: 'e2e/**/*.spec.ts',
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1440, height: 900 },
+      },
+    },
+    {
+      // A 15.6" 1080p laptop panel at 100% scaling
+      name: 'perf-gpu',
+      testMatch: 'perf/**/*.spec.ts',
+      timeout: 240_000,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1920, height: 1080 },
+        deviceScaleFactor: 1,
+        launchOptions: {
+          ...(executablePath ? { executablePath } : {}),
+          args: gpuArgs,
+        },
       },
     },
   ],

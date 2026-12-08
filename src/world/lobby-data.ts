@@ -134,11 +134,8 @@ export const LOBBIES: Record<DistrictId, LobbySpec> = {
       { x: 0.35, z: -6.15, yaw: 0, pose: 'idle', set: 'f', who: ['p14'] },
       { x: 0.2, z: -4.2, yaw: PI, pose: 'talk2', who: ['p05'] },
       { x: -4.7, z: -5.62, yaw: 0, pose: 'sit', who: ['p16'] },
-      { x: -5.95, z: -4.2, yaw: PI / 2, pose: 'sit', who: ['p17'] },
-      { x: -2.7, z: -4.2, yaw: -PI / 2, pose: 'sit', who: ['p18'] },
       { x: 4.0, z: -2.55, yaw: PI, pose: 'work', who: ['p13'] },
       { x: 2.35, z: -3.8, yaw: PI / 2, pose: 'talk', who: ['p11'] },
-      { x: 4.4, z: -5.1, yaw: 0, pose: 'docs', who: ['p06'] },
     ],
     visits: [
       [0.0, -2.4],
@@ -180,9 +177,6 @@ export const LOBBIES: Record<DistrictId, LobbySpec> = {
       { x: 0.9, z: -1.75, yaw: PI + 0.2, pose: 'present', who: ['p14'] },
       { x: -0.9, z: -3.3, yaw: 0.75, pose: 'listen', who: ['p15'] },
       { x: 0.3, z: -3.55, yaw: 0.2, pose: 'listen2', who: ['p10'] },
-      { x: 1.5, z: -3.4, yaw: -0.35, pose: 'listen', who: ['p02'] },
-      { x: 3.3, z: -1.05, yaw: 1.9, pose: 'talk', who: ['p07'] },
-      { x: 3.75, z: 0.35, yaw: 1.3, pose: 'idle', who: ['p03'] },
       { x: -3.55, z: -0.6, yaw: -1.75, pose: 'docs', who: ['p17'] },
     ],
     visits: [
@@ -192,7 +186,7 @@ export const LOBBIES: Record<DistrictId, LobbySpec> = {
     ],
   },
 
-  // Product studio: four people at desks and a stand-up by the wall of dashboards
+  // Product studio: people at desks and a stand-up by the wall of dashboards
   software: {
     w: 11.4,
     d: 7.6,
@@ -236,11 +230,8 @@ export const LOBBIES: Record<DistrictId, LobbySpec> = {
       { x: -3.7, z: -1.45, yaw: PI, pose: 'desk', who: ['p02'] },
       { x: -3.7, z: -4.35, yaw: 0, pose: 'think', who: ['p18'] },
       { x: 3.7, z: -1.45, yaw: PI, pose: 'desk2', who: ['p08'] },
-      { x: 3.7, z: -4.35, yaw: 0, pose: 'desk', who: ['p15'] },
       { x: -1.7, z: -6.5, yaw: 0.55, pose: 'present', who: ['p13'] },
       { x: -0.5, z: -4.75, yaw: PI + 0.3, pose: 'listen', who: ['p07'] },
-      { x: 0.6, z: -5.0, yaw: PI + 0.6, pose: 'listen2', who: ['p04'] },
-      { x: 1.6, z: -5.5, yaw: PI + 1.0, pose: 'talk2', who: ['p16'] },
     ],
     visits: [
       [0, -1.6],
@@ -260,10 +251,8 @@ export const LOBBIES: Record<DistrictId, LobbySpec> = {
       { m: 'vice', x: -3.9, z: -4.45, y: 1.0, yaw: PI },
       { m: 'toolbox', x: -2.2, z: -4.7, y: 0.92, yaw: 0.3 },
       { m: 'circuit', x: -3.05, z: -4.45, y: 0.93, yaw: 0.2 },
-      { m: 'microscope', x: -2.65, z: -4.55, y: 0.92, yaw: 0.4 },
       { m: 'workbench', x: -2.9, z: -7.45, solid: [1.35, 0.5] },
       { m: 'drillpress', x: -3.6, z: -7.5, y: 0.92, s: 1.15 },
-      { m: 'toolbox', x: -2.5, z: -7.5, y: 0.92 },
       { m: 'steelshelf', x: 1.2, z: -7.55, solid: [1.25, 0.38] },
       {
         m: 'toolchest',
@@ -274,9 +263,7 @@ export const LOBBIES: Record<DistrictId, LobbySpec> = {
         s: 1.25,
       },
       { m: 'weldcart', x: 4.5, z: -2.9, yaw: -PI / 2, solid: 0.42 },
-      { m: 'generator', x: 4.4, z: -7.4, solid: [0.45, 0.32], s: 1.1 },
       { m: 'extinguisher', x: -4.85, z: -0.6, solid: 0.2 },
-      { m: 'stool', x: -1.1, z: -5.3, solid: 0.24 },
       { m: 'industriallamp', x: -2.9, z: -4.6, y: 4.4, s: 1.3 },
       { m: 'industriallamp', x: 2.7, z: -4.2, y: 4.8, s: 1.3 },
       { m: 'industriallamp', x: 0, z: -1.8, y: 4.6, s: 1.3 },
@@ -339,11 +326,8 @@ export const LOBBIES: Record<DistrictId, LobbySpec> = {
     workers: [
       { x: 1.3, z: -6.9, yaw: -0.2, pose: 'present', who: ['p17'] },
       { x: -3.5, z: -2.5, yaw: PI, pose: 'desk', who: ['p04'] },
-      { x: -1.7, z: -2.5, yaw: PI, pose: 'think', who: ['p09'] },
       { x: 1.7, z: -2.5, yaw: PI, pose: 'desk2', who: ['p01'] },
-      { x: -1.7, z: -4.3, yaw: PI, pose: 'desk', who: ['p12'] },
       { x: 1.7, z: -4.3, yaw: PI, pose: 'desk', who: ['p10'] },
-      { x: 3.5, z: -4.3, yaw: PI, pose: 'think', who: ['p15'] },
     ],
     visits: [
       [0, -1.6],
@@ -380,10 +364,7 @@ export const LOBBIES: Record<DistrictId, LobbySpec> = {
     workers: [
       { x: -4.3, z: -5.45, yaw: 0, pose: 'sit', who: ['p14'] },
       { x: -5.7, z: -3.33, yaw: 1.95, pose: 'sit', who: ['p13'] },
-      { x: -2.9, z: -3.33, yaw: -1.95, pose: 'sit', who: ['p18'] },
-      { x: -4.3, z: -1.15, yaw: PI, pose: 'workmid', who: ['p02'] },
       { x: 3.6, z: -1.95, yaw: PI, pose: 'desk', who: ['p16'] },
-      { x: 3.6, z: -4.85, yaw: 0, pose: 'desk2', who: ['p06'] },
       { x: 5.45, z: -3.4, yaw: -PI / 2, pose: 'docs', who: ['p11'] },
     ],
     visits: [

@@ -14,6 +14,25 @@ import { instanceModel, renderBudget } from './materials'
 import { addBox, type Palette, type Track } from './palette'
 import { createScreens } from './screens'
 
+/** A cover picture for a lobby's big screen, by district */
+export type Exhibits = Partial<Record<DistrictId, THREE.Texture>>
+
+/** Width over height of every `screenwall` */
+const SCREEN_ASPECT = 2
+
+/** Crops a picture to fill a screen without stretching it */
+export function fitCover(tex: THREE.Texture, aspect = SCREEN_ASPECT) {
+  const img = tex.image as { width?: number; height?: number } | undefined
+  const ratio = img?.width && img.height ? img.width / img.height : aspect
+  if (ratio < aspect) {
+    tex.repeat.set(1, ratio / aspect)
+    tex.offset.set(0, (1 - ratio / aspect) / 2)
+  } else {
+    tex.repeat.set(aspect / ratio, 1)
+    tex.offset.set((1 - aspect / ratio) / 2, 0)
+  }
+}
+
 export interface LobbiesController {
   update: (nowSec: number, dt: number, focus: THREE.Vector3) => void
 }
@@ -27,8 +46,11 @@ export function buildLobbies(
   mats: Palette,
   track: Track,
   gallery: THREE.Texture[],
+  exhibits: Exhibits = {},
 ): LobbiesController {
   const screens = createScreens(track)
+  // The lobby being furnished, so its screen can show that district's newest cover
+  let exhibit: THREE.Texture | undefined
   const rooms: { z: number; x: number; g: THREE.Group }[] = []
   let robotTurret: THREE.Object3D | null = null
   let robotShoulder: THREE.Object3D | null = null
@@ -95,6 +117,7 @@ export function buildLobbies(
     rooms.push({ x: s.x, z: s.z, g })
 
     const scanned = new Map<FurnitureId, THREE.Matrix4[]>()
+    exhibit = exhibits[id]
     for (const it of l.items) {
       const model = assets.furniture.get(it.m as FurnitureId)
       if (model) {
@@ -568,15 +591,26 @@ export function buildLobbies(
           add(box(0.06, 0.24, 0.6), mats.darkSteel, x, 0.12, 0)
       },
       screenwall() {
-        const h = s * 0.5
+        const h = s / SCREEN_ASPECT
         add(box(s + 0.12, h + 0.12, 0.08, 0.02), mats.black, 0, 1.95, 0)
-        add(
-          track(new THREE.PlaneGeometry(s, h)),
-          screens.wall(v),
-          0,
-          1.95,
-          0.05,
-        )
+        let face: THREE.Material = screens.wall(v)
+        if (exhibit) {
+          fitCover(exhibit)
+          face = track(
+            new THREE.MeshStandardMaterial({
+              color: '#05070a',
+              emissive: '#ffffff',
+              emissiveMap: exhibit,
+              emissiveIntensity: 0.9,
+              roughness: 0.65,
+              envMapIntensity: 0.4,
+            }),
+          )
+          face.name = 'exhibit'
+          // One screen per lobby carries the cover
+          exhibit = undefined
+        }
+        add(track(new THREE.PlaneGeometry(s, h)), face, 0, 1.95, 0.05)
       },
       rack() {
         add(box(0.62, 2.1, 0.86, 0.02), mats.black, 0, 1.05, 0)
@@ -761,7 +795,8 @@ export function buildLobbies(
           .def('post', box(0.045, 2.5, 0.34, 0.006), mats.oak)
           .def(
             'book',
-            box(1, 1, 1, 0.04),
+            // A few centimetres wide: rounded corners would cost 50× the triangles, unseen
+            track(new THREE.BoxGeometry(1, 1, 1)),
             track(
               new THREE.MeshStandardMaterial({
                 color: '#ffffff',

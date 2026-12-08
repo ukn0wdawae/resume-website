@@ -41,6 +41,7 @@ import {
 import { createEffects } from './effects'
 import { createEnvironment, U } from './env'
 import { ceilingAt, COLLIDERS } from './layout'
+import type { Exhibits } from './lobbies'
 import { renderBudget } from './materials'
 import {
   createInitialKinematicState,
@@ -153,6 +154,8 @@ export interface CampusEngineOptions {
   deferLoad?: boolean
   /** Project images to hang in the gallery */
   gallery?: string[]
+  /** One cover image per district, shown on that lobby's big screen */
+  exhibits?: Partial<Record<DistrictId, string>>
 }
 
 export interface CampusEngineHandle {
@@ -189,12 +192,35 @@ declare global {
       setLight: (name: LightPresetName) => void
       setAvatar: (mode: AvatarMode) => void
       setQuality: (tier: QualityTier) => void
+      /** What the street is drawing right now, for performance tests */
+      getLife: () => { people: number; cars: number }
     }
   }
 }
 
 /** Lets the loading screen paint before a long synchronous step. */
 const nextTask = () => new Promise<void>((r) => setTimeout(r, 30))
+
+/**
+ * Graphics shared with the CPU: Intel UHD / Iris / Arc, AMD APUs (Radeon Graphics, Vega, 680M),
+ * entry-level GeForce MX, and mobile GPUs. These are what mid-range laptops ship with.
+ */
+const INTEGRATED_GPU =
+  /intel|radeon\(tm\) graphics|radeon graphics|vega \d|radeon \d{3}m|geforce mx|mali|adreno|powervr/i
+
+/** The tier a device starts on; the frame-time watchdog can still step it down from there. */
+export function startingTier(
+  rendererName: string,
+  isSoftwareGl: boolean,
+  isTouch: boolean,
+): QualityTier {
+  if (isSoftwareGl) return 'fast'
+  if (isTouch || INTEGRATED_GPU.test(rendererName)) return 'balanced'
+  return 'high'
+}
+
+/** Frame time, averaged over a couple of seconds, above which the watchdog drops a tier (50 fps). */
+export const DOWNGRADE_FRAME_S = 1 / 50
 
 function fitFov(aspect: number, base = 42, baseAspect = 16 / 9): number {
   if (aspect >= baseAspect) return base
@@ -239,8 +265,7 @@ export function createCampusEngine(
   const isSoftwareGl = /swiftshader|llvmpipe|software/i.test(rendererName)
 
   let quality: QualityTier =
-    options.initialQuality ??
-    (isSoftwareGl ? 'fast' : isTouch ? 'balanced' : 'high')
+    options.initialQuality ?? startingTier(rendererName, isSoftwareGl, isTouch)
 
   // No GPU at all: render small, skip shadows and post, and use single-sample materials
   renderBudget.lowPower = isSoftwareGl
@@ -282,6 +307,7 @@ export function createCampusEngine(
   let avatarRig: AvatarRig | null = null
   let assets: WorldAssets = emptyWorldAssets()
   const galleryTex: THREE.Texture[] = []
+  const exhibitTex: Exhibits = {}
   const effects = createEffects()
   scene.add(effects.group)
   let shake = 0
@@ -384,7 +410,14 @@ export function createCampusEngine(
     pixelRatio = ratioFor(q)
     gtao.enabled = q === 'high' && !isTouch
     bloom.enabled = !isTouch
-    const shadowRes = isTouch ? 1024 : q === 'fast' ? 2048 : 4096
+    // Multisampling a half-float target is mostly memory traffic, which shared-memory GPUs lack
+    const samples = Math.min(isTouch || q !== 'high' ? 2 : 4, maxSamples)
+    for (const t of [composer.renderTarget1, composer.renderTarget2]) {
+      if (t.samples === samples) continue
+      t.samples = samples
+      t.dispose()
+    }
+    const shadowRes = isTouch ? 1024 : q === 'high' ? 4096 : 2048
     if (env.sun.shadow.mapSize.x !== shadowRes) {
       env.sun.shadow.mapSize.set(shadowRes, shadowRes)
       env.sun.shadow.map?.dispose()
@@ -711,8 +744,8 @@ export function createCampusEngine(
     if (options.initialQuality || dt > 1.2) return
     perf.sum += dt
     perf.n++
-    if (now - perf.since > 3.0 && perf.n > 20) {
-      if (perf.sum / perf.n > 1 / 34 && quality !== 'fast') {
+    if (now - perf.since > 2.5 && perf.n > 20) {
+      if (perf.sum / perf.n > DOWNGRADE_FRAME_S && quality !== 'fast') {
         setQualityTier(TIERS[TIERS.indexOf(quality) + 1])
       }
       perf.sum = 0
@@ -926,9 +959,10 @@ export function createCampusEngine(
     bloom.strength = 0.12 + 0.42 * night
     bloom.threshold = 0.9 - 0.15 * night
 
-    // Sun shadows at half rate: indistinguishable in motion, and the costliest pass in the frame
+    // Sun shadows at half (or a third) rate: indistinguishable in motion, and the costliest pass
     scene.updateMatrixWorld()
-    renderer.shadowMap.needsUpdate = frames % (isTouch ? 3 : 2) === 0
+    renderer.shadowMap.needsUpdate =
+      frames % (isTouch || quality !== 'high' ? 3 : 2) === 0
     if (isSoftwareGl) renderer.render(scene, camera)
     else composer.render()
     watchFrameTime(dt, nowSec)
@@ -956,6 +990,10 @@ export function createCampusEngine(
     setLight: setLightPreset,
     setAvatar: setAvatarMode,
     setQuality: setQualityTier,
+    getLife: () => ({
+      people: campus?.crowd.visibleCount() ?? 0,
+      cars: campus?.traffic.liveCars.length ?? 0,
+    }),
   }
 
   // ---- Boot: stream assets, build the world, warm every shader, then reveal
@@ -986,20 +1024,30 @@ export function createCampusEngine(
     if (disposed) return
 
     env.setSkies(assets.skies)
-    if (options.gallery?.length && !isSoftwareGl && !isTouch) {
+    // Pictures are skipped where every texture upload costs frames
+    if (!isSoftwareGl && !isTouch) {
       const loader = new THREE.TextureLoader()
-      const loaded = await Promise.allSettled(
-        options.gallery.slice(0, 6).map((u) => loader.loadAsync(u)),
-      )
-      for (const r of loaded) {
-        if (r.status !== 'fulfilled') continue
-        r.value.colorSpace = THREE.SRGBColorSpace
-        r.value.anisotropy = 8
-        galleryTex.push(r.value)
+      const load = (u: string) =>
+        loader.loadAsync(u).then((t) => {
+          t.colorSpace = THREE.SRGBColorSpace
+          t.anisotropy = 8
+          return t
+        })
+      const exhibitIds = Object.keys(options.exhibits ?? {}) as DistrictId[]
+      const [gallery, shown] = await Promise.all([
+        Promise.allSettled((options.gallery ?? []).slice(0, 6).map(load)),
+        Promise.allSettled(exhibitIds.map((id) => load(options.exhibits![id]!))),
+      ])
+      for (const r of gallery) if (r.status === 'fulfilled') galleryTex.push(r.value)
+      shown.forEach((r, i) => {
+        if (r.status === 'fulfilled') exhibitTex[exhibitIds[i]] = r.value
+      })
+      if (disposed) {
+        for (const t of [...galleryTex, ...Object.values(exhibitTex)]) t?.dispose()
+        return
       }
-      if (disposed) return
     }
-    const world = buildCampusScene(assets, quality, galleryTex)
+    const world = buildCampusScene(assets, quality, galleryTex, exhibitTex)
     scene.add(world.group)
     avatarRig = createAvatarRig(assets)
     scene.add(avatarRig.root, avatarRig.groundRing)
@@ -1068,6 +1116,7 @@ export function createCampusEngine(
       assets.dispose()
       effects.dispose()
       for (const t of galleryTex) t.dispose()
+      for (const t of Object.values(exhibitTex)) t?.dispose()
       env.dispose()
       composerTarget.dispose()
       composer.dispose()

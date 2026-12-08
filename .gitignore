@@ -26,3 +26,7 @@ pnpm-debug.log*
 teaser.pptx
 ~$teaser.pptx
 
+
+# Playwright output
+test-results/
+playwright-report/

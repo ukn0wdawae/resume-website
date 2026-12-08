@@ -131,17 +131,14 @@ const FURNITURE: [FurnitureId, number][] = [
   ['desklamp', 179],
   ['drillpress', 461],
   ['extinguisher', 211],
-  ['generator', 563],
   ['horse', 284],
   ['industriallamp', 184],
   ['lounge', 293],
-  ['microscope', 243],
   ['projector', 144],
   ['schoolchair', 87],
   ['schooldesk', 74],
   ['sofa', 173],
   ['steelshelf', 167],
-  ['stool', 135],
   ['succulent', 194],
   ['toolbox', 161],
   ['toolchest', 312],
@@ -274,6 +271,9 @@ async function decodeTexture(
 
 /** Every GPU resource reachable from `root`, so a scene can be freed on unmount. */
 function disposeScene(root: THREE.Object3D) {
+  // Parts welded together for instancing (see `mergedParts`)
+  for (const g of (root.userData.weldedGeometry ?? []) as THREE.BufferGeometry[])
+    g.dispose()
   root.traverse((o) => {
     const mesh = o as THREE.Mesh
     if (!mesh.isMesh) return
@@ -327,18 +327,28 @@ export async function loadWorldAssets(
   }
   const jobs: Job[] = []
 
-  /** Resolves a file to its phone version, or null when phones go without it. */
-  const pick = (path: string, kb: number, key = path.replace(/\.\w+$/, '')) => {
-    if (!lite) return { path, kb }
-    return key in LITE ? { path: `lite/${path}`, kb: LITE[key] } : null
+  /**
+   * Resolves a file to its phone version, or null when phones go without it. `preferLite` asks for
+   * the lighter version on any device, keeping the full one where no lighter one exists.
+   */
+  const pick = (
+    path: string,
+    kb: number,
+    key = path.replace(/\.\w+$/, ''),
+    preferLite = false,
+  ) => {
+    if (!lite && !preferLite) return { path, kb }
+    if (key in LITE) return { path: `lite/${path}`, kb: LITE[key] }
+    return lite ? null : { path, kb }
   }
   const glb = (
     path: string,
     kb: number,
     label: string,
     done: (g: GLTF) => void,
+    preferLite = false,
   ) => {
-    const file = pick(path, kb)
+    const file = pick(path, kb, undefined, preferLite)
     if (!file) return
     jobs.push({
       kb: file.kb,
@@ -355,6 +365,7 @@ export async function loadWorldAssets(
           for (const t of [m.map, m.normalMap, m.roughnessMap]) {
             if (t) t.anisotropy = Math.min(8, maxAnisotropy)
           }
+          cheapGlass(m)
         })
         done(gltf)
       },
@@ -422,8 +433,16 @@ export async function loadWorldAssets(
   for (const [id, kb] of CARS) {
     glb(`cars/${id}.glb`, kb, 'Vehicles', (g) => assets.cars.set(id, g.scene))
   }
+  // Street trees are the largest share of every frame's triangles; below the top tier, the
+  // phone-weight models (about a third of the geometry) are indistinguishable at street distance
   for (const [id, kb] of TREES) {
-    glb(`trees/${id}.glb`, kb, 'Trees', (g) => assets.trees.set(id, g.scene))
+    glb(
+      `trees/${id}.glb`,
+      kb,
+      'Trees',
+      (g) => assets.trees.set(id, g.scene),
+      tier !== 'high',
+    )
   }
   for (const id of ['oak', 'ash']) {
     const file = pick(`trees/${id}_far.webp`, 90)
@@ -497,4 +516,18 @@ export async function loadWorldAssets(
   const pot = assets.props.get('pot')
   if (pot) assets.furniture.set('pot', pot)
   return assets
+}
+
+/**
+ * Turns refractive glass into plain see-through glass. One transmissive surface on screen makes
+ * three.js render the whole opaque scene a second time, which tripled the GPU time of the Foundry.
+ */
+export function cheapGlass(material: THREE.Material) {
+  const m = material as THREE.MeshPhysicalMaterial
+  if (!m.isMeshPhysicalMaterial || !(m.transmission > 0)) return
+  m.opacity = Math.min(m.opacity, 1 - 0.65 * m.transmission)
+  m.transmission = 0
+  m.transparent = true
+  m.depthWrite = false
+  m.needsUpdate = true
 }

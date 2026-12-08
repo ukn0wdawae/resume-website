@@ -21,6 +21,19 @@ import {
 import { radialTexture, renderBudget } from './materials'
 import type { CrowdAgent } from './people'
 
+/**
+ * Moving cars by device class. Each car is dozens of draw calls in every pass, so the street
+ * carries only a handful; phones and GPU-less browsers fewer still.
+ */
+export const LIVE_CARS = { desktop: 5, lite: 3, lowPower: 2 } as const
+
+export const liveCarCount = () =>
+  renderBudget.lowPower
+    ? LIVE_CARS.lowPower
+    : renderBudget.lite
+      ? LIVE_CARS.lite
+      : LIVE_CARS.desktop
+
 export interface CampusVehiclesController {
   group: THREE.Group
   liveCars: THREE.Group[]
@@ -513,11 +526,6 @@ export function createCampusVehicles(
   const liveCars: THREE.Group[] = []
   const addLive = (car: BuiltCar | null, u: number, cruise: number) => {
     if (!car) return
-    const most = renderBudget.lowPower ? 3 : renderBudget.lite ? 5 : 99
-    if (traffic.length >= most) {
-      car.root.removeFromParent()
-      return
-    }
     dressCar(car, true)
     liveCars.push(car.root)
     traffic.push({
@@ -532,14 +540,20 @@ export function createCampusVehicles(
       stopping: false,
     })
   }
-  addLive(build('concept', rosso, { trim: tan }), 0.04, 8.6)
-  addLive(build('ev', pearl), 0.17, 8.0)
-  addLive(build('gt', graphite), 0.3, 8.2)
-  addLive(build('hyper', amber), 0.43, 9.0)
-  addLive(build('ev', midnight), 0.56, 8.3)
-  addLive(build('concept', silver, { trim: ivory }), 0.69, 8.8)
-  addLive(build('gt', emerald), 0.8, 8.1)
-  addLive(build('hyper', rosso), 0.91, 8.5)
+  // A calm street: a handful of cars spread evenly round the loop
+  const fleet: [CarId, THREE.Material, Record<string, THREE.Material>, number][] =
+    [
+      ['concept', rosso, { trim: tan }, 8.6],
+      ['ev', pearl, {}, 8.0],
+      ['hyper', amber, {}, 9.0],
+      ['gt', emerald, {}, 8.1],
+      ['ev', midnight, {}, 8.3],
+    ]
+  const fleetSize = Math.min(fleet.length, liveCarCount())
+  for (let k = 0; k < fleetSize; k++) {
+    const [id, paint, extra, cruise] = fleet[k]
+    addLive(build(id, paint, extra), 0.04 + k / fleetSize, cruise)
+  }
 
   // =========================================================================
   // PARKED along the kerb, with charging posts
@@ -584,8 +598,9 @@ export function createCampusVehicles(
     const screen = new THREE.Mesh(screenGeo, screenMat)
     screen.position.set(post.position.x - p.side * 0.105, 1.05, post.position.z)
     group.add(post, screen)
+    if (p.empty) return
     const [id, paint, extra] = models[i % models.length]
-    const car = renderBudget.lite && i % 2 ? null : build(id, paint, extra)
+    const car = build(id, paint, extra)
     if (!car) return
     dressCar(car, false)
     car.root.position.set(x, 0.02, p.z)

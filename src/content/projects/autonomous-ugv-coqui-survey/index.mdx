@@ -1,0 +1,139 @@
+---
+title: 'Tracking the Coquí Frog: Autonomous Off-Road UGV'
+description: 'A ROS 2 rover that explores a forest without GPS, hears coquí frogs on a 5-mic array, locates each one in 3D and photographs it.'
+date: 2026-12-01
+tags: [ 'robotics-projects', 'mechatronics-projects', 'computer-science-projects', 'python-projects' ]
+image: './cover.jpg'
+url: 'https://github.com/ukn0wdawae/ugv_ws'
+linkOpen: true
+homepage: true
+highlight: true
+---
+
+Graduate research at Rochester Institute of Technology, advised by Zachary Butler.
+
+# The problem
+
+The coquí (*Eleutherodactylus coqui*) is a thumb-sized frog that calls at night from inside bushes,
+up tree trunks and in tall grass. Surveying them means walking a forest in the dark, listening for
+the two-note *"co-quí"*, and trying to find a 2 cm animal by ear. The goal of this project was a
+ground robot that does the whole survey by itself:
+
+- drive through rough forest terrain **with no GPS and no prior map**,
+- **hear** calling frogs and work out where each one is in 3D,
+- drive to a good viewpoint, **photograph** the frog, log it, and come home.
+
+Everything runs on geometry, signal processing, filtering and graph search. There is no machine
+learning and no map prepared in advance.
+
+# The robot
+
+The stack is built on the open-source Waveshare UGV ROS 2 workspace. On top of it I built a new
+6-wheel survey rover, `ugv_pro_audio`, in **ROS 2 Humble, Nav2 and Gazebo Classic 11**:
+
+| Subsystem | What it does |
+|---|---|
+| 5-capsule microphone array | Four planar capsules plus one raised capsule, so the array can tell elevation as well as bearing |
+| 16-channel 360° LiDAR | 10 Hz point clouds for localization and terrain mapping |
+| Pan-tilt RGB camera | Aims at a located frog and takes the photo |
+| Forward RGB-D camera and MEMS IMU | Depth for obstacles; a noisy 50 Hz IMU with bias drift, fused by a Madgwick filter |
+| Skid-steer chassis | Realistic wheel torque and acceleration limits, and different side and forward tire grip, so it climbs side-hills without creeping sideways |
+
+Odometry comes only from the wheel encoders. The robot never sees its true pose from the
+simulator.
+
+# Hearing a frog
+
+A custom acoustic simulator plays a chorus of frogs through the 5 microphones at 16 kHz. Each frog
+calls on its own rhythm with its own pitch. The simulator adds sub-sample propagation delays,
+foliage loss, echoes, insect noise and the robot's own motor rumble.
+
+On the robot side, `mic_array_localizer`:
+
+1. measures call energy against **harmonic-free guard bands**, so motor whine does not look like a
+   frog, and estimates the received loudness for range;
+2. runs a **coarse-to-fine 3D SRP-PHAT** search over a 72 × 17 azimuth-elevation grid, then refines
+   it to about 0.5°;
+3. reports a **coherence** score (≥ 0.97 for one frog, 0.60–0.95 when two calls overlap), so mixed
+   bearings are thrown away before they spoil triangulation.
+
+A single bearing is not a position. The mission keeps listening from new places, picking each one
+so the bearings cross at a wide angle (≥ 15°, at least 3 places). Robust MSAC triangulation then
+gives a 3D fix to within 0.6 m. Loudness consistency separates two frogs that sit on the same
+bearing at different distances.
+
+I wrote this part up in more detail in
+[Hearing Frogs: 3D Sound Localization with SRP-PHAT](/blog/detail/hearing-frogs-srp-phat).
+
+# Finding its way without GPS
+
+![LiDAR point cloud with trunks and bushes in orange and ground in grey](./lidar-structure.jpg)
+
+The default localization mode fuses wheel odometry and the IMU in a 3D EKF (`robot_localization`).
+On top of that, `lidar_localizer` picks out tree trunks and bushes in each scan (orange above) and
+matches them against the structure it has already seen. Over a 330 m forest mission this cuts
+position drift from **4.7 m** (dead reckoning) to **≤ 0.4 m**. RTAB-Map 3D ICP SLAM is also
+supported as an alternative.
+
+# Driving off-road
+
+![RViz view of the elevation and traversability map along a forest trail](./mapping.jpg)
+
+`ugv_traversability` builds a rolling 3D elevation map from the LiDAR and scores every cell for
+**slope, step height and drop-offs**. Anything the wheels can't climb (a 5 cm trunk lip is enough
+for 8 cm wheels) is lethal to the planner. Branches above the chassis are ignored, so the rover
+can drive under tree crowns. Nav2 plans with the robot's real footprint, and a custom behavior tree
+recovers locally without clearing the global map.
+
+Two safety layers sit outside Nav2:
+
+- **Slope recovery** watches IMU pitch and roll. If the rover stalls on a steep bank or rolls past
+  22°, it cancels the goal and drives straight down the fall line until the ground is flat.
+- A **10 Hz safety monitor** stops the mission on drop-offs, capsizing, runaway speed or stale
+  sensors.
+
+Fixing the simulator mattered as much as the code. The forest trail meshes had 4–9 cm step lips
+and solid grass tufts that flipped the robot. I rebuilt the terrain and removed those collisions,
+which took closed-loop forest drive trials from **8/24 to 24/24**.
+
+# The survey mission
+
+The mission runs `EXPLORE → HUNT → VANTAGE → PHOTO → RECORD → HOME`:
+
+- **Explore**: frontier exploration inside a geofence, pulled toward faint distant calls. Calls it
+  can't solve yet go into a "lead book" to retry later from better positions.
+- **Hunt**: listen from new spots until the frog's position is pinned down.
+- **Vantage and photo**: pick a free viewpoint with line of sight (closer for frogs on the ground,
+  higher standoff for frogs up a tree), aim the pan-tilt camera, find the green body and yellow vocal
+  sac, and centre it.
+- **Record and home**: write `survey.yaml`, a GeoJSON of every frog and annotated photos, then
+  drive back to the trailhead along breadcrumbs.
+
+![Frog perched on a pine trunk, boxed by the camera detector](./frog-on-tree.jpg)
+
+![Frog hidden inside a bush, boxed by the camera detector](./frog-in-bush.jpg)
+
+Every run places six frogs in new spots: two inside bushes, two up in the trees, one in tall grass
+and one in an open glade. The true positions live only on the simulator and grading side. A test
+scans every robot package to make sure nothing on the robot can read them.
+
+# Results
+
+- **12/12 frogs located** across forest missions, with **0 false positives** and **0.17 m** mean
+  horizontal error
+- **24/24** forest drive trials completed
+- Localization drift over a 330 m mission: **4.7 m → ≤ 0.4 m**
+- **230 automated tests** (147 package unit tests and 83 pooled regression tests), plus live ROS 2
+  launch checks and headless Gazebo benchmarks
+
+# Engineering details
+
+- Everything runs in Docker (Ubuntu 22.04, ROS 2 Humble, Gazebo 11) with GPU forwarding. Two
+  scripts start the world and the full stack.
+- Each launch is tagged so that `Ctrl+C` or closing the terminal shuts down Gazebo, RViz, Nav2 and
+  RTAB-Map in 1–2 seconds, with no leftover processes.
+- A headless trial runner gives each trial its own ROS domain and Gazebo port, so many trials can
+  run side by side and grade themselves.
+
+I'm also porting the base workspace to ROS 2 Jazzy and Gazebo Harmonic;
+[the port write-up](/blog/detail/ros2-humble-to-jazzy-port) covers where that stands.

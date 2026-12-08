@@ -11,7 +11,8 @@ import {
   surfaceHeight,
   TREES,
 } from '@/world/layout'
-import { BODY } from '@/world/people'
+import { BODY, CROWD_BUDGET } from '@/world/people'
+import { LIVE_CARS } from '@/world/vehicles'
 import {
   createInitialKinematicState,
   stepManualPhysics,
@@ -62,8 +63,8 @@ describe('Nothing passes through anything', () => {
     const campus = buildCampusScene(stubAssets(), 'high')
     const w = campus.crowd.walkers
     const cars = campus.traffic.liveCars
-    expect(w.length).toBe(26)
-    expect(cars.length).toBe(8)
+    expect(w.length).toBe(CROWD_BUDGET.high.walkers)
+    expect(cars.length).toBe(LIVE_CARS.desktop)
 
     const worst = {
       pair: Infinity,

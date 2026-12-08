@@ -4,12 +4,47 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
-/** Length of street per cullable piece */
-export const CHUNK = 44
+/**
+ * Length of street per cullable piece. Longer pieces mean fewer draw calls (the CPU's main cost) for
+ * a few more off-screen triangles (cheap): 88 m took the plaza from 15.9 to 13 ms a frame on a 2×
+ * slower CPU, with GPU time unchanged.
+ */
+export const CHUNK = 88
 export const chunkOf = (z: number) => Math.floor(z / CHUNK)
 
 /** Layer that raycasts can see and the camera cannot. */
 export const PICK_LAYER = 1
+
+/**
+ * A copy of `attr` as plain 32-bit floats. Compressed models store positions as normalised 16-bit
+ * integers and scale them back up in the node's matrix; transforming those integers in place
+ * clamps every vertex to ±1 and squashes the model (a 4 m lamp post into a stub).
+ */
+export function floatAttribute(
+  attr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute,
+): THREE.BufferAttribute {
+  const plain =
+    !(attr as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute &&
+    !attr.normalized &&
+    attr.array instanceof Float32Array
+  if (plain) return (attr as THREE.BufferAttribute).clone()
+  const n = attr.itemSize
+  const out = new Float32Array(attr.count * n)
+  const get = [attr.getX, attr.getY, attr.getZ, attr.getW]
+  for (let i = 0; i < attr.count; i++)
+    for (let k = 0; k < n; k++) out[i * n + k] = get[k].call(attr, i)
+  return new THREE.BufferAttribute(out, n)
+}
+
+/** A copy of `geometry` whose vertex data is plain floats, safe to transform. */
+export function floatGeometry(geometry: THREE.BufferGeometry): THREE.BufferGeometry {
+  const g = new THREE.BufferGeometry()
+  for (const [name, attr] of Object.entries(geometry.attributes))
+    g.setAttribute(name, floatAttribute(attr))
+  if (geometry.index) g.setIndex(geometry.index.clone())
+  for (const group of geometry.groups) g.addGroup(group.start, group.count, group.materialIndex)
+  return g
+}
 
 /** Excludes an animated object (and everything under it) from batching. */
 export function markDynamic<T extends THREE.Object3D>(o: T): T {
@@ -61,7 +96,7 @@ export function batchStatic(
       const g = new THREE.BufferGeometry()
       for (const name of ['position', 'normal', 'uv']) {
         const a = mesh.geometry.attributes[name]
-        if (a) g.setAttribute(name, a.clone())
+        if (a) g.setAttribute(name, floatAttribute(a))
       }
       if (!g.attributes.uv) {
         g.setAttribute(

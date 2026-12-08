@@ -189,6 +189,15 @@ export async function getWorldData(): Promise<WorldData> {
 
   const highlights: SignatureHighlight[] = [
     {
+      slug: 'autonomous-ugv-coqui-survey',
+      name: 'Coquí Survey Rover',
+      shortLabel: 'Frog Rover',
+      blurb:
+        'GPS-denied ROS 2 rover that hears frogs on a 5-mic array, finds them in 3D and photographs them.',
+      href: findProjectHref('autonomous-ugv-coqui-survey'),
+      accent: 'emerald',
+    },
+    {
       slug: 'vasavi-diagnostics',
       name: 'Vasavi Diagnostics',
       shortLabel: 'Vasavi Lab',
@@ -280,7 +289,7 @@ export async function getWorldData(): Promise<WorldData> {
         'Mechanical engineer turned software engineer — building resilient systems on',
       headlineAccent: 'both sides of the screen',
       subheadline:
-        "Master's in Computer Science at RIT, Bachelor's in Mechanical Engineering at Shiv Nadar University. From distributed Kafka ML pipelines and Next.js clinical platforms to supersonic CFD and mechatronics.",
+        "Master's in Computer Science at RIT, Bachelor's in Mechanical Engineering at Shiv Nadar University. From an autonomous frog-surveying robot and local-LLM tools to Kafka ML pipelines, Next.js clinical platforms and supersonic CFD.",
       location: 'Rochester, NY · United States',
       coordinates: '43.0845° N · 77.6749° W',
       email: SITE.EMAIL,

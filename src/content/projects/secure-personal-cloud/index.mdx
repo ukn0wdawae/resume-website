@@ -1,0 +1,49 @@
+---
+title: 'Secure Personal Cloud'
+description: 'An end-to-end encrypted personal cloud: a Linux sync client, a Django server, and a browser that decrypts files on your own device.'
+date: 2018-11-22
+tags: [ 'computer-science-projects', 'python-projects', 'full-stack-projects' ]
+image: './cover.jpg'
+url: 'https://github.com/ukn0wdawae/Secure-Personal-cloud'
+linkOpen: true
+---
+
+# Idea
+
+Cloud storage asks you to trust the server. This project flips that: files are **encrypted on
+your machine before upload**, with a key the server never sees. You pick the server and the
+cipher, and you can still view your files from a phone or laptop.
+
+# Pieces
+
+- **`spc` Linux client.** A command-line tool and background daemon (`spc observe`, `spc sync`,
+  `spc status`, with its own `man spc` page) that watches a chosen folder, encrypts changed files
+  and syncs them. An install script sets up its dependencies.
+- **Django server.** A REST API (Django REST Framework) for login tokens, file upload, download,
+  delete and an index of stored files. It also has a web UI to sign up and browse files.
+- **Browser decryption.** The web viewer uses CryptoJS to decrypt files **in the browser**, so
+  plain text only ever exists on your own device.
+
+# Encryption
+
+The user picks a scheme when setting up:
+
+- **AES-256** in CTR mode with a random 256-bit key and 128-bit IV,
+- **Triple DES** with a 192-bit key,
+- **RC4**.
+
+Keys are generated from `os.urandom` and kept either in a key file or shown once for the user to
+type on each sync. `spc en_de_update` switches to a new scheme.
+
+# Syncing safely
+
+- **MD5 checksums** decide what changed, so only those files are uploaded.
+- **`spc status`** compares the cloud index with the local folder and lists files that are only
+  in the cloud, only local, or modified. `spc sync` leaves both sides identical.
+- A **server-side lock** with a heartbeat thread stops two clients from syncing the same account
+  at once.
+
+# Stack
+
+Python 3, Django and Django REST Framework, OpenSSL, CryptoJS in the browser, and Bash for
+install. Built in 2018.

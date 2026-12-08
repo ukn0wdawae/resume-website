@@ -21,7 +21,7 @@ import {
   TREES,
   type Placed,
 } from './layout'
-import { buildLobbies } from './lobbies'
+import { buildLobbies, type Exhibits } from './lobbies'
 import { createPalette } from './palette'
 import { createCrowd, type CrowdView } from './people'
 import { buildStreet } from './street'
@@ -62,6 +62,7 @@ export function buildCampusScene(
   assets: WorldAssets = emptyWorldAssets(),
   tier: QualityTier = 'high',
   gallery: THREE.Texture[] = [],
+  exhibits: Exhibits = {},
 ): CampusWorldScene {
   const disposables: { dispose: () => void }[] = []
   const track = <T extends { dispose: () => void }>(r: T): T => {
@@ -75,7 +76,7 @@ export function buildCampusScene(
   const street = buildStreet(group, assets, mats, track)
   const landmarks = buildLandmarks(group, mats, track)
   buildInfill(group, mats, track)
-  const lobbies = buildLobbies(group, assets, mats, track, gallery)
+  const lobbies = buildLobbies(group, assets, mats, track, gallery, exhibits)
 
   // ---------------------------------------------------------------- Skyline
   const rand = rng(202611)

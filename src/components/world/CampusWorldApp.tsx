@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import { STATIC_HOME } from '@/consts'
+import { worldExhibits } from '@/lib/domain-utils'
 import type { DistrictId, WorldData } from '@/lib/world-types'
 import {
   DISTRICT_BY_ID,
@@ -110,6 +111,7 @@ export const CampusWorldApp: React.FC<CampusWorldAppProps> = ({ data }) => {
           gallery: data.featuredHighlights
             .map((h) => h.imageSrc)
             .filter((src): src is string => Boolean(src)),
+          exhibits: worldExhibits(data),
         },
         {
           onReady: () => setWorldReady(true),

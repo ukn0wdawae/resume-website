@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { classifyProjectDomain } from '@/lib/domain-utils'
+import { classifyProjectDomain, worldExhibits } from '@/lib/domain-utils'
+import type { WorldItem } from '@/lib/world-types'
 import {
   DISTRICTS,
   LIGHT_PRESETS,
@@ -110,5 +111,33 @@ describe('World Campus Configuration & URL Deep-Link Resolution', () => {
     expect(classifyProjectDomain('y-automatic-sweet(dhokla)-maker', [])).toBe(
       'mechanical',
     )
+    expect(
+      classifyProjectDomain('autonomous-ugv-coqui-survey', [
+        'robotics-projects',
+        'computer-science-projects',
+      ]),
+    ).toBe('mechanical')
+    expect(
+      classifyProjectDomain('job-apply-agent', [
+        'computer-science-projects',
+        'python-projects',
+        'machine-learning/ai-projects',
+      ]),
+    ).toBe('software')
+  })
+})
+
+describe('worldExhibits', () => {
+  const item = (slug: string, imageSrc?: string) =>
+    ({ slug, imageSrc }) as WorldItem
+
+  it('shows the newest cover in each lobby and skips entries without one', () => {
+    expect(
+      worldExhibits({
+        softwareProjects: [item('no-picture'), item('agent', '/a.webp'), item('old', '/o.webp')],
+        mechanicalProjects: [item('rover', '/r.webp')],
+        blog: [],
+      }),
+    ).toEqual({ software: '/a.webp', mechanical: '/r.webp' })
   })
 })

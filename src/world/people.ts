@@ -227,6 +227,9 @@ const footLift = (leg: Leg, bodyY: number) => {
  */
 function plantFeet(c: Character, bodyY: number) {
   const onSteps = bodyY > 0.02 && bodyY < FLOOR_Y - 0.02 && c.legs.length === 2
+  // On level ground with the hips already down there is nothing to solve, and posing the
+  // whole skeleton just to find that out was the costliest part of a walker's frame
+  if (!onSteps && c.lift === 0) return
   c.root.updateWorldMatrix(true, true)
   const lifts = onSteps ? c.legs.map((l) => footLift(l, bodyY)) : [0, 0]
   c.lift += (Math.min(lifts[0], lifts[1]) - c.lift) * 0.22
@@ -329,6 +332,8 @@ export interface CrowdController {
   /** Keeps the visitor's body out of everyone else's */
   pushOutPlayer: (x: number, z: number, radius: number) => Placed
   setDensity: (tier: QualityTier) => void
+  /** Bodies drawn in the last frame */
+  visibleCount: () => number
 }
 
 interface Walker extends CrowdAgent {
@@ -361,14 +366,37 @@ interface Stander extends CrowdAgent {
   active: boolean
 }
 
-const DENSITY: Record<QualityTier, { walkers: number; standers: number }> = {
-  high: { walkers: 26, standers: 1 },
-  balanced: { walkers: 16, standers: 0.6 },
-  fast: { walkers: 8, standers: 0.3 },
+/**
+ * How busy the street is at each graphics tier. `walkers` stroll between destinations, `standers`
+ * is the share of the placed people (huddles, benches, cafés, staff indoors) who are present, and
+ * `visible` caps how many bodies are drawn in one frame, nearest first. Every skinned figure is
+ * drawn in the colour, shadow and ambient-occlusion passes and has its whole skeleton walked each
+ * time, so this cap is what keeps a crowded view affordable on a mid-range laptop.
+ */
+export const CROWD_BUDGET: Record<
+  QualityTier | 'lite' | 'lowPower',
+  { walkers: number; standers: number; visible: number }
+> = {
+  high: { walkers: 12, standers: 1, visible: 18 },
+  balanced: { walkers: 8, standers: 0.7, visible: 12 },
+  fast: { walkers: 5, standers: 0.4, visible: 8 },
+  /** Phones and tablets */
+  lite: { walkers: 6, standers: 1, visible: 9 },
+  /** No GPU at all */
+  lowPower: { walkers: 3, standers: 0.16, visible: 5 },
 }
 
-const showRange = () => (renderBudget.lite ? 58 : 88)
-const shadowRange = () => (renderBudget.lite ? 13 : 30)
+const budgetFor = (tier: QualityTier) =>
+  renderBudget.lowPower
+    ? CROWD_BUDGET.lowPower
+    : renderBudget.lite
+      ? CROWD_BUDGET.lite
+      : CROWD_BUDGET[tier]
+
+const showRange = () => (renderBudget.lite ? 58 : 80)
+const shadowRange = () => (renderBudget.lite ? 13 : 22)
+/** A body already on screen keeps its place against one this much nearer, so nobody flickers */
+const STAY = 0.8
 const sphere = new THREE.Sphere()
 
 export function createCrowd(
@@ -444,7 +472,8 @@ export function createCrowd(
 
   // ---------------------------------------------------------------- Casting
   if (grid && spots.length > 4) {
-    const crowdSize = renderBudget.lite ? 9 : DENSITY.high.walkers
+    // Only as many as the richest tier this device can reach will ever show
+    const crowdSize = budgetFor('high').walkers
     for (let i = 0; i < crowdSize; i++) {
       const person = pool[i % pool.length]
       const c = createCharacter(person, assets.clips, crowdGroup)
@@ -731,27 +760,42 @@ export function createCrowd(
   }
 
   // ---------------------------------------------------------------- Posing
-  const show = (
-    o: { c: Character; x: number; z: number; y: number },
-    view: CrowdView,
-  ): number => {
+  type Body = { c: Character; x: number; z: number; y: number; acc: number }
+  /** Squared distance to the camera when in range and in view, otherwise -1 */
+  const inView = (o: Body, view: CrowdView): number => {
     const d2 = (o.x - view.position.x) ** 2 + (o.z - view.position.z) ** 2
-    let vis = d2 < showRange() ** 2
-    if (vis && d2 > 144 && view.frustum) {
+    if (d2 >= showRange() ** 2) return -1
+    if (d2 > 144 && view.frustum) {
       sphere.center.set(o.x, o.y + 0.9, o.z)
       sphere.radius = 1.7
-      vis = view.frustum.intersectsSphere(sphere)
+      if (!view.frustum.intersectsSphere(sphere)) return -1
     }
-    o.c.show(vis)
-    if (!vis) return -1
+    return d2
+  }
+  const reveal = (o: Body, d2: number) => {
+    o.c.show(true)
     const shadow = d2 < shadowRange() ** 2
     const noAO = d2 > 400
     for (const m of o.c.meshes) {
       m.castShadow = shadow
       m.userData.noAO = noAO || (m.material as THREE.Material).alphaTest > 0
     }
-    return d2
   }
+  let visibleCap = budgetFor('high').visible
+  // Reused every frame: who could be drawn, and how near they are
+  const drawList: { o: Walker | Stander; d2: number; score: number }[] = []
+  let candidates = 0
+  const offer = (o: Walker | Stander, d2: number) => {
+    const slot = drawList[candidates] ?? (drawList[candidates] = { o, d2, score: 0 })
+    slot.o = o
+    slot.d2 = d2
+    slot.score = o.c.root.parent ? d2 * STAY : d2
+    candidates++
+  }
+  const byScore = (
+    a: { score: number },
+    b: { score: number },
+  ): number => a.score - b.score
   /** Animates nearby people every frame and distant ones at a reduced rate. */
   const tick = (o: { c: Character; acc: number }, dt: number, d2: number) => {
     o.acc += dt
@@ -766,21 +810,13 @@ export function createCrowd(
     onRoad,
     walkers,
     setDensity(tier) {
-      const n = DENSITY[tier]
-      const limit = renderBudget.lowPower
-        ? 5
-        : renderBudget.lite
-          ? 9
-          : n.walkers
+      const n = budgetFor(tier)
+      visibleCap = n.visible
       walkers.forEach((w, i) => {
-        w.active = i < limit
+        w.active = i < n.walkers
         if (!w.active) w.c.show(false)
       })
-      const share = renderBudget.lowPower
-        ? 0.16
-        : renderBudget.lite
-          ? 1
-          : n.standers
+      const share = n.standers
       standers.forEach((s, i) => {
         s.active = (i * 0.618) % 1 < share
         if (!s.active) s.c.show(false)
@@ -807,12 +843,12 @@ export function createCrowd(
       for (let i = 0; i < n; i++) simulate(total / n, crossings, player, inCar)
 
       onRoad.length = 0
+      candidates = 0
       for (const w of walkers) {
         if (!w.active) continue
         if (w.crossing >= 0 || isRoad(w.x, w.z)) onRoad.push(w)
         const v = Math.hypot(w.vx, w.vz)
         w.y = surfaceHeight(w.x, w.z)
-        const d2 = show(w, view)
         const target =
           v > 0.2
             ? Math.atan2(w.vx, w.vz)
@@ -820,16 +856,9 @@ export function createCrowd(
               ? spots[w.goal].yaw
               : w.heading
         w.heading = lerpAngle(w.heading, target, 1 - Math.exp(-5 * total))
-        if (d2 < 0) continue
-        w.c.root.position.set(w.x, w.y + 0.012, w.z)
-        w.c.root.rotation.y = w.heading
-        if (v > 0.2) {
-          w.c.play(w.clip, 0.3)
-          w.c.setRate(Math.max(0.55, Math.min(1.4, v / CLIP_SPEED[w.clip])))
-        } else {
-          w.c.play(`${w.set}_${w.pause > 0 ? w.pausePose : 'idle'}`, 0.35)
-        }
-        if (tick(w, total, d2) && d2 < 900) plantFeet(w.c, w.y)
+        const d2 = inView(w, view)
+        if (d2 >= 0) offer(w, d2)
+        else w.c.show(false)
       }
       for (const s of standers) {
         if (!s.active) continue
@@ -844,9 +873,42 @@ export function createCrowd(
             continue
           }
         }
-        const d2 = show(s, view)
-        if (d2 >= 0) tick(s, total, d2)
+        const d2 = inView(s, view)
+        if (d2 >= 0) offer(s, d2)
+        else s.c.show(false)
       }
+
+      // Nearest first, up to the cap; anyone further stays in the simulation but is not drawn
+      drawList.length = candidates
+      drawList.sort(byScore)
+      for (let i = 0; i < drawList.length; i++) {
+        const { o, d2 } = drawList[i]
+        if (i >= visibleCap) {
+          o.c.show(false)
+          continue
+        }
+        reveal(o, d2)
+        if (!('path' in o)) {
+          tick(o, total, d2)
+          continue
+        }
+        const w = o
+        const v = Math.hypot(w.vx, w.vz)
+        w.c.root.position.set(w.x, w.y + 0.012, w.z)
+        w.c.root.rotation.y = w.heading
+        if (v > 0.2) {
+          w.c.play(w.clip, 0.3)
+          w.c.setRate(Math.max(0.55, Math.min(1.4, v / CLIP_SPEED[w.clip])))
+        } else {
+          w.c.play(`${w.set}_${w.pause > 0 ? w.pausePose : 'idle'}`, 0.35)
+        }
+        if (tick(w, total, d2) && d2 < 900) plantFeet(w.c, w.y)
+      }
+    },
+    visibleCount() {
+      let n = 0
+      for (const o of [...walkers, ...standers]) if (o.c.root.parent) n++
+      return n
     },
   }
 }
