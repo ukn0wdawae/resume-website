@@ -4,29 +4,10 @@ import Link from '@/components/Link.astro'
 import MobileMenu from '@/components/ui/mobile-menu'
 import { ModeToggle } from '@/components/ui/mode-toggle'
 import { NAV_LINKS, SITE, STATIC_HOME } from '@/consts'
-import { enter3d } from '@/lib/phone-entry'
 import { Image } from 'astro:assets'
 import logo from '../../public/static/logo.svg'
 
 const pathname = Astro.url.pathname
-const lowerPath = pathname.toLowerCase()
-const isMechanical =
-  lowerPath.includes('nozzle') ||
-  lowerPath.includes('wrench') ||
-  lowerPath.includes('dhokla') ||
-  lowerPath.includes('sweet')
-
-const station = lowerPath.startsWith('/blog')
-  ? 'blog'
-  : lowerPath.startsWith('/academics')
-    ? 'academics'
-    : lowerPath.startsWith('/projects')
-      ? isMechanical
-        ? 'mechanical'
-        : 'software'
-      : 'about'
-
-const worldHref = enter3d(station)
 ---
 
 <header
@@ -45,18 +26,11 @@ const worldHref = enter3d(station)
 
       <div class="flex shrink-0 items-center gap-2 md:gap-4">
         <Link
-          href={worldHref}
-          class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-500/45 bg-amber-500/10 px-3 py-1 touch:min-h-10 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-600 transition-colors hover:bg-amber-500/20 dark:text-amber-300"
+          href={STATIC_HOME}
+          class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-3 py-1 touch:min-h-10 font-mono text-[11px] font-semibold uppercase tracking-wider text-foreground/80 transition-colors hover:border-foreground/40 hover:text-foreground"
         >
-          <span class="size-1.5 rounded-full bg-amber-500"></span>
-          Enter 3D
-        </Link>
-
-        <Link
-          href="/?mode=editorial"
-          class="hidden items-center rounded-full border border-border px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-foreground/75 transition-colors hover:border-foreground/40 hover:text-foreground sm:inline-flex"
-        >
-          Editorial Index
+          <span aria-hidden="true">&larr;</span>
+          Home
         </Link>
 
         <nav class="hidden items-center gap-4 text-sm sm:gap-6 md:flex">

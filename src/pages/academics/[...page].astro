@@ -1,5 +1,4 @@
 ---
-import { enter3d } from '@/lib/phone-entry'
 import Breadcrumbs from '@/components/Breadcrumbs.astro'
 import PaginationComponent from '@/components/ui/pagination'
 import AcademicsCard from '@/components/AcademicsCard.astro'
@@ -52,18 +51,12 @@ const tags = academics
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p class="font-mono text-xs uppercase tracking-[0.16em] text-amber-500">
-            05 · Academic Hall
+            Courses &amp; research
           </p>
           <h1 class="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
             Academic <span class="font-serif italic font-normal">Coursework</span>
           </h1>
         </div>
-        <Link
-          href={enter3d('academics')}
-          class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-3.5 py-1.5 font-mono text-xs font-medium text-amber-600 transition-colors hover:bg-amber-500/20 dark:text-amber-300"
-        >
-          Fly Drone to Academic Cloister -&gt;
-        </Link>
       </div>
       <div class="flex flex-wrap gap-2">
         {

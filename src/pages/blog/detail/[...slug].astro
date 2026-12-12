@@ -1,8 +1,6 @@
 ---
-import { enter3d } from '@/lib/phone-entry'
 import Breadcrumbs from '@/components/Breadcrumbs.astro'
 import Container from '@/components/Container.astro'
-import Link from '@/components/Link.astro'
 import PostNavigation from '@/components/PostNavigation.astro'
 import TableOfContents from '@/components/TableOfContents.astro'
 import { badgeVariants } from '@/components/ui/badge'
@@ -51,13 +49,6 @@ const { Content, headings } = await post.render()
           { label: post.data.title, icon: 'lucide:file-text' },
         ]}
       />
-      <Link
-        href={enter3d('blog')}
-        class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3.5 py-1.5 font-mono text-xs font-medium text-amber-600 transition hover:bg-amber-500/20 dark:text-amber-300"
-      >
-        <Icon name="lucide:compass" class="size-3.5" />
-        <span>Fly to 06 · Editorial Press &rarr;</span>
-      </Link>
     </div>
 
     <section class="border-b border-border/70 pb-8">
@@ -116,15 +107,6 @@ const { Content, headings } = await post.render()
             <div class="flex justify-between">
               <span class="text-muted-foreground">Published</span>
               <span class="font-mono">{formatDate(post.data.date)}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-muted-foreground">3D District</span>
-              <Link
-                href={enter3d('blog')}
-                class="font-mono text-amber-500 hover:underline"
-              >
-                06 · Editorial Press
-              </Link>
             </div>
           </div>
 

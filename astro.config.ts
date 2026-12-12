@@ -25,7 +25,10 @@ export default defineConfig({
     tailwind({
       applyBaseStyles: false,
     }),
-    sitemap(),
+    sitemap({
+      // src/pages/[retired].astro only forwards old links home
+      filter: (page) => !/\/(home|campus)\/$/.test(page),
+    }),
     mdx(),
     react(),
     icon(),

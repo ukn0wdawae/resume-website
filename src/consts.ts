@@ -22,8 +22,8 @@ export const SITE: Site = {
   SITEURL: 'https://un0wdawae.vercel.app/',
 }
 
-/** Landing page of the non-3D site. */
-export const STATIC_HOME = '/home'
+/** Home: the 3D page. Every other page is a plain static page that links back to it. */
+export const STATIC_HOME = '/'
 
 /** Served from /public: replace public/resume.pdf to update every download button. */
 export const RESUME = {

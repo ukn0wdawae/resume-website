@@ -1,8 +1,6 @@
 ---
-import { enter3d } from '@/lib/phone-entry'
 import Breadcrumbs from '@/components/Breadcrumbs.astro'
 import Container from '@/components/Container.astro'
-import Link from '@/components/Link.astro'
 import PostNavigation from '@/components/PostNavigation.astro'
 import TableOfContents from '@/components/TableOfContents.astro'
 import { badgeVariants } from '@/components/ui/badge'
@@ -38,11 +36,6 @@ const prevPost = postIndex > 0 ? posts[postIndex - 1] : null
 const post = Astro.props
 const { Content, headings } = await post.render()
 const domain = classifyProjectDomain(post.slug, post.data.tags ?? [])
-const station = domain === 'mechanical' ? 'mechanical' : 'software'
-const districtLabel =
-  domain === 'mechanical'
-    ? '04 · Mechatronics Foundry'
-    : '03 · Software & AI Tower'
 ---
 
 <Layout
@@ -58,13 +51,6 @@ const districtLabel =
           { label: post.data.title, icon: 'lucide:file-text' },
         ]}
       />
-      <Link
-        href={enter3d(station)}
-        class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3.5 py-1.5 font-mono text-xs font-medium text-amber-600 transition hover:bg-amber-500/20 dark:text-amber-300"
-      >
-        <Icon name="lucide:compass" class="size-3.5" />
-        <span>Fly to {districtLabel} &rarr;</span>
-      </Link>
     </div>
 
     <!-- Locomotive Editorial Case-Study Header -->
@@ -130,15 +116,6 @@ const districtLabel =
               <div class="flex justify-between">
                 <span class="text-muted-foreground">Published</span>
                 <span class="font-mono">{formatDate(post.data.date)}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-muted-foreground">3D District</span>
-                <Link
-                  href={enter3d(station)}
-                  class="font-mono text-amber-500 hover:underline"
-                >
-                  {districtLabel}
-                </Link>
               </div>
             </div>
           </div>

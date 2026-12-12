@@ -57,6 +57,8 @@ const enableVercelAnalytics = Boolean(process.env.VERCEL)
       document.documentElement.classList.add('js')
 
       const revealSections = () => {
+        // This listener outlives the page: skip the 3D home if the router swaps it in
+        if (document.querySelector('.ar-root')) return
         const observer = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {

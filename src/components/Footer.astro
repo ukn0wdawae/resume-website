@@ -2,7 +2,6 @@
 import Container from '@/components/Container.astro'
 import Link from '@/components/Link.astro'
 import { SITE, SOCIAL_LINKS, STATIC_HOME } from '@/consts'
-import { ENTER_3D } from '@/lib/phone-entry'
 import SocialIcons from './SocialIcons.astro'
 ---
 
@@ -17,14 +16,9 @@ import SocialIcons from './SocialIcons.astro'
         </p>
         <div class="flex flex-wrap gap-4 font-mono text-xs text-muted-foreground">
           <Link href={STATIC_HOME} class="hover:text-foreground">Home</Link>
-          <Link href={ENTER_3D} class="hover:text-foreground">3D Campus</Link>
-          <Link href="/?mode=editorial" class="hover:text-foreground">
-            Editorial Index
-          </Link>
           <Link href="/projects" class="hover:text-foreground">Projects</Link>
           <Link href="/blog" class="hover:text-foreground">Blog</Link>
           <Link href="/academics" class="hover:text-foreground">Academics</Link>
-          <Link href="/credits" class="hover:text-foreground">Credits</Link>
         </div>
       </div>
 

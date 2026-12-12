@@ -1,0 +1,24 @@
+---
+/**
+ * /home was the classic landing page and /campus the 3D campus. Both are gone, so old links and
+ * bookmarks land on the 3D home. Astro's own `redirects` would point at the absolute `site` URL,
+ * which sends preview deploys to production, so this forwards to a relative `/` instead.
+ */
+export function getStaticPaths() {
+  return [{ params: { retired: 'home' } }, { params: { retired: 'campus' } }]
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Moved</title>
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content="0;url=/" />
+    <link rel="canonical" href={new URL('/', Astro.site)} />
+  </head>
+  <body>
+    <a href="/">This page moved to the home page</a>
+  </body>
+</html>

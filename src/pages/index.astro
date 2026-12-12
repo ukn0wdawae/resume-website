@@ -1,37 +1,78 @@
 ---
-import { SITE } from '@/consts'
-import WorldLayout from '@/layouts/WorldLayout.astro'
+import { ArcadeHome, type ArcadeProfile, type ArcadeProject } from '@/components/arcade/ArcadeHome'
+import { RESUME, SITE } from '@/consts'
+import ArcadeLayout from '@/layouts/ArcadeLayout.astro'
 import { getWorldData } from '@/lib/world-data'
-import { CampusWorldApp } from '@/components/world/CampusWorldApp'
 
-const worldData = await getWorldData()
+const data = await getWorldData()
+const p = data.profile
+
+const profile: ArcadeProfile = {
+  name: p.name,
+  badge: p.badge,
+  headline: p.headline,
+  headlineAccent: p.headlineAccent,
+  bio: `${p.headline} ${p.headlineAccent}.`,
+  location: p.location,
+  status: p.status,
+  email: p.email,
+  // What the projects on this site were built with
+  skills: [
+    'Python, PyTorch & ML pipelines',
+    'TypeScript, React & Next.js',
+    'Kafka, Spark & distributed systems',
+    'ROS 2, sensors & robotics',
+    'CAD, FEA & CFD',
+  ],
+  education: p.education.map((e) => ({
+    short: e.shortName,
+    degree: e.degree,
+    institution: e.institution,
+  })),
+  socials: p.socials.filter((s) => s.label !== 'Email'),
+}
+
+// Signature builds first, then the newest projects, five in all
+const picked = new Map<string, (typeof data.projects)[number]>()
+for (const item of [...data.featuredHighlights, ...data.projects]) {
+  if (item.collection !== 'projects' || picked.has(item.slug)) continue
+  picked.set(item.slug, item)
+  if (picked.size === 5) break
+}
+const projects: ArcadeProject[] = [...picked.values()].map((item) => ({
+  title: item.title,
+  blurb: item.description,
+  href: item.href,
+  external: false,
+  image: item.imageSrc,
+  tags: item.tags,
+  year: item.year,
+}))
+
+const counts = {
+  projects: data.projects.length,
+  blog: data.blog.length,
+  academics: data.academics.length,
+}
 ---
 
-<WorldLayout
-  title={`${SITE.TITLE.trim()} — 3D Engineering Campus & Portfolio`}
+<ArcadeLayout
+  title={`${SITE.TITLE.trim()} — Software Engineer`}
   description={SITE.DESCRIPTION}
 >
-  <CampusWorldApp data={worldData} client:load />
+  <ArcadeHome profile={profile} projects={projects} counts={counts} resume={RESUME} client:load />
 
   <noscript>
     <div class="mx-auto max-w-4xl space-y-6 px-6 py-12 text-zinc-100">
-      <h1 class="text-3xl font-bold">{worldData.profile.name}</h1>
-      <p class="text-zinc-300">
-        {worldData.profile.headline} {worldData.profile.headlineAccent}.
-      </p>
-      <p class="text-sm text-zinc-400">{worldData.profile.subheadline}</p>
-      <nav class="flex flex-wrap gap-4 text-sm font-medium text-amber-400">
-        <a href="/projects" class="underline">
-          Projects ({worldData.projects.length})
-        </a>
-        <a href="/blog" class="underline">Blog ({worldData.blog.length})</a>
-        <a href="/academics" class="underline">
-          Academics ({worldData.academics.length})
-        </a>
-        <a href={`mailto:${worldData.profile.email}`} class="underline">
-          {worldData.profile.email}
-        </a>
+      <h1 class="text-3xl font-bold">{p.name}</h1>
+      <p class="text-zinc-300">{p.headline} {p.headlineAccent}.</p>
+      <p class="text-sm text-zinc-400">{p.subheadline}</p>
+      <nav class="flex flex-wrap gap-4 text-sm font-medium text-pink-400">
+        <a href="/projects" class="underline">Projects ({counts.projects})</a>
+        <a href="/blog" class="underline">Blog ({counts.blog})</a>
+        <a href="/academics" class="underline">Academics ({counts.academics})</a>
+        <a href={`mailto:${p.email}`} class="underline">{p.email}</a>
       </nav>
     </div>
   </noscript>
-</WorldLayout>
+</ArcadeLayout>
