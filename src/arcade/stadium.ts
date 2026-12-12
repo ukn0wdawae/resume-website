@@ -64,13 +64,13 @@ function bowlTexture() {
   return canvasTex(1024, (g, s) => {
     const c = s / 2
     const bg = g.createRadialGradient(c, c, 0, c, c, c)
-    bg.addColorStop(0, '#2c1248')
-    bg.addColorStop(0.55, '#1a0a2e')
-    bg.addColorStop(1, '#0d0518')
+    bg.addColorStop(0, '#53251c')
+    bg.addColorStop(0.55, '#271916')
+    bg.addColorStop(1, '#101214')
     g.fillStyle = bg
     g.fillRect(0, 0, s, s)
     // Fine hex mesh
-    g.strokeStyle = 'rgba(176,107,255,0.10)'
+    g.strokeStyle = 'rgba(255,210,166,0.10)'
     g.lineWidth = 1.5
     const hx = 26
     for (let row = 0; row * hx * 0.866 < s + hx; row++) {
@@ -87,7 +87,7 @@ function bowlTexture() {
       }
     }
     // Spokes
-    g.strokeStyle = 'rgba(255,43,214,0.16)'
+    g.strokeStyle = 'rgba(255,77,30,0.16)'
     g.lineWidth = 3
     for (let k = 0; k < 12; k++) {
       const a = (k / 12) * TAU
@@ -107,13 +107,13 @@ function bowlTexture() {
       g.stroke()
       g.shadowBlur = 0
     }
-    ring(0.92, '#ff2a4f', 8, 24)
-    ring(0.62, '#ff2bd6', 5, 18)
-    ring(0.36, '#8b2cff', 5, 18)
+    ring(0.92, P.red, 8, 24)
+    ring(0.62, P.ember, 5, 18)
+    ring(0.36, P.copper, 5, 18)
     ring(0.14, '#ffd23f', 6, 20)
     // Dashed attack lane
     g.setLineDash([22, 18])
-    ring(0.78, 'rgba(255,95,168,0.7)', 3, 10)
+    ring(0.78, 'rgba(255,179,124,0.7)', 3, 10)
     g.setLineDash([])
     // Centre emblem
     g.fillStyle = '#ffd23f'
@@ -154,7 +154,7 @@ function trailTexture(col: string) {
 function faceTexture(col: string, glyph: 'claw' | 'wing') {
   return canvasTex(256, (g, s) => {
     const c = s / 2
-    g.fillStyle = '#0d0716'
+    g.fillStyle = '#191a1c'
     g.beginPath()
     g.arc(c, c, c, 0, TAU)
     g.fill()
@@ -236,15 +236,15 @@ export function buildStadium(kit: Kit) {
   kit.glow.emissive(bowlMat, 0.35, 1.6)
   st.add(mesh(bowlGeo, bowlMat, 0, 0, 0, { cast: false, receive: true }))
 
-  const wallMat = std('#1b0d2c', 0.45, 0.35)
+  const wallMat = std('#24272b', 0.45, 0.35)
   st.add(mesh(new THREE.CylinderGeometry(1.09, 1.16, 0.43, 72, 1, true), wallMat, 0, 0.215, 0))
-  st.add(mesh(new THREE.TorusGeometry(1.065, 0.03, 10, 96).rotateX(Math.PI / 2), std('#2a1640', 0.3, 0.6), 0, 0.43, 0))
+  st.add(mesh(new THREE.TorusGeometry(1.065, 0.03, 10, 96).rotateX(Math.PI / 2), std('#45484c', 0.3, 0.6), 0, 0.43, 0))
   const rim = mesh(new THREE.TorusGeometry(1.1, 0.018, 8, 96).rotateX(Math.PI / 2), kit.glow.neon(P.red, 3, 1.6), 0, 0.445, 0, NO_SHADOW)
   st.add(rim)
   // Ribs round the outside, each with a lit tip
   const ribGeo = new RoundedBoxGeometry(0.08, 0.4, 0.12, 2, 0.02)
-  const ribs = new THREE.InstancedMesh(ribGeo, std('#2a1640', 0.4, 0.5), 16)
-  const ribTips = new THREE.InstancedMesh(new THREE.BoxGeometry(0.03, 0.12, 0.02), kit.glow.neon(P.magenta, 2.4, 1.65), 16)
+  const ribs = new THREE.InstancedMesh(ribGeo, std('#45484c', 0.4, 0.5), 16)
+  const ribTips = new THREE.InstancedMesh(new THREE.BoxGeometry(0.03, 0.12, 0.02), kit.glow.neon(P.ember, 2.4, 1.65), 16)
   const m4 = new THREE.Matrix4()
   const q = new THREE.Quaternion()
   const one = new THREE.Vector3(1, 1, 1)
@@ -257,13 +257,13 @@ export function buildStadium(kit: Kit) {
   ribs.castShadow = true
   st.add(ribs, ribTips)
   // Plinth
-  st.add(mesh(new THREE.CylinderGeometry(1.24, 1.28, 0.06, 72), std('#120a1d', 0.5, 0.3), 0, 0.03, 0, { cast: false, receive: true }))
-  const plinthGlow = mesh(new THREE.TorusGeometry(1.27, 0.012, 6, 96).rotateX(Math.PI / 2), kit.glow.neon(P.purple, 3, 1.7), 0, 0.06, 0, NO_SHADOW)
+  st.add(mesh(new THREE.CylinderGeometry(1.24, 1.28, 0.06, 72), std('#1e1e20', 0.5, 0.3), 0, 0.03, 0, { cast: false, receive: true }))
+  const plinthGlow = mesh(new THREE.TorusGeometry(1.27, 0.012, 6, 96).rotateX(Math.PI / 2), kit.glow.neon(P.crimson, 3, 1.7), 0, 0.06, 0, NO_SHADOW)
   st.add(plinthGlow)
 
   // --- tops
-  const metal = std('#cfc8e0', 0.22, 0.95)
-  const darkMetal = std('#3a3346', 0.3, 0.9)
+  const metal = std('#ccc9c3', 0.22, 0.95)
+  const darkMetal = std('#444446', 0.3, 0.9)
   const tipGeo = new THREE.LatheGeometry(
     [
       [0.001, 0], [0.012, 0.003], [0.026, 0.02], [0.036, 0.045], [0.05, 0.066], [0.06, 0.082], [0.001, 0.082],
@@ -324,8 +324,8 @@ export function buildStadium(kit: Kit) {
     return { wobble, spin, trail, pos: new THREE.Vector2(), vel: new THREE.Vector2(), dir: 1, rate: 30 }
   }
 
-  const A = makeTop(hooked, '#7a2cff', P.magenta, 'claw', 1.7)
-  const B = makeTop(lobed, '#d4143f', P.yellow, 'wing', 1.75)
+  const A = makeTop(hooked, '#214865', P.cyan, 'claw', 1.7)
+  const B = makeTop(lobed, '#ba2015', P.yellow, 'wing', 1.75)
   A.pos.set(0.45, 0)
   A.vel.set(0, 1.3)
   A.dir = 1
@@ -379,7 +379,7 @@ export function buildStadium(kit: Kit) {
           tmp.set((A.pos.x + B.pos.x) / 2, bowlY((A.pos.length() + B.pos.length()) / 2) + 0.15, (A.pos.y + B.pos.y) / 2)
           st.localToWorld(tmp)
           kit.sparks.burst(tmp, 16, P.yellow, 2.2)
-          kit.sparks.burst(tmp, 10, P.pink, 1.6)
+          kit.sparks.burst(tmp, 10, P.ember, 1.6)
         }
       }
     }

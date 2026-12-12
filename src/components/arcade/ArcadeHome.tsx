@@ -225,7 +225,7 @@ export function ArcadeHome({ profile, projects, counts, resume }: ArcadeHomeProp
       window.setTimeout(() => setPhase('live'), 700)
       return
     }
-    if (seenIntro()) {
+    if (seenIntro() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       // Already watched it this visit: lights on, straight in
       engine.skipIntro()
       window.setTimeout(() => setPhase('hero'), 350)
@@ -234,11 +234,14 @@ export function ArcadeHome({ profile, projects, counts, resume }: ArcadeHomeProp
     }
     // Unlocking counts as seen, even when the timer beats a slow intro: going back must not replay it
     const unlock = () => {
+      window.clearTimeout(timeout)
       markSeen()
       setPhase('live')
     }
-    // Never leave the page locked if the intro stalls
-    window.setTimeout(unlock, 9000)
+    const timeout = window.setTimeout(() => {
+      engine.skipIntro()
+      unlock()
+    }, 9000)
     engine.playIntro({ onHero: () => setPhase('hero'), onDone: unlock })
   }, [])
 
@@ -295,6 +298,7 @@ export function ArcadeHome({ profile, projects, counts, resume }: ArcadeHomeProp
 
   // ------------------------------------------------ one frame loop: scroll → layout → 3D → boxes
   useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const layout: StageLayout = { heroBottom: 1e5, aboutBottom: 1e5, enter: 0, scan: 0, contact: -1 }
     const on = { details: false, bio: false, skills: false, counter: false }
     let activeSection: Section = 'top'
@@ -307,7 +311,7 @@ export function ArcadeHome({ profile, projects, counts, resume }: ArcadeHomeProp
       const el = key === 'counter' ? counterRef.current : boxRefs.current[key]
       if (!el) return
       el.dataset.on = value ? '1' : '0'
-      if (value) {
+      if (value && !reducedMotion) {
         el.querySelectorAll<HTMLElement>('[data-scramble]').forEach((s) => scramble(s, s.dataset.scramble ?? '', 520))
       }
     }
@@ -357,9 +361,9 @@ export function ArcadeHome({ profile, projects, counts, resume }: ArcadeHomeProp
       put(boxRefs.current.bio, a.left.x, a.left.y)
       put(boxRefs.current.skills, a.right.x, a.right.y)
       put(counterRef.current, a.counter.x, a.counter.y)
-      if (counterNumRef.current) {
-        counterNumRef.current.textContent = String(Math.round(layout.scan * 100)).padStart(3, '0')
-      }
+      const counter = counterNumRef.current
+      const percent = String(Math.round(layout.scan * 100)).padStart(3, '0')
+      if (counter && counter.textContent !== percent) counter.textContent = percent
     }
 
     const loop = (now: number) => {
@@ -410,8 +414,7 @@ export function ArcadeHome({ profile, projects, counts, resume }: ArcadeHomeProp
     if (target === null) return
     const lenis = lenisRef.current
     if (lenis) lenis.scrollTo(target, { offset, duration: 1.8 })
-    else if (typeof target === 'number') window.scrollTo({ top: target, behavior: 'smooth' })
-    else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY + offset, behavior: 'smooth' })
+    else window.scrollTo(0, typeof target === 'number' ? target : target.getBoundingClientRect().top + window.scrollY + offset)
   }, [])
 
   const goAbout = useCallback(() => scrollTo(aboutRef.current, 2), [scrollTo])
@@ -490,7 +493,7 @@ export function ArcadeHome({ profile, projects, counts, resume }: ArcadeHomeProp
               </span>
             </h1>
             <div className="ar-banner">
-              <span>Software Engineer</span>
+              <span>Engineer</span>
             </div>
           </div>
           <button type="button" className="ar-scrollhint" onClick={goAbout} aria-label="Scroll to about">

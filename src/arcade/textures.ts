@@ -1,5 +1,5 @@
 // Every picture in the room is drawn here on a canvas: no image downloads, and the art stays
-// original (a generic fighting game, a five-hero squad poster, neon signs).
+// original (a generic fighting game, a mountain print, neon signs).
 import * as THREE from 'three'
 import { P, displayFont, rng } from './util'
 
@@ -27,9 +27,9 @@ function rr(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: num
 
 export function codeScreenTexture() {
   const { c, g } = make(640, 360)
-  g.fillStyle = '#0d0818'
+  g.fillStyle = '#10171d'
   g.fillRect(0, 0, 640, 360)
-  g.fillStyle = '#1a1030'
+  g.fillStyle = '#262f38'
   g.fillRect(0, 0, 640, 24)
   ;[P.red, P.yellow, '#3ddc84'].forEach((col, i) => {
     g.fillStyle = col
@@ -37,17 +37,17 @@ export function codeScreenTexture() {
     g.arc(16 + i * 18, 12, 5, 0, Math.PI * 2)
     g.fill()
   })
-  g.fillStyle = '#130b24'
+  g.fillStyle = '#202731'
   g.fillRect(0, 24, 120, 336)
   for (let i = 0; i < 12; i++) {
-    g.fillStyle = i === 3 ? P.purple : '#2a1d45'
+    g.fillStyle = i === 3 ? P.cyan : '#425362'
     g.fillRect(16, 40 + i * 24, 56 + ((i * 37) % 34), 8)
   }
-  const cols = [P.pink, '#b388ff', P.cyan, P.yellow, P.red, '#7cf29a']
+  const cols = [P.ember, '#ffc388', P.cyan, P.yellow, P.red, '#7cf29a']
   const r = rng(11)
   for (let i = 0; i < 20; i++) {
     const y = 38 + i * 15.5
-    g.fillStyle = '#3b2b5c'
+    g.fillStyle = '#455261'
     g.fillRect(132, y, 14, 6)
     let x = 160 + Math.floor(r() * 4) * 18
     const n = 1 + Math.floor(r() * 4)
@@ -59,7 +59,7 @@ export function codeScreenTexture() {
     }
   }
   // Terminal strip along the bottom
-  g.fillStyle = '#08050f'
+  g.fillStyle = '#0a0e14'
   g.fillRect(120, 300, 520, 60)
   g.fillStyle = '#7cf29a'
   g.font = "16px 'Geist Mono', monospace"
@@ -69,7 +69,7 @@ export function codeScreenTexture() {
 
 export type GameMode = 'ready' | 'fight' | 'play'
 
-/** A little fighting game on the big monitor: two original fighters in a beam clash. */
+/** The main monitor: two original fighters in a beam clash. */
 export function gameScreen() {
   const W = 640
   const H = 360
@@ -80,21 +80,21 @@ export function gameScreen() {
   {
     const b = bg.g
     const sky = b.createLinearGradient(0, 0, 0, 260)
-    sky.addColorStop(0, '#12042a')
-    sky.addColorStop(0.55, '#5a0f4f')
+    sky.addColorStop(0, '#0d1927')
+    sky.addColorStop(0.55, '#813021')
     sky.addColorStop(1, '#ff4a3d')
     b.fillStyle = sky
     b.fillRect(0, 0, W, H)
     const sun = b.createLinearGradient(0, 140, 0, 258)
     sun.addColorStop(0, P.yellow)
-    sun.addColorStop(1, '#ff2a6d')
+    sun.addColorStop(1, '#ff4022')
     b.fillStyle = sun
     b.beginPath()
     b.arc(W / 2, 258, 96, Math.PI, 0)
     b.fill()
-    b.fillStyle = '#6a1350'
+    b.fillStyle = '#792d19'
     for (let i = 0; i < 6; i++) b.fillRect(W / 2 - 100, 190 + i * 11, 200, 1 + i * 0.9)
-    b.fillStyle = '#1b0630'
+    b.fillStyle = '#211a22'
     b.beginPath()
     b.moveTo(0, 262)
     for (const [x, y] of [
@@ -105,9 +105,9 @@ export function gameScreen() {
     b.lineTo(W, 262)
     b.closePath()
     b.fill()
-    b.fillStyle = '#0d0418'
+    b.fillStyle = '#13151b'
     b.fillRect(0, 258, W, H - 258)
-    b.strokeStyle = 'rgba(255,43,214,0.6)'
+    b.strokeStyle = 'rgba(236,64,29,0.6)'
     b.lineWidth = 1.5
     for (let i = -8; i <= 8; i++) {
       b.beginPath()
@@ -129,7 +129,7 @@ export function gameScreen() {
     g.translate(x, y)
     g.scale(face, 1)
     // legs in a wide stance
-    g.fillStyle = '#1a1230'
+    g.fillStyle = '#242325'
     g.fillRect(-20, -38, 12, 38)
     g.fillRect(8, -38, 12, 38)
     // body + arms thrust forward
@@ -174,7 +174,7 @@ export function gameScreen() {
     g.textBaseline = 'middle'
     g.lineJoin = 'round'
     g.lineWidth = 12
-    g.strokeStyle = '#12021c'
+    g.strokeStyle = '#221b16'
     g.strokeText(text, W / 2, H / 2 - 10)
     g.fillStyle = color
     g.fillText(text, W / 2, H / 2 - 10)
@@ -185,18 +185,18 @@ export function gameScreen() {
   function draw(time: number, mode: GameMode) {
     g.drawImage(bg.c, 0, 0)
     const bob = Math.sin(time * 5) * 2
-    fighter(150, 318 + bob, 1, P.purple, '#140f24', time)
+    fighter(150, 318 + bob, 1, P.cyan, '#17181b', time)
     fighter(490, 318 - bob, -1, P.red, '#3a0d14', time + 1)
     if (mode === 'play') {
       const clash = W / 2 + Math.sin(time * 1.7) * 46 + Math.sin(time * 4.3) * 8
       const h = 16 + Math.sin(time * 30) * 3
-      beamColor(P.violet, P.magenta, 206, clash, 250, h)
+      beamColor(P.warm, P.ember, 206, clash, 250, h)
       beamColor('#ff9a3d', P.red, 434, clash, 250, h)
       const rad = 26 + Math.sin(time * 22) * 4
       const ball = g.createRadialGradient(clash, 250, 2, clash, 250, rad)
       ball.addColorStop(0, '#ffffff')
-      ball.addColorStop(0.4, '#ffd1f3')
-      ball.addColorStop(1, 'rgba(255,43,214,0)')
+      ball.addColorStop(0.4, '#ffebcf')
+      ball.addColorStop(1, 'rgba(236,64,29,0)')
       g.fillStyle = ball
       g.beginPath()
       g.arc(clash, 250, rad, 0, Math.PI * 2)
@@ -208,7 +208,7 @@ export function gameScreen() {
     g.fillStyle = 'rgba(0,0,0,0.55)'
     g.fillRect(18, 16, 250, 16)
     g.fillRect(W - 268, 16, 250, 16)
-    g.fillStyle = P.magenta
+    g.fillStyle = P.ember
     g.fillRect(20, 18, 246 * hp1, 12)
     g.fillStyle = P.red
     g.fillRect(W - 266 + 246 * (1 - hp2), 18, 246 * hp2, 12)
@@ -224,7 +224,7 @@ export function gameScreen() {
     g.fillStyle = P.yellow
     g.fillText(String(99 - (Math.floor(time) % 99)).padStart(2, '0'), W / 2, 6)
     if (mode === 'ready') bigText('READY?', P.yellow)
-    if (mode === 'fight') bigText('FIGHT!', P.magenta)
+    if (mode === 'fight') bigText('FIGHT!', P.ember)
     texture.needsUpdate = true
   }
 
@@ -254,18 +254,18 @@ export function arcadeScreen() {
     update(time: number) {
       if (time - last < 1 / 20) return
       last = time
-      g.fillStyle = '#05020c'
+      g.fillStyle = '#080d12'
       g.fillRect(0, 0, W, H)
       for (const st of stars) {
         const y = (st.y + time * 40 * st.s) % H
-        g.fillStyle = st.s > 1.8 ? P.pink : '#b9a6ff'
+        g.fillStyle = st.s > 1.8 ? P.ember : '#d1edff'
         g.fillRect(st.x, y, st.s, st.s * 2)
       }
       // a row of diamond drones
       for (let i = 0; i < 6; i++) {
         const x = 50 + i * 44 + Math.sin(time * 1.5) * 18
         const y = 70 + Math.sin(time * 3 + i) * 4
-        g.fillStyle = i % 2 ? P.magenta : P.violet
+        g.fillStyle = i % 2 ? P.ember : P.warm
         g.beginPath()
         g.moveTo(x, y - 9)
         g.lineTo(x + 9, y)
@@ -298,92 +298,94 @@ export function arcadeScreen() {
 
 /* ---------------------------------------------------------------- wall art */
 
-/** Five original masked heroes in a V formation, in the style of Saturday-morning team shows. */
+/** The view beyond the glass, with progressively darker silhouettes towards the room. */
+export function skylineTexture() {
+  const w = 1536
+  const h = 576
+  const { c, g } = make(w, h)
+  const r = rng(180)
+  const sky = g.createLinearGradient(0, 0, 0, h)
+  sky.addColorStop(0, '#0f2336')
+  sky.addColorStop(0.36, '#3c5d78')
+  sky.addColorStop(0.64, '#a48978')
+  sky.addColorStop(0.8, '#ed9958')
+  sky.addColorStop(1, '#6b3425')
+  g.fillStyle = sky
+  g.fillRect(0, 0, w, h)
+  for (let i = 0; i < 260; i++) {
+    g.fillStyle = 'rgba(255,241,196,0.024)'
+    g.beginPath()
+    g.ellipse(r() * w, 100 + r() * 260, r() * 185, r() * 5, -0.035, 0, Math.PI * 2)
+    g.fill()
+  }
+  const layers = ['#655f60', '#354356', '#1a2c3c', '#0c1723']
+  layers.forEach((wall, layer) => {
+    const step = 4 + layer * 3
+    for (let x = -30; x < w;) {
+      const width = (4 + Math.floor(r() * 8)) * step
+      const top = h * (0.8 + layer * 0.04 - Math.pow(r(), 2) * (0.25 + layer * 0.14))
+      g.fillStyle = wall
+      g.fillRect(x, top, width, h - top)
+      g.fillRect(x + width * 0.25, top - 9, width * 0.5, 10)
+      if (r() < 0.4) {
+        const mast = 14 + 60 * r()
+        g.fillRect(x + width / 2, top - mast, 2, mast)
+        g.fillStyle = '#ff4932'
+        g.shadowColor = '#ff2d11'
+        g.shadowBlur = 10
+        g.fillRect(x + width / 2 - 1, top - mast, 4, 4)
+        g.shadowBlur = 0
+      }
+      const lights = r() < 0.52 ? '#ffce84' : '#b8e2ff'
+      for (let y = top + 6; y < h; y += step) {
+        const occupied = r() * 0.8
+        for (let j = step * 0.25; j < width - step * 0.6; j += step) {
+          if (r() > occupied) continue
+          g.globalAlpha = (0.25 + layer * 0.24) * (0.3 + r() * 0.7)
+          g.fillStyle = r() < 0.8 ? lights : '#fff4d8'
+          g.fillRect(x + j, y, step * 0.55, step * 0.42)
+        }
+      }
+      g.globalAlpha = 1
+      g.fillStyle = '#02091366'
+      g.fillRect(x, top, width * 0.25, h - top)
+      x += width + r() * 25
+    }
+  })
+  const shade = g.createLinearGradient(0, 0, w, 0)
+  shade.addColorStop(0, '#180a0999')
+  shade.addColorStop(0.3, '#00000000')
+  shade.addColorStop(0.86, '#00000000')
+  shade.addColorStop(1, '#37080399')
+  g.fillStyle = shade
+  g.fillRect(0, 0, w, h)
+  return toTex(c)
+}
+
+/** A two-tone mountain print with a low sun and ink ridges. */
 export function posterTexture() {
-  const W = 768
-  const H = 1024
-  const { c, g } = make(W, H)
-  g.fillStyle = '#2a0838'
-  g.fillRect(0, 0, W, H)
-  g.save()
-  g.translate(W / 2, H * 0.58)
-  for (let i = 0; i < 32; i++) {
-    g.rotate((Math.PI * 2) / 32)
-    g.fillStyle = i % 2 ? '#43104c' : '#7a1040'
+  const { c, g } = make(576, 768)
+  const r = rng(482)
+  g.fillStyle = '#d9c6a4'
+  g.fillRect(0, 0, 576, 768)
+  g.fillStyle = '#ad2110'
+  g.beginPath()
+  g.arc(305, 300, 196, 0, Math.PI * 2)
+  g.fill()
+  for (const [i, ink] of ['#7b3725', '#442825', '#231b19', '#121315'].entries()) {
+    g.fillStyle = ink
     g.beginPath()
-    g.moveTo(0, 0)
-    g.lineTo(-70, -1300)
-    g.lineTo(70, -1300)
-    g.closePath()
+    g.moveTo(0, 768)
+    let noise = 0
+    for (let x = 0; x <= 576; x += 3) {
+      noise = noise * 0.93 + (r() - 0.5) * 14
+      g.lineTo(x, 370 + i * 83 + Math.sin(x / 91 + i * 2) * 60 + noise)
+    }
+    g.lineTo(576, 768)
     g.fill()
   }
-  g.restore()
-
-  const hero = (x: number, y: number, s: number, col: string) => {
-    g.lineJoin = 'round'
-    g.lineWidth = 7
-    g.strokeStyle = '#12031a'
-    // torso
-    rr(g, x - s * 1.05, y + s * 0.9, s * 2.1, s * 3, s * 0.4)
-    g.fillStyle = col
-    g.fill()
-    g.stroke()
-    // chest diamond
-    g.fillStyle = '#ffffff'
-    g.beginPath()
-    g.moveTo(x, y + s * 1.05)
-    g.lineTo(x + s * 0.55, y + s * 1.6)
-    g.lineTo(x, y + s * 2.15)
-    g.lineTo(x - s * 0.55, y + s * 1.6)
-    g.closePath()
-    g.fill()
-    g.stroke()
-    // helmet
-    rr(g, x - s * 0.8, y - s * 0.95, s * 1.6, s * 1.95, [s * 0.8, s * 0.8, s * 0.35, s * 0.35])
-    g.fillStyle = col
-    g.fill()
-    g.stroke()
-    g.fillStyle = 'rgba(255,255,255,0.28)'
-    g.beginPath()
-    g.ellipse(x - s * 0.35, y - s * 0.55, s * 0.18, s * 0.3, -0.5, 0, Math.PI * 2)
-    g.fill()
-    // visor
-    g.fillStyle = '#0d0716'
-    g.beginPath()
-    g.moveTo(x - s * 0.66, y - s * 0.18)
-    g.lineTo(x + s * 0.66, y - s * 0.18)
-    g.lineTo(x + s * 0.5, y + s * 0.22)
-    g.lineTo(x + s * 0.13, y + s * 0.22)
-    g.lineTo(x, y + s * 0.75)
-    g.lineTo(x - s * 0.13, y + s * 0.22)
-    g.lineTo(x - s * 0.5, y + s * 0.22)
-    g.closePath()
-    g.fill()
-  }
-  hero(W / 2 - 280, 640, 64, '#ff4fb0')
-  hero(W / 2 + 280, 640, 64, '#21c36b')
-  hero(W / 2 - 150, 600, 76, '#2f6bff')
-  hero(W / 2 + 150, 600, 76, P.yellow)
-  hero(W / 2, 560, 92, '#e8213b')
-
-  g.textAlign = 'center'
-  g.lineJoin = 'round'
-  displayFont(g, 170, 'HERO', W * 0.86)
-  g.lineWidth = 22
-  g.strokeStyle = '#12031a'
-  g.strokeText('HERO', W / 2, 190)
-  g.fillStyle = P.yellow
-  g.fillText('HERO', W / 2, 190)
-  displayFont(g, 150, 'SQUAD', W * 0.9)
-  g.strokeText('SQUAD', W / 2, 330)
-  g.fillStyle = P.red
-  g.fillText('SQUAD', W / 2, 330)
-
-  g.fillStyle = P.red
-  g.fillRect(0, H - 120, W, 84)
-  displayFont(g, 56, 'PROTECT THE CODEBASE!', W * 0.92)
-  g.fillStyle = '#fff'
-  g.fillText('PROTECT THE CODEBASE!', W / 2, H - 58)
+  g.fillStyle = '#c52f1a'
+  g.fillRect(52, 630, 36, 82)
   return toTex(c)
 }
 
@@ -436,78 +438,79 @@ export function neonBoltTexture(color: string) {
 
 /* ---------------------------------------------------------------- surfaces */
 
+/** Fine fibres on the mouse mat and scuffs on the painted walls. */
+export function grainTexture(size = 512) {
+  const { c, g } = make(size, size)
+  const r = rng(33)
+  const pixels = g.createImageData(size, size)
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const light = 165 + r() * 90
+    pixels.data.set([light, light, light, 255], i)
+  }
+  g.putImageData(pixels, 0, 0)
+  return toTex(c)
+}
+
 export function rugTexture() {
-  const W = 1024
-  const H = 800
-  const { c, g } = make(W, H)
-  g.fillStyle = '#140a20'
-  rr(g, 0, 0, W, H, 90)
+  const { c, g } = make(1024, 800)
+  g.fillStyle = '#29292a'
+  rr(g, 0, 0, 1024, 800, 55)
   g.fill()
-  const rings: [number, string, number][] = [
-    [26, P.red, 16],
-    [96, P.magenta, 14],
-    [166, P.purple, 12],
-  ]
-  for (const [inset, col, lw] of rings) {
-    g.shadowColor = col
-    g.shadowBlur = 24
-    g.strokeStyle = col
-    g.lineWidth = lw
-    rr(g, inset, inset, W - inset * 2, H - inset * 2, Math.max(16, 90 - inset * 0.4))
+  g.save()
+  g.clip()
+  g.rotate(-0.62)
+  for (let i = -900; i < 1100; i += 8) {
+    g.fillStyle = i % 32 ? '#16171866' : '#11121499'
+    g.fillRect(i, 0, 3, 1400)
+  }
+  g.restore()
+  for (const inset of [8, 24, 40]) {
+    g.lineWidth = inset === 24 ? 11 : 3
+    g.strokeStyle = inset === 24 ? P.crimson : P.copper
+    rr(g, inset, inset, 1024 - inset * 2, 800 - inset * 2, 55 - inset)
     g.stroke()
   }
-  g.shadowBlur = 0
-  // checker centre
-  g.fillStyle = '#1d0f2e'
-  rr(g, 236, 236, W - 472, H - 472, 30)
-  g.fill()
-  const t = toTex(c)
-  return t
+  return toTex(c)
 }
 
-export function floorTexture() {
-  const { c, g } = make(512, 512)
-  g.fillStyle = '#120a1d'
-  g.fillRect(0, 0, 512, 512)
-  g.strokeStyle = '#1e1131'
-  g.lineWidth = 3
-  for (let i = 0; i <= 512; i += 128) {
-    g.beginPath()
-    g.moveTo(i, 0)
-    g.lineTo(i, 512)
-    g.stroke()
-    g.beginPath()
-    g.moveTo(0, i)
-    g.lineTo(512, i)
-    g.stroke()
-  }
-  const t = toTex(c)
-  t.wrapS = t.wrapT = THREE.RepeatWrapping
-  t.repeat.set(2.5, 2.5)
-  return t
-}
-
-export function keyboardTexture() {
-  const { c, g } = make(512, 160)
-  g.fillStyle = '#050308'
-  g.fillRect(0, 0, 512, 160)
-  const grad = g.createLinearGradient(0, 0, 512, 0)
-  grad.addColorStop(0, P.magenta)
-  grad.addColorStop(0.5, P.purple)
-  grad.addColorStop(1, P.red)
-  for (let row = 0; row < 5; row++) {
-    for (let col = 0; col < 15; col++) {
-      if (row === 4 && col > 3 && col < 11) continue
-      g.fillStyle = grad
-      g.globalAlpha = 0.85
-      rr(g, 10 + col * 33, 10 + row * 29, 28, 24, 4)
-      g.fill()
+/** Staggered walnut planks. The grain runs continuously between the end joints. */
+export function woodTexture(planks: boolean) {
+  const size = planks ? 1024 : 512
+  const { c, g } = make(size, size)
+  const r = rng(87)
+  const height = planks ? 64 : size
+  for (let y = 0; y < size; y += height) {
+    for (let x = planks ? -r() * 420 : 0; x < size;) {
+      const length = planks ? 315 + r() * 220 : size
+      const value = 0.82 + r() * 0.25
+      g.fillStyle = `rgb(${106 * value}, ${71 * value}, ${49 * value})`
+      g.fillRect(x, y, length, height)
+      g.save()
+      g.beginPath()
+      g.rect(x, y, length, height)
+      g.clip()
+      for (let k = 0; k < height * 2; k++) {
+        const v = y + r() * height
+        const start = x + (r() - 0.5) * length
+        g.beginPath()
+        g.moveTo(start, v)
+        const bend = 10 * Math.sin(v * 0.14)
+        g.bezierCurveTo(start + 86, v + bend, start + 206, v - bend, start + length, v)
+        g.lineWidth = 0.5 + r() * 2
+        g.strokeStyle = r() < 0.5 ? '#1c0b071b' : '#ffcf9410'
+        g.stroke()
+      }
+      g.restore()
+      if (planks) {
+        g.strokeStyle = '#21160fd9'
+        g.lineWidth = 1.8
+        g.strokeRect(x, y, length, height)
+        g.fillStyle = '#fff1d32b'
+        g.fillRect(x, y + 1, length, 1)
+      }
+      x += length
     }
   }
-  g.globalAlpha = 1
-  rr(g, 10 + 4 * 33, 10 + 4 * 29, 33 * 7 - 5, 24, 4)
-  g.fillStyle = grad
-  g.fill()
   return toTex(c)
 }
 
@@ -515,7 +518,7 @@ export function keyboardTexture() {
 export function ledStripTexture() {
   const { c, g } = make(512, 4)
   const grad = g.createLinearGradient(0, 0, 512, 0)
-  const stops = [P.magenta, P.red, P.purple, P.pink, P.magenta]
+  const stops = [P.crimson, P.red, P.ember, P.red, P.crimson]
   stops.forEach((col, i) => grad.addColorStop(i / (stops.length - 1), col))
   g.fillStyle = grad
   g.fillRect(0, 0, 512, 4)
@@ -524,7 +527,6 @@ export function ledStripTexture() {
   return t
 }
 
-/** The page background behind the diorama: a dark room with a magenta haze. */
 /** Soft round dot for particles. */
 export function dotTexture() {
   const { c, g } = make(64, 64)
@@ -536,4 +538,25 @@ export function dotTexture() {
   g.fillRect(0, 0, 64, 64)
   const t = new THREE.CanvasTexture(c)
   return t
+}
+
+/** Soft ambient shadows under props, shared within each set. */
+export function contactShadow() {
+  const { c, g } = make(128, 128)
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+  grad.addColorStop(0, '#000000dc')
+  grad.addColorStop(0.45, '#000000a0')
+  grad.addColorStop(0.75, '#00000033')
+  grad.addColorStop(1, '#00000000')
+  g.fillStyle = grad
+  g.fillRect(0, 0, 128, 128)
+  const material = new THREE.MeshBasicMaterial({ map: toTex(c), transparent: true, depthWrite: false })
+  const geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)
+  return (x: number, z: number, width: number, depth: number, y = 0.016) => {
+    const patch = new THREE.Mesh(geo, material)
+    patch.position.set(x, y, z)
+    patch.scale.set(width, 1, depth)
+    patch.renderOrder = 1
+    return patch
+  }
 }

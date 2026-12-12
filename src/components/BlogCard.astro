@@ -25,7 +25,12 @@ const formattedDate = formatDate(entry.data.date)
 
 {
   entry.data.linkOpen ? (<div
-  class="not-prose group rounded-xl border border-border/80 bg-background/60 p-4 transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:border-amber-500/45 hover:bg-secondary/30 hover:shadow-md"
+  class:list={[
+    'not-prose group rounded-xl border border-border/80 bg-background/60 p-4 transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:shadow-md',
+    entry.collection === 'projects'
+      ? 'hover:border-red-800 focus-within:border-red-800 hover:bg-red-950/[0.06] dark:hover:bg-red-950/25'
+      : 'hover:border-amber-500/45 hover:bg-secondary/30',
+  ]}
 >
   <Link
     href={linkHref}
@@ -45,7 +50,10 @@ const formattedDate = formatDate(entry.data.date)
       )
     }
     <div class="flex-grow">
-      <h3 class="mb-1 text-lg font-semibold transition-colors group-hover:text-amber-500">
+      <h3 class:list={[
+        'mb-1 text-lg font-semibold transition-colors',
+        entry.collection === 'projects' ? 'group-hover:text-red-900 dark:group-hover:text-red-400' : 'group-hover:text-amber-500',
+      ]}>
         {entry.data.title}
       </h3>
       <p class="mb-2 text-sm text-muted-foreground">

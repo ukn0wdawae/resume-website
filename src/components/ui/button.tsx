@@ -17,7 +17,7 @@ const buttonVariants = cva(
         ghost: 'hover:bg-accent hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
         projects:
-          'border border-violet-400/40 bg-gradient-to-r from-violet-500/20 to-fuchsia-500/10 text-violet-700 shadow-sm hover:from-violet-500/30 hover:to-fuchsia-500/20 dark:border-violet-500/30 dark:text-violet-300',
+          'border border-red-800/40 bg-red-900/10 text-red-900 shadow-sm hover:bg-red-800/20 dark:border-red-700/60 dark:bg-red-950/50 dark:text-red-200 dark:hover:bg-red-900/60',
         academics:
           'border border-emerald-400/40 bg-gradient-to-r from-emerald-500/20 to-lime-500/10 text-emerald-700 shadow-sm hover:from-emerald-500/30 hover:to-lime-500/20 dark:border-emerald-500/30 dark:text-emerald-300',
         blog:

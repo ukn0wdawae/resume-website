@@ -55,7 +55,7 @@ const tags = projects
     <div class="flex flex-col gap-4">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p class="font-mono text-xs uppercase tracking-[0.16em] text-amber-500">
+          <p class="font-mono text-xs uppercase tracking-[0.16em] text-red-900 dark:text-red-400">
             Software &amp; mechanical
           </p>
           <h1 class="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
@@ -68,7 +68,7 @@ const tags = projects
           tags.map((tag) => (
             <Link
               href={`/projects/${tag}`}
-              class={badgeVariants({ variant: 'secondary' })}
+              class={badgeVariants({ variant: 'projects' })}
             >
               <Icon name="lucide:hash" class="size-3 -translate-x-0.5" />
               {tag}

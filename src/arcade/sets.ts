@@ -2,8 +2,9 @@
 // where the about section's body scan happens, and the contact corner with its crates and letters.
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { contactShadow } from './textures'
 import { CHAR_HEIGHT } from './character'
-import { P, displayFont, mesh, std } from './util'
+import { P, displayFont, mesh, rng, std } from './util'
 
 const NO_SHADOW = { cast: false, receive: false }
 const TAU = Math.PI * 2
@@ -53,7 +54,7 @@ void main() {
   float pool = exp(-d * d * 0.09);
   float pulse = (1.0 - smoothstep(0.0, 0.35, abs(d - mod(uTime * 2.6, 26.0)))) * fade;
   vec3 col = mix(uLine, uPool, pool * 0.8);
-  float a = (line * 0.5 + dots * 0.32) * fade + pool * 0.32 + pulse * 0.35;
+  float a = (line * 0.41 + dots * 0.16) * fade + pool * 0.22 + pulse * 0.18;
   gl_FragColor = vec4(col, a * uAlpha);
 }
 `
@@ -194,8 +195,8 @@ export interface ScanBay {
   stand: THREE.Vector3
   /** Front of the pedestal, for the % counter */
   counterAt: THREE.Vector3
-  /** 0..1 scan; drives the ring and the beam */
-  update: (t: number, scan: number, visible: number) => void
+  /** Returns the height of the light sheet in world space */
+  update: (t: number, scan: number, visible: number) => number
 }
 
 export function buildScanBay(at: THREE.Vector3): ScanBay {
@@ -203,21 +204,27 @@ export function buildScanBay(at: THREE.Vector3): ScanBay {
   group.name = 'scan-bay'
   group.position.copy(at)
 
-  const grid = gridFloor(at, '#b04bff', '#ff2bd6')
+  const grid = gridFloor(at, P.crimson, P.maroon)
   grid.mesh.position.set(0, 0.002, 0)
   group.add(grid.mesh)
 
   // Pedestal
   const H = 0.36
   const R = 1.35
-  group.add(mesh(new THREE.CylinderGeometry(R, R + 0.08, H, 72), std('#1a0c2b', 0.35, 0.55), 0, H / 2, 0, NO_SHADOW))
-  group.add(mesh(new THREE.CylinderGeometry(R - 0.12, R - 0.08, 0.04, 72), std('#0d0616', 0.25, 0.7), 0, H + 0.02, 0, NO_SHADOW))
-  const neonA = new THREE.MeshBasicMaterial({ color: glowColor(P.magenta, 3) })
-  const neonB = new THREE.MeshBasicMaterial({ color: glowColor(P.purple, 3.2) })
+  // Machined shoulders and a recessed channel for the segmented LEDs.
+  const profile = [
+    [0, 0], [1.41, 0], [1.45, 0.04], [1.45, 0.085], [1.38, 0.125],
+    [1.37, 0.23], [1.41, 0.25], [1.41, 0.28], [R, H], [0, H],
+  ]
+  const casing = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 128)
+  group.add(mesh(casing, std('#58595c', 0.3, 0.72), 0, 0, 0, NO_SHADOW))
+  group.add(mesh(new THREE.CylinderGeometry(R - 0.12, R - 0.08, 0.04, 72), std('#212226', 0.25, 0.7), 0, H + 0.02, 0, NO_SHADOW))
+  const neonA = new THREE.MeshBasicMaterial({ color: glowColor(P.red, 1.9) })
+  const neonB = new THREE.MeshBasicMaterial({ color: glowColor(P.crimson, 1.4) })
   group.add(mesh(new THREE.TorusGeometry(R - 0.03, 0.022, 8, 96).rotateX(Math.PI / 2), neonA, 0, H + 0.005, 0, NO_SHADOW))
-  group.add(mesh(new THREE.TorusGeometry(R + 0.06, 0.014, 6, 96).rotateX(Math.PI / 2), neonB, 0, 0.1, 0, NO_SHADOW))
+  group.add(mesh(new THREE.TorusGeometry(R + 0.09, 0.012, 6, 96).rotateX(Math.PI / 2), neonB, 0, 0.1, 0, NO_SHADOW))
   // Segmented light band round the side
-  const segs = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.05, 0.02), neonB, 28)
+  const segs = new THREE.InstancedMesh(new THREE.BoxGeometry(0.19, 0.035, 0.02), neonB, 28)
   const m4 = new THREE.Matrix4()
   const q = new THREE.Quaternion()
   const one = new THREE.Vector3(1, 1, 1)
@@ -230,7 +237,7 @@ export function buildScanBay(at: THREE.Vector3): ScanBay {
 
   const emitterMat = new THREE.MeshBasicMaterial({
     map: emitterTexture(),
-    color: glowColor(P.violet, 1.6),
+    color: glowColor(P.ember, 1.6),
     transparent: true,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
@@ -239,7 +246,7 @@ export function buildScanBay(at: THREE.Vector3): ScanBay {
   group.add(emitter)
 
   // Light beam rising off the pedestal
-  const beamU = { uColor: { value: glowColor(P.magenta, 1.2) }, uTime: { value: 0 }, uAlpha: { value: 0.32 } }
+  const beamU = { uColor: { value: glowColor(P.red, 1.2) }, uTime: { value: 0 }, uAlpha: { value: 0.32 } }
   const beam = new THREE.Mesh(
     new THREE.CylinderGeometry(R - 0.2, R - 0.12, CHAR_HEIGHT * 1.15, 72, 1, true),
     new THREE.ShaderMaterial({
@@ -258,8 +265,8 @@ export function buildScanBay(at: THREE.Vector3): ScanBay {
 
   // The scan ring that rides up the body
   const ringU = {
-    uColor: { value: glowColor(P.magenta, 1.1) },
-    uHot: { value: glowColor('#ffb3f0', 1.4) },
+    uColor: { value: glowColor(P.red, 1.1) },
+    uHot: { value: glowColor(P.warm, 1.4) },
     uTime: { value: 0 },
     uAlpha: { value: 0 },
   }
@@ -279,7 +286,7 @@ export function buildScanBay(at: THREE.Vector3): ScanBay {
   group.add(ring)
 
   const stand = new THREE.Vector3(at.x, at.y + H + 0.04, at.z)
-  const counterAt = new THREE.Vector3(at.x, at.y + H * 0.5, at.z + R + 0.1)
+  const counterAt = new THREE.Vector3(at.x, at.y - 0.62, at.z)
 
   return {
     group,
@@ -289,15 +296,16 @@ export function buildScanBay(at: THREE.Vector3): ScanBay {
       grid.uniforms.uTime.value = t
       grid.uniforms.uAlpha.value = visible
       beamU.uTime.value = t
-      beamU.uAlpha.value = (0.22 + 0.2 * Math.sin(t * 2.2) * 0.5) * visible
+      beamU.uAlpha.value = (0.1 + 0.035 * Math.sin(t * 2.2)) * visible
       ringU.uTime.value = t
       const s = Math.min(1, Math.max(0, scan))
       ringU.uAlpha.value = Math.min(1, s * 14, (1 - s) * 10) * visible
-      ring.position.y = H + 0.04 + s * (CHAR_HEIGHT + 0.12)
+      ring.position.y = H - 0.02 + s * (CHAR_HEIGHT + 0.3)
       // Wider round the hips and shoulders than at the feet and the crown
       const w = 0.85 + 0.35 * Math.sin(Math.PI * Math.min(1, s * 1.05))
       ring.scale.set(w, 1, w * 0.9)
-      emitter.rotation.y = t * 0.25
+      emitter.rotation.y = t * 0.15
+      return at.y + ring.position.y
     },
   }
 }
@@ -306,26 +314,27 @@ export function buildScanBay(at: THREE.Vector3): ScanBay {
 
 function crateTexture(label: string, sub: string) {
   return canvasTex(512, 512, (g) => {
-    g.fillStyle = '#3a2440'
+    g.fillStyle = '#945f39'
     g.fillRect(0, 0, 512, 512)
+    const random = rng(153)
     // Fibre grain
     for (let i = 0; i < 900; i++) {
-      g.fillStyle = `rgba(${200 + Math.random() * 55},${150 + Math.random() * 60},${200 + Math.random() * 55},${Math.random() * 0.05})`
-      g.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 30, 1.5)
+      g.fillStyle = `rgba(${200 + random() * 55},${150 + random() * 60},${200 + random() * 55},${random() * 0.05})`
+      g.fillRect(random() * 512, random() * 512, 2 + random() * 30, 1.5)
     }
     // Tape
-    g.fillStyle = 'rgba(255,43,214,0.85)'
+    g.fillStyle = 'rgba(126,18,10,0.94)'
     g.fillRect(226, 0, 60, 512)
     g.fillStyle = 'rgba(255,255,255,0.18)'
     g.fillRect(226, 0, 8, 512)
     // Stencil
-    g.fillStyle = 'rgba(255,230,250,0.78)'
+    g.fillStyle = 'rgba(255,239,209,0.78)'
     displayFont(g, 68, label, 420)
     g.textAlign = 'center'
     g.fillText(label, 256, 380)
     g.font = '26px monospace'
     g.fillText(sub, 256, 424)
-    g.strokeStyle = 'rgba(255,230,250,0.6)'
+    g.strokeStyle = 'rgba(255,239,209,0.6)'
     g.lineWidth = 5
     g.strokeRect(60, 70, 120, 90)
     g.beginPath()
@@ -338,16 +347,16 @@ function crateTexture(label: string, sub: string) {
 
 function envelopeTexture() {
   return canvasTex(256, 176, (g) => {
-    g.fillStyle = '#f6e9ff'
+    g.fillStyle = '#fff3dd'
     g.fillRect(0, 0, 256, 176)
-    g.strokeStyle = '#c9b2e6'
+    g.strokeStyle = '#ad947b'
     g.lineWidth = 4
     g.beginPath()
     g.moveTo(0, 0)
     g.lineTo(128, 96)
     g.lineTo(256, 0)
     g.stroke()
-    g.fillStyle = P.magenta
+    g.fillStyle = P.red
     g.beginPath()
     g.arc(128, 96, 20, 0, TAU)
     g.fill()
@@ -362,6 +371,7 @@ function envelopeTexture() {
 export interface ContactSet {
   group: THREE.Group
   stand: THREE.Vector3
+  fit: (wide: boolean, aspect: number) => void
   update: (t: number) => void
 }
 
@@ -370,15 +380,18 @@ export function buildContactSet(at: THREE.Vector3): ContactSet {
   group.name = 'contact-set'
   group.position.copy(at)
 
-  const grid = gridFloor(at, '#7d3bd6', '#ff2a4f', 0.12)
+  const grid = gridFloor(at, P.crimson, P.maroon, 0.12)
   grid.uniforms.uAlpha.value = 0.75
   grid.mesh.position.set(0, 0.002, 0)
   group.add(grid.mesh)
+  const shadow = contactShadow()
+  group.add(shadow(0.2, 0.24, 2.4, 1.4, 0.006))
   const crate = (w: number, h: number, d: number, x: number, z: number, y: number, ry: number, label: string, sub: string) => {
     const map = crateTexture(label, sub)
     const box = mesh(new RoundedBoxGeometry(w, h, d, 3, 0.04), std('#ffffff', 0.85, 0, { map }), x, y + h / 2, z, NO_SHADOW)
     box.rotation.y = ry
     group.add(box)
+    if (y === 0) group.add(shadow(x, z, w * 2.1, d * 2.1, 0.006))
     return box
   }
   crate(1.5, 1.2, 1.2, 2.3, -1.1, 0, -0.35, 'MRD', 'HANDLE WITH CODE')
@@ -387,7 +400,7 @@ export function buildContactSet(at: THREE.Vector3): ContactSet {
   crate(0.8, 0.6, 0.75, -1.9, 0.9, 0, 0.4, 'MAIL', 'SAY HELLO')
 
   // Letters on the floor, a few floating
-  const envMat = new THREE.MeshBasicMaterial({ map: envelopeTexture(), color: new THREE.Color(0.62, 0.56, 0.66), side: THREE.DoubleSide })
+  const envMat = new THREE.MeshBasicMaterial({ map: envelopeTexture(), color: new THREE.Color(0.75, 0.71, 0.64), side: THREE.DoubleSide })
   const envGeo = new THREE.PlaneGeometry(0.56, 0.38)
   const flat: [number, number, number][] = [
     [-1.2, 1.6, 0.4], [0.9, 1.9, -0.6], [1.6, 0.9, 1.2], [-2.4, -0.2, 2.2],
@@ -400,9 +413,9 @@ export function buildContactSet(at: THREE.Vector3): ContactSet {
   // Kept off to the sides, so none of them drifts behind his head
   const floaters = (
     [
-      [-2.9, 2.3, -1.6],
+      [-2.28, 2.3, -1.6],
       [-2.2, 4.7, -2.6],
-      [2.6, 3.3, -1.2],
+      [2.6, 2.87, -1.2],
     ] as const
   ).map(([x, y, z], i) => {
     const e = mesh(envGeo, envMat, 0, 0, 0, NO_SHADOW)
@@ -436,13 +449,20 @@ export function buildContactSet(at: THREE.Vector3): ContactSet {
   return {
     group,
     stand: new THREE.Vector3(at.x + 0.2, at.y, at.z + 0.2),
+    fit(wide, aspect) {
+      sign.position.x = wide ? 2.75 : 2.18
+      sign.scale.setScalar(wide ? 0.9 : 0.66)
+      // Keep the letters clear of the contact links on narrower screens.
+      floaters[0].e.visible = !wide || aspect > 1.55
+      floaters[1].e.visible = wide
+    },
     update(t) {
       grid.uniforms.uTime.value = t
       for (const f of floaters) {
         f.e.position.set(f.x + Math.sin(t * 0.8 + f.ph) * 0.25, f.y + Math.sin(t * 1.1 + f.ph) * 0.22, f.z)
         f.e.rotation.set(Math.sin(t * 0.9 + f.ph) * 0.5, t * 0.5 + f.ph, Math.cos(t * 0.7 + f.ph) * 0.3)
       }
-      sign.visible = Math.sin(t * 5.3) > -0.92 || Math.sin(t * 13) > 0
+      sign.material.opacity = 0.86 + 0.09 * Math.sin(t * 1.8)
     },
   }
 }

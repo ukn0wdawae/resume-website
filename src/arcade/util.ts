@@ -3,24 +3,22 @@
 import * as THREE from 'three'
 
 export const P = {
-  bg: '#07030d',
-  wall: '#251142',
-  wallEdge: '#2a1247',
-  floor: '#100819',
-  ink: '#0c0912',
-  purple: '#8b2cff',
-  violet: '#b06bff',
-  magenta: '#ff2bd6',
-  pink: '#ff5fa8',
-  red: '#ff2a4f',
-  crimson: '#c3123a',
+  bg: '#0c0c0e',
+  wall: '#2c2e31',
+  wallEdge: '#242629',
+  maroon: '#781717',
+  crimson: '#ac1f19',
+  red: '#ed3022',
+  ember: '#ff5833',
+  copper: '#de8453',
+  warm: '#ffddae',
   orange: '#ff8a1f',
-  yellow: '#ffd23f',
-  cyan: '#38e8ff',
+  yellow: '#ffce65',
+  cyan: '#88d6ee',
   skin: '#f2c29b',
 } as const
 
-export const DISPLAY_FONT = "'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive"
+export const DISPLAY_FONT = "'Geist', sans-serif"
 
 /** Bold display lettering on a canvas, shrunk if `text` would run wider than `maxWidth` */
 export function displayFont(g: CanvasRenderingContext2D, px: number, text?: string, maxWidth?: number) {
@@ -36,10 +34,7 @@ export const smoothstep = (a: number, b: number, x: number) => {
   const t = clamp01((x - a) / (b - a))
   return t * t * (3 - 2 * t)
 }
-export const easeInOutCubic = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 export const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3)
-export const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2
 
 /** Seeded random, so procedural detail looks the same on every visit. */
 export function rng(seed: number) {
@@ -70,23 +65,6 @@ export function mesh(
   m.castShadow = cast
   m.receiveShadow = receive
   return m
-}
-
-/** On-off stutter of a neon tube warming up; `s` is seconds since it was switched on. */
-export function flicker(s: number): number {
-  if (s <= 0) return 0
-  if (s >= 0.6) return 1
-  const steps: [number, number][] = [
-    [0.05, 1],
-    [0.11, 0],
-    [0.15, 0.85],
-    [0.25, 0.08],
-    [0.3, 1],
-    [0.38, 0.3],
-    [0.6, 1],
-  ]
-  for (const [end, v] of steps) if (s < end) return v
-  return 1
 }
 
 type GlowItem = { apply: (level: number) => void; delay: number }
@@ -127,7 +105,7 @@ export class GlowRegistry {
     this.items.push({ apply, delay })
   }
 
-  /** Sets every item from its delay, e.g. `d => flicker(t - d)`. */
+  /** Sets each item according to its delay in the intro. */
   update(levelFor: (delay: number) => number) {
     for (const it of this.items) it.apply(levelFor(it.delay))
   }

@@ -95,9 +95,9 @@ export function createMotes(count = 140) {
   const mat = new THREE.PointsMaterial({
     size: 0.05,
     map: dotTexture(),
-    color: new THREE.Color('#d9a6ff').multiplyScalar(1.2),
+    color: new THREE.Color('#ffd7a5').multiplyScalar(1.2),
     transparent: true,
-    opacity: 0.7,
+    opacity: 0.46,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   })

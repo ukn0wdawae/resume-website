@@ -2,16 +2,17 @@
 // corner, one renderer for all three. The page owns the text and the scroll; each animation frame it
 // hands over where its sections are (setLayout) and calls frame(). Nothing here reads the DOM.
 import * as THREE from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
-import { CHAR_HEIGHT, createRig, loadCharacterAssets, makeScannable, scanUniforms, type Rig } from './character'
+import { createRig, loadCharacterAssets, makeScannable, scanUniforms, type Rig } from './character'
 import { createMotes, createSparks } from './fx'
 import { buildCabinet, buildChair, buildDesk, buildPC, buildRoom, buildShelf, type Kit } from './props'
 import { buildContactSet, buildScanBay } from './sets'
 import { buildStadium } from './stadium'
-import { GlowRegistry, P, clamp01, easeInOutCubic, easeOutCubic, flicker, lerp, smoothstep } from './util'
+import { GlowRegistry, P, clamp01, easeOutCubic, lerp, smoothstep } from './util'
 
 /** Where the page's sections are this frame, in CSS pixels of the viewport */
 export interface StageLayout {
@@ -98,10 +99,10 @@ const pose = (target: THREE.Vector3, radius: number, az: number, el: number, ox:
 
 // Wide screens keep text on one side and the 3D on the other; tall screens stack them.
 const POSES = {
-  heroWide: pose(V(0, 2.0, -1.4), 18.5, 0.82, 0.46, 0.21, 0.04, 30),
-  heroTall: pose(V(0, 1.8, -1.2), 27, 0.82, 0.5, 0, 0.17, 34),
+  heroWide: pose(V(0.5, 2.15, -1.25), 22.5, 0.68, 0.43, 0.14, 0.04, 30),
+  heroTall: pose(V(0, 2.1, -1.6), 33, 0.67, 0.48, 0, 0.143, 34),
   aboutWide: pose(V(SCAN_AT.x, SCAN_AT.y + 2.05, SCAN_AT.z), 11.8, 0.16, 0.1, 0, 0.03, 30),
-  aboutTall: pose(V(SCAN_AT.x, SCAN_AT.y + 2.15, SCAN_AT.z), 16.5, 0.16, 0.1, 0, -0.02, 34),
+  aboutTall: pose(V(SCAN_AT.x, SCAN_AT.y + 2.15, SCAN_AT.z), 16.8, 0.16, 0.1, 0, 0.033, 34),
   contactWide: pose(V(CONTACT_AT.x + 0.9, 2.0, CONTACT_AT.z), 13.5, 0.3, 0.12, 0.17, 0.02, 30),
   contactTall: pose(V(CONTACT_AT.x + 0.7, 2.1, CONTACT_AT.z), 19, 0.3, 0.12, 0, 0.2, 34),
 } satisfies Record<string, Pose>
@@ -124,10 +125,9 @@ const T = {
   lightsOn: 0.15,
   camEnd: 2.6,
   hero: 0.9,
-  turnToViewer: [0.75, 1.35],
-  wave: [1.2, 1.55, 2.75, 3.05],
-  turnBack: [2.95, 3.6],
-  done: 3.7,
+  turnToViewer: [0.6, 1.55],
+  turnBack: [2, 3],
+  done: 3.0,
 }
 
 const DESK_YAW = Math.PI - 0.4
@@ -189,21 +189,31 @@ export function createArcadeEngine(
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.type = THREE.PCFShadowMap
   // Counted per frame (all passes), for the perf readout in debug.info
   renderer.info.autoReset = false
   const phoneish = Math.min(window.innerWidth, window.innerHeight) < 600
-  let dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+  let dpr = Math.min(window.devicePixelRatio || 1, phoneish ? 2 : 1.5)
   renderer.setPixelRatio(dpr)
 
   // Two scenes, two cameras. The stage (scan bay, contact corner and the painted cards) is drawn
   // first; the room is drawn over it, only inside the hero card (stencil), with its own camera that
   // slides with the card, so the room scrolls away exactly like a page element.
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color('#07030d')
+  scene.background = new THREE.Color(P.bg)
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400)
   const roomScene = new THREE.Scene()
   const roomCam = new THREE.PerspectiveCamera(30, 1, 0.1, 200)
+
+  // Bake one small reflection probe for the brushed metal, glass and varnish.
+  const studio = new RoomEnvironment()
+  const pmrem = new THREE.PMREMGenerator(renderer)
+  const probe = pmrem.fromScene(studio, 0.04)
+  studio.dispose()
+  pmrem.dispose()
+  roomScene.environment = scene.environment = probe.texture
+  roomScene.environmentIntensity = 0.32
+  scene.environmentIntensity = 0.24
 
   const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: phoneish ? 2 : 4, stencilBuffer: true })
   const composer = new EffectComposer(renderer, target)
@@ -213,7 +223,7 @@ export function createArcadeEngine(
   roomPass.clear = false
   roomPass.clearDepth = true
   composer.addPass(roomPass)
-  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.75, 0.5, 0.82)
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.46, 0.32, 0.76)
   composer.addPass(bloom)
   composer.addPass(new OutputPass())
 
@@ -224,12 +234,12 @@ export function createArcadeEngine(
     uDpr: { value: dpr },
     uBottom: { value: 0 },
     uRadius: { value: 36 },
-    uA: { value: lin('#4a1366') },
-    uB: { value: lin('#14041f') },
+    uA: { value: lin('#441610') },
+    uB: { value: lin('#141314') },
     uFocus: { value: new THREE.Vector2(0.5, 0.55) },
   })
-  const aboutU = { ...common(), uBelow: { value: lin('#0c0614') } }
-  const heroU = { ...common(), uA: { value: lin('#2a1046') }, uB: { value: lin('#08030f') }, uFocus: { value: new THREE.Vector2(0.62, 0.5) } }
+  const aboutU = { ...common(), uBelow: { value: lin('#100f10') } }
+  const heroU = { ...common(), uA: { value: lin('#51221b') }, uB: { value: lin('#101114') }, uFocus: { value: new THREE.Vector2(0.62, 0.5) } }
   const aboutBg = new THREE.Mesh(
     quad,
     new THREE.ShaderMaterial({ uniforms: aboutU, vertexShader: BACKDROP_VERT, fragmentShader: ABOUT_FRAG, depthTest: false, depthWrite: false }),
@@ -268,42 +278,42 @@ export function createArcadeEngine(
   let avatar!: Rig
   let bay!: ReturnType<typeof buildScanBay>
   let corner!: ReturnType<typeof buildContactSet>
-  const scanU = scanUniforms(P.magenta, '#ffd6f6')
-  const spot = new THREE.PointLight(P.magenta, 0, 12, 1.4)
+  const scanU = scanUniforms(P.red, P.warm)
+  const spot = new THREE.PointLight(P.red, 0, 12, 1.4)
 
-  const addLights = (to: THREE.Scene, shadows: boolean) => {
-    to.add(new THREE.HemisphereLight('#8a5cff', '#3a0c22', 1.7))
-    const key = new THREE.DirectionalLight('#ffd9f4', 1.7)
-    key.position.set(7, 12, 8)
+  const addRoomLights = () => {
+    roomScene.add(new THREE.HemisphereLight('#c8d9eb', '#6f4536', 0.66))
+    const key = new THREE.DirectionalLight('#c4e0ff', 1.7)
+    key.position.set(4, 9, -7)
     key.target.position.set(0, 0, -1.5)
-    to.add(key, key.target)
-    if (shadows) {
-      key.castShadow = true
-      key.shadow.mapSize.set(1024, 1024)
-      const sc = key.shadow.camera
-      sc.left = -8
-      sc.right = 8
-      sc.top = 8
-      sc.bottom = -8
-      sc.near = 1
-      sc.far = 40
-      key.shadow.bias = -0.0005
-      key.shadow.normalBias = 0.03
-    }
+    roomScene.add(key, key.target)
+    key.castShadow = true
+    const size = phoneish ? 1024 : 2048
+    key.shadow.mapSize.set(size, size)
+    const sc = key.shadow.camera
+    sc.left = -8
+    sc.right = 8
+    sc.top = 8
+    sc.bottom = -8
+    sc.near = 1
+    sc.far = 40
+    key.shadow.radius = 2.6
+    key.shadow.bias = -0.0005
+    key.shadow.normalBias = 0.016
     return key
   }
 
   // The scan bay and the contact corner light the character like a portrait: a soft, warm key from
   // the front for honest skin tones, and the neon colour only from behind and the sides
   const stageLights = () => {
-    scene.add(new THREE.HemisphereLight('#c7b8ff', '#2a0f24', 0.75))
+    scene.add(new THREE.HemisphereLight('#c9e2ff', '#694031', 0.75))
     const key = new THREE.DirectionalLight('#fff0e6', 2.4)
     key.position.set(-3.2, 5, 7)
-    const fill = new THREE.DirectionalLight('#d9c8ff', 0.5)
+    const fill = new THREE.DirectionalLight('#c9dfff', 0.5)
     fill.position.set(6, 1.5, 4)
-    const rim = new THREE.DirectionalLight(P.magenta, 3)
+    const rim = new THREE.DirectionalLight(P.red, 3)
     rim.position.set(3, 4.5, -6)
-    const rim2 = new THREE.DirectionalLight(P.violet, 1.6)
+    const rim2 = new THREE.DirectionalLight(P.copper, 1.6)
     rim2.position.set(-5, 2.5, -4)
     scene.add(key, fill, rim, rim2)
   }
@@ -313,8 +323,8 @@ export function createArcadeEngine(
     avatar = createRig(assets, { ownMaterials: true })
     makeScannable(avatar, scanU)
 
-    const roomKey = addLights(roomScene, true)
-    glow.custom((l) => (roomKey.intensity = 0.45 + 1.25 * l), 0.1)
+    const roomKey = addRoomLights()
+    glow.custom((l) => (roomKey.intensity = 0.3 + 1.36 * l), 0.1)
     room.add(buildRoom(kit))
     desk = buildDesk(kit)
     room.add(desk.group, buildPC(kit), buildCabinet(kit), buildShelf(kit), buildStadium(kit))
@@ -361,13 +371,24 @@ export function createArcadeEngine(
   let height = 1
 
   const recomputePoses = () => {
-    const wide = smoothstep(0.85, 1.35, width / height)
+    const aspect = width / height
+    const wide = width > 820 && aspect > 1 ? 1 : 0
     mixPose(POSES.heroTall, POSES.heroWide, wide, heroPose)
+    // Keep the monitors and PC clear of the right edge as the viewport narrows.
+    heroPose.radius *= wide ? Math.max(0.9, 1.6 / aspect) : Math.max(1.075, 0.53 / aspect)
+    if (wide) heroPose.oy += 0.042 * smoothstep(1.6, 1.85, aspect)
     mixPose(POSES.aboutTall, POSES.aboutWide, wide, aboutPose)
+    if (!wide && height < 740) {
+      aboutPose.radius = 20.5
+      aboutPose.oy = 0.045
+    }
     mixPose(POSES.contactTall, POSES.contactWide, wide, contactPose)
+    contactPose.radius = wide ? Math.max(13.5, 21.3 / aspect) : Math.max(20, 10.4 / aspect)
+    if (!wide && height < 740) contactPose.oy = 0.18
+    corner?.fit(Boolean(wide), aspect)
     mixPose(heroPose, heroPose, 0, introPose)
-    introPose.radius *= 1.22
-    introPose.az += 0.32
+    introPose.radius *= 1.14
+    introPose.az += 0.26
     introPose.el += 0.07
     // Coming down to the scan bay: looking over the avatar's head, so it rises into view
     mixPose(aboutPose, aboutPose, 0, aboutFrom)
@@ -414,6 +435,7 @@ export function createArcadeEngine(
   let mode: Mode = 'none'
   let slowFor = 0
   let held = false
+  let dirty = true
 
   const anchors: Anchors = { head: { x: 0, y: 0 }, left: { x: 0, y: 0 }, right: { x: 0, y: 0 }, counter: { x: 0, y: 0 } }
   const tmp = new THREE.Vector3()
@@ -424,8 +446,8 @@ export function createArcadeEngine(
   }
 
   const BG = {
-    about: { a: lin('#4a1366'), b: lin('#14041f'), focus: new THREE.Vector2(0.5, 0.56) },
-    contact: { a: lin('#2a0d3c'), b: lin('#0b0413'), focus: new THREE.Vector2(0.62, 0.6) },
+    about: { a: lin('#441610'), b: lin('#141314'), focus: new THREE.Vector2(0.5, 0.56) },
+    contact: { a: lin('#391814'), b: lin('#141315'), focus: new THREE.Vector2(0.62, 0.6) },
   }
 
   const setMode = (m: Mode) => {
@@ -438,7 +460,6 @@ export function createArcadeEngine(
     aboutU.uA.value.copy(bg.a)
     aboutU.uB.value.copy(bg.b)
     aboutU.uFocus.value.copy(bg.focus)
-    avatar.wave = 0
     // In the contact corner he's chatting, not waiting: a relaxed talking loop
     avatar.play(contact ? 'm_talk' : 'm_idle', 0)
     if (contact) {
@@ -446,7 +467,7 @@ export function createArcadeEngine(
       avatar.root.rotation.y = contactPose.az - 0.15
       avatar.root.visible = true
       scanU.uScanY.value = -1e4
-      // The magenta wash comes from behind him, so it edges his shoulders instead of tinting his face
+      // The red light comes from behind him, so it edges his shoulders instead of tinting his face
       spot.position.set(CONTACT_AT.x - 0.6, 4.2, CONTACT_AT.z - 2.6)
       spot.intensity = 26
     } else {
@@ -457,17 +478,15 @@ export function createArcadeEngine(
   }
 
   // ---------------------------------------------------------------- per-frame
-  const glowFor = (t: number) => (d: number) => flicker(t - T.lightsOn - d * 0.55)
+  const glowFor = (t: number) => (delay: number) => smoothstep(0, 0.52, t - T.lightsOn - delay * 0.55)
 
   const heroCharacter = (t: number) => {
-    // Spin round to the viewer, wave, then back to the game
-    const toViewer = easeInOutCubic(smoothstep(T.turnToViewer[0], T.turnToViewer[1], t))
-    const back = easeInOutCubic(smoothstep(T.turnBack[0], T.turnBack[1], t))
+    // Spin round to the viewer, then back to the game
+    const toViewer = smoothstep(T.turnToViewer[0], T.turnToViewer[1], t)
+    const back = smoothstep(T.turnBack[0], T.turnBack[1], t)
     const viewYaw = heroPose.az + 0.1
     chair.top.rotation.y = lerp(lerp(DESK_YAW, viewYaw, toViewer), DESK_YAW, back)
-    const [w0, w1, w2, w3] = T.wave
-    hero.wave = smoothstep(w0, w1, t) * (1 - smoothstep(w2, w3, t))
-    hero.play(toViewer > 0.05 && back < 0.6 ? 'm_sit' : 'm_desk', 0.45)
+    hero.play(toViewer > 0 && back < 0.6 ? 'm_sit' : 'm_desk', 0.36)
   }
 
   /** The stage behind the room: hidden until the camera heads down */
@@ -492,13 +511,12 @@ export function createArcadeEngine(
       phase = 'live'
       glow.update(() => 1)
       glowSettled = true
-      hero.wave = 0
       introCb?.onDone?.()
     }
   }
 
   const stageFrame = (dt: number) => {
-    const k = 1 - Math.exp(-dt * 14)
+    const k = opts.reducedMotion ? 1 : 1 - Math.exp(-dt * 14)
     enterSmooth += (layout.enter - enterSmooth) * k
     scanSmooth += (layout.scan - scanSmooth) * k
     // The room rides its card up and off the screen, receding a little as it goes
@@ -520,9 +538,8 @@ export function createArcadeEngine(
     camPose.az += (scanSmooth - 0.4) * 0.3 * e
     applyPose(camera, camPose)
     const s = clamp01(scanSmooth)
-    scanU.uScanY.value = bay.stand.y - 0.06 + s * (CHAR_HEIGHT + 0.3)
     scanU.uTime.value = clock
-    bay.update(clock, s, smoothstep(0.05, 0.6, enterSmooth))
+    scanU.uScanY.value = bay.update(clock, s, smoothstep(0.05, 0.6, enterSmooth))
     spot.intensity = 30 * smoothstep(0.1, 0.7, enterSmooth)
     avatar.lookAt.copy(camera.position)
     avatar.lookWeight = 0.7 * e
@@ -557,16 +574,18 @@ export function createArcadeEngine(
     project(bay.counterAt, anchors.counter)
   }
 
-  const step = (dt: number) => {
+  const step = (elapsed: number) => {
+    // Keep the reveal on wall time. Cap physics steps independently after a slow frame.
+    const dt = Math.min(0.1, elapsed)
     clock += dt
-    pointerSmooth.lerp(pointer, 1 - Math.exp(-dt * 3))
+    if (phase === 'live') pointerSmooth.lerp(pointer, 1 - Math.exp(-dt * 4.5))
     if (phase === 'intro') {
       setMode('stage')
       showStage(0)
       aboutU.uBottom.value = 1e5
       heroU.uBottom.value = 1e5
       roomPass.enabled = true
-      introT += dt
+      introT += elapsed
       introFrame(introT)
     } else {
       const m: Mode = layout.aboutBottom > 0 ? 'stage' : layout.contact >= 0 ? 'contact' : 'none'
@@ -604,10 +623,13 @@ export function createArcadeEngine(
     const raw = (now - last) / 1000
     last = now
     if (!built || phase === 'idle' || document.hidden || held) return
-    // Capped so a hitch doesn't skip the flicker
-    const dt = Math.min(0.1, raw)
+    if (opts.reducedMotion) {
+      if (dirty) step(0)
+      dirty = false
+      return
+    }
     adapt(raw)
-    step(dt)
+    step(raw)
   }
 
   // Drops the resolution a notch if frames keep coming in slow
@@ -624,11 +646,14 @@ export function createArcadeEngine(
   }
 
   const resize = () => {
+    dirty = true
     width = Math.max(1, canvas.clientWidth)
     height = Math.max(1, canvas.clientHeight)
     renderer.setSize(width, height, false)
     composer.setSize(width, height)
-    bloom.resolution.set(width / 2, height / 2)
+    // The soft halo needs fewer pixels than the scene, especially on high-DPI screens.
+    const bloomScale = Math.min(dpr, 1080 / Math.max(width, height))
+    bloom.setSize(width * bloomScale, height * bloomScale)
     for (const u of [aboutU, heroU]) {
       u.uRes.value.set(width, height)
       u.uDpr.value = renderer.getPixelRatio()
@@ -668,7 +693,7 @@ export function createArcadeEngine(
   const ready = (async () => {
     opts.onProgress?.(0.02)
     const fonts = Promise.race([
-      Promise.all([document.fonts.load("700 64px 'Comic Neue'"), document.fonts.load("400 16px 'Comic Neue'")]),
+      Promise.all([document.fonts.load("700 64px 'Geist'"), document.fonts.load("400 16px 'Geist'")]),
       new Promise((r) => setTimeout(r, 2500)),
     ]).catch(() => undefined)
     const assets = await loadCharacterAssets((p) => opts.onProgress?.(0.05 + p * 0.75))
@@ -698,7 +723,6 @@ export function createArcadeEngine(
     glow.update(() => 1)
     glowSettled = true
     chair.top.rotation.y = DESK_YAW
-    hero.wave = 0
   }
 
   return {
@@ -719,10 +743,12 @@ export function createArcadeEngine(
     },
     skipIntro,
     setLayout(l) {
+      if (layout.heroBottom !== l.heroBottom || layout.aboutBottom !== l.aboutBottom ||
+          layout.scan !== l.scan || layout.contact !== l.contact || layout.enter !== l.enter) dirty = true
       Object.assign(layout, l)
     },
     setPointer(x, y) {
-      pointer.set(x, y)
+      if (!opts.reducedMotion) pointer.set(x, y)
     },
     resize,
     debug: {
@@ -753,6 +779,8 @@ export function createArcadeEngine(
       for (const s of [scene, roomScene]) {
         s.traverse((o) => {
           const m = o as THREE.Mesh
+          if (o instanceof THREE.DirectionalLight) o.shadow.dispose()
+          if (o instanceof THREE.InstancedMesh) o.dispose()
           m.geometry?.dispose()
           const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : []
           for (const mat of mats) {
@@ -761,8 +789,9 @@ export function createArcadeEngine(
           }
         })
       }
+      for (const pass of composer.passes) pass.dispose()
       composer.dispose()
-      target.dispose()
+      probe.dispose()
       renderer.dispose()
     },
   }
