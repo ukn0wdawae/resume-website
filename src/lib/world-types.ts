@@ -62,10 +62,7 @@ export interface WorldProfile {
   name: string
   monogram: string
   badge: string
-  greeting: string
-  headline: string
-  headlineAccent: string
-  subheadline: string
+  bio: string
   location: string
   coordinates: string
   email: string

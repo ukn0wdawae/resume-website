@@ -78,12 +78,15 @@ function combineFixedParts(group: THREE.Group) {
   return group
 }
 
-function buildWindow() {
+const windowCenter = new THREE.Vector3(1.1, 4.43, -4.98)
+const windowSize = new THREE.Vector2(5.76, 2.18)
+
+function buildWindow(skyline: THREE.Texture) {
   const frameGroup = new THREE.Group()
-  frameGroup.position.set(1.1, 4.43, -4.98)
+  frameGroup.position.copy(windowCenter)
   const frame = std('#1d2023', 0.32, 0.52)
-  const view = new THREE.MeshBasicMaterial({ map: skylineTexture() })
-  frameGroup.add(mesh(new THREE.PlaneGeometry(5.76, 2.18), view, 0, 0, 0, NO_SHADOW))
+  const view = new THREE.MeshBasicMaterial({ map: skyline })
+  frameGroup.add(mesh(new THREE.PlaneGeometry(windowSize.x, windowSize.y), view, 0, 0, 0, NO_SHADOW))
   frameGroup.add(repeated(new THREE.BoxGeometry(0.075, 2.26, 0.16), frame, 4, (bar, i) => {
     bar.position.set((i - 1.5) * 1.91, 0, 0.08)
   }))
@@ -94,6 +97,38 @@ function buildWindow() {
     slat.rotation.x = 0.36
   }, false))
   return combineFixedParts(frameGroup)
+}
+
+/** Reflect the window in the varnish using the skyline's mipmaps, without a second scene render. */
+function buildFloor(skyline: THREE.Texture) {
+  const wood = woodTexture(true)
+  const varnish = std('#bea898', 0.42, 0, { map: wood, bumpMap: wood, bumpScale: 0.048 })
+  varnish.onBeforeCompile = (shader) => {
+    shader.uniforms.uSkyline = { value: skyline }
+    shader.uniforms.uWindowCenter = { value: windowCenter }
+    shader.uniforms.uWindowSize = { value: windowSize }
+    shader.vertexShader = 'varying vec3 vFloor;\n' + shader.vertexShader.replace(
+      '#include <project_vertex>',
+      '#include <project_vertex>\nvFloor = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+    )
+    shader.fragmentShader = `
+      varying vec3 vFloor;
+      uniform sampler2D uSkyline;
+      uniform vec3 uWindowCenter;
+      uniform vec2 uWindowSize;
+    ` + shader.fragmentShader.replace('#include <opaque_fragment>', `
+      vec3 ray = reflect(vFloor - cameraPosition, vec3(0.0, 1.0, 0.0));
+      float distanceToGlass = (vFloor.z - uWindowCenter.z) / max(0.001, -ray.z);
+      vec2 glass = (vFloor.xy + ray.xy * distanceToGlass - uWindowCenter.xy) / uWindowSize + 0.5;
+      glass += (diffuseColor.r - 0.06) * vec2(0.18, 1.8);
+      vec2 feather = smoothstep(vec2(0.0), vec2(0.07, 0.22), min(glass, 1.0 - glass));
+      float panes = smoothstep(0.0, 0.16, abs(fract(3.0 * glass.x + 0.5) - 0.5));
+      vec3 sky = textureLod(uSkyline, clamp(glass, 0.0, 1.0), 5.0).rgb;
+      outgoingLight += sky * 0.22 * feather.x * feather.y * panes * smoothstep(-0.03, 0.0, vFloor.y);
+      #include <opaque_fragment>
+    `)
+  }
+  return mesh(rbox(10.3, 0.4, 10.3, 0.06), varnish, -0.15, -0.2, -0.15, { cast: false })
 }
 
 /** A rosette of curled leaves, each folded along its midrib. */
@@ -129,9 +164,8 @@ export function buildRoom(kit: Kit) {
   const room = new THREE.Group()
   room.name = 'room'
 
-  const wood = woodTexture(true)
-  const varnish = std('#bea898', 0.42, 0, { map: wood, bumpMap: wood, bumpScale: 0.048 })
-  room.add(mesh(rbox(10.3, 0.4, 10.3, 0.06), varnish, -0.15, -0.2, -0.15, { cast: false }))
+  const skyline = skylineTexture()
+  room.add(buildFloor(skyline), buildWindow(skyline), buildPlant())
 
   const grain = grainTexture()
   const wallMat = std(P.wall, 0.86, 0, { map: grain, bumpMap: grain, bumpScale: 0.003 })
@@ -140,7 +174,6 @@ export function buildRoom(kit: Kit) {
   const trim = std(P.wallEdge, 0.4, 0.36)
   room.add(mesh(rbox(10.3, 0.1, 0.37), trim, -0.15, 6.02, -5.15, NO_SHADOW))
   room.add(mesh(rbox(0.37, 0.1, 10), trim, -5.15, 6.02, 0, NO_SHADOW))
-  room.add(buildWindow(), buildPlant())
 
   // Slatted acoustic wall behind the framed print and the collectibles.
   const oak = std('#644639', 0.55, 0, { map: grain })
@@ -209,8 +242,10 @@ export function buildRoom(kit: Kit) {
 
 export interface DeskParts {
   group: THREE.Group
-  /** The big monitor running the game, for the intro shot */
-  gameScreen: THREE.Mesh
+  keyboard: THREE.Group
+  keys: THREE.InstancedMesh
+  code: ReturnType<typeof codeScreenTexture>
+  codeScreen: THREE.Mesh
   game: ReturnType<typeof gameScreen>
 }
 
@@ -269,16 +304,18 @@ export function buildDesk(kit: Kit): DeskParts {
     desk.add(m)
     return screen
   }
-  monitor(-0.95, -0.45, 0.22, codeScreenTexture(), '#7199bf')
-  const gameMesh = monitor(1.05, -0.45, -0.22, game.texture, P.red)
-  const screenLight = new THREE.PointLight('#b3d9ff', 3.4, 5, 1.8)
-  screenLight.position.set(0.2, 2.4, 0.7)
+  const code = codeScreenTexture()
+  const codeScreen = monitor(-0.95, -0.45, 0.22, code.texture, '#7199bf')
+  monitor(1.05, -0.45, -0.22, game.texture, P.red)
+  const screenLight = new THREE.PointLight('#b3d9ff', 2.6, 5, 1.8)
+  screenLight.position.set(0.2, 2.45, 0.25)
   desk.add(screenLight)
   kit.glow.light(screenLight, 0.3)
 
   // Keyboard, turned toward the chair
   const kb = new THREE.Group()
-  kb.position.set(0.35, 1.55, 0.5)
+  kb.name = 'keyboard'
+  kb.position.set(0.37, 1.55, 0.47)
   kb.rotation.y = -0.4
   kb.add(mesh(rbox(1.05, 0.045, 0.34, 0.015), std('#121315', 0.4, 0.3), 0, 0.022, 0))
   const keys = repeated(rbox(0.06, 0.029, 0.051, 0.006), std('#ddd6cc', 0.53), 69, (key, i) => {
@@ -289,7 +326,7 @@ export function buildDesk(kit: Kit): DeskParts {
     key.position.set(((space ? 7 : row === 4 && col > 4 ? col + 6 : col) - 7) * 0.067, 0.06, (row - 2) * 0.063)
   }, false)
   for (let i = 0; i < keys.count; i++) {
-    keys.setColorAt(i, new THREE.Color(i === 0 || i === 44 ? P.red : i < 15 || i >= 60 ? '#514d49' : '#f4eee6'))
+    keys.setColorAt(i, new THREE.Color(i === 0 || i === 44 ? P.red : i < 15 || i >= 60 ? '#393639' : '#76777c'))
   }
   kb.add(keys)
   desk.add(kb)
@@ -326,7 +363,7 @@ export function buildDesk(kit: Kit): DeskParts {
   kit.tick.push((_t, dt) => {
     led.offset.x -= dt * 0.12
   })
-  return { group: combineFixedParts(desk), gameScreen: gameMesh, game }
+  return { group: combineFixedParts(desk), keyboard: kb, keys, code, codeScreen, game }
 }
 
 let halo: THREE.Texture | null = null
@@ -421,7 +458,7 @@ export function buildPC(kit: Kit) {
 export function buildChair(kit: Kit) {
   const base = new THREE.Group()
   base.name = 'chair'
-  base.position.set(0.55, 0, -2.7)
+  base.position.set(0.43, 0, -2.75)
   const metal = std('#454749', 0.3, 0.72)
   const rubber = std('#121315', 0.77)
   for (let i = 0; i < 5; i++) {

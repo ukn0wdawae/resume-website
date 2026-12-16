@@ -4,9 +4,6 @@ import type { ArcadeEngine, StageLayout } from '@/arcade/engine'
 
 export interface ArcadeProfile {
   name: string
-  badge: string
-  headline: string
-  headlineAccent: string
   bio: string
   location: string
   status: string
@@ -36,9 +33,6 @@ interface ArcadeHomeProps {
 /** loading → lift (preloader slides away, intro plays) → hero (text in) → live (scroll unlocked) */
 type Phase = 'loading' | 'lift' | 'hero' | 'live'
 type Section = 'top' | 'about' | 'projects' | 'contact'
-
-/** Scan progress at which each about box switches on */
-const BOX_AT = { details: 0, bio: 0.36, skills: 0.68 }
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
 
@@ -332,9 +326,9 @@ export function ArcadeHome({ profile, projects, counts, resume }: ArcadeHomeProp
       layout.contact = contact.top < h ? clamp01((h - contact.top) / h) : -1
 
       const inAbout = layout.enter > 0.94 && about.bottom > h * 0.55
-      flip('details', inAbout && layout.scan >= BOX_AT.details)
-      flip('bio', inAbout && layout.scan >= BOX_AT.bio)
-      flip('skills', inAbout && layout.scan >= BOX_AT.skills)
+      flip('details', inAbout)
+      flip('bio', inAbout)
+      flip('skills', inAbout && layout.scan >= 0.36)
       flip('counter', layout.enter > 0.85 && about.bottom > h * 0.7)
 
       const next: Section =
@@ -355,11 +349,11 @@ export function ArcadeHome({ profile, projects, counts, resume }: ArcadeHomeProp
       if (!engine) return
       const a = engine.anchors
       const put = (el: HTMLElement | null, x: number, y: number) => {
-        if (el) el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
+        if (el) el.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`
       }
       put(boxRefs.current.details, a.head.x, a.head.y)
-      put(boxRefs.current.bio, a.left.x, a.left.y)
-      put(boxRefs.current.skills, a.right.x, a.right.y)
+      put(boxRefs.current.bio, a.right.x, a.right.y)
+      put(boxRefs.current.skills, a.left.x, a.left.y)
       put(counterRef.current, a.counter.x, a.counter.y)
       const counter = counterNumRef.current
       const percent = String(Math.round(layout.scan * 100)).padStart(3, '0')
@@ -468,8 +462,8 @@ export function ArcadeHome({ profile, projects, counts, resume }: ArcadeHomeProp
           <a className="ar-btn ar-btn-ghost ar-hide-sm" href={resume.href} download={resume.filename}>
             Résumé
           </a>
-          <a className="ar-btn ar-btn-hot ar-btn-touch" href={mail} aria-label="Get in touch">
-            <span className="ar-hide-sm">Get in touch</span>
+          <a className="ar-btn ar-btn-hot ar-btn-touch" href={mail} aria-label="Email">
+            <span className="ar-hide-sm">Email</span>
             <span className="ar-show-sm" aria-hidden="true">
               <SocialIcon label="email" />
             </span>
@@ -525,7 +519,7 @@ export function ArcadeHome({ profile, projects, counts, resume }: ArcadeHomeProp
             </div>
           </div>
 
-          <div ref={(el) => (boxRefs.current.bio = el)} className="ar-box ar-box-left ar-box-bio" data-on="0">
+          <div ref={(el) => (boxRefs.current.bio = el)} className="ar-box ar-box-right ar-box-bio" data-on="0">
             <span className="ar-box-dot" aria-hidden="true" />
             <span className="ar-box-line" aria-hidden="true" />
             <div className="ar-box-card">
@@ -543,12 +537,12 @@ export function ArcadeHome({ profile, projects, counts, resume }: ArcadeHomeProp
             </div>
           </div>
 
-          <div ref={(el) => (boxRefs.current.skills = el)} className="ar-box ar-box-right ar-box-skills" data-on="0">
+          <div ref={(el) => (boxRefs.current.skills = el)} className="ar-box ar-box-left ar-box-skills" data-on="0">
             <span className="ar-box-dot" aria-hidden="true" />
             <span className="ar-box-line" aria-hidden="true" />
             <div className="ar-box-card">
               <p className="ar-box-label">
-                <Scramble text="Skills" />
+                <Scramble text="Areas of expertise" />
               </p>
               <ul className="ar-box-list">
                 {profile.skills.map((s) => (
@@ -605,7 +599,7 @@ export function ArcadeHome({ profile, projects, counts, resume }: ArcadeHomeProp
                     <span className="ar-plus" aria-hidden="true" />
                   </span>
                   <span className="ar-card-title">All {counts.projects} projects</span>
-                  <span className="ar-card-blurb">Robots, ML pipelines, full-stack apps and CFD</span>
+                  <span className="ar-card-blurb">Browse engineering projects by year or subject.</span>
                 </a>
               </li>
             </ul>
@@ -627,12 +621,10 @@ export function ArcadeHome({ profile, projects, counts, resume }: ArcadeHomeProp
         <section ref={contactRef} id="contact" className="ar-contact" aria-labelledby="ar-contact-title">
           <div className="ar-contact-copy">
             <h2 id="ar-contact-title" className="ar-contact-title ar-reveal">
-              Let&rsquo;s work
-              <br />
-              together!
+              Contact
             </h2>
             <p className="ar-contact-sub ar-reveal" style={{ '--d': '0.1s' } as CSSProperties}>
-              {profile.status}. Got a role, a robot or a wild idea? I&rsquo;d love to hear about it.
+              I&rsquo;m based in Rochester, New York, and open to relocation for engineering roles.
             </p>
             <ul className="ar-socials ar-reveal" style={{ '--d': '0.2s' } as CSSProperties}>
               <li>

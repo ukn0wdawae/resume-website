@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import sharp from 'sharp'
 
 /** Records every phase the home page passes through, with the time it got there */
 async function trackPhases(page: Page) {
@@ -40,7 +41,22 @@ test.describe('3D home', () => {
     await expect(page.locator('h1')).toHaveAttribute('aria-label', /Manvith Reddy Dayam/)
     await expect(page.locator('body')).not.toContainText(/Player [12]|Classic site|Credits|Enter 3D/i)
 
+    // A failed bloom pass can leave the canvas black even when the DOM and intro are working.
+    // Sample the desk area, clear of the heading and navigation.
+    await expect(page.locator('.ar-canvas')).toBeVisible()
+    const { width, height } = page.viewportSize()!
+    const desk = await page.screenshot({
+      clip: { x: width * 0.55, y: height * 0.25, width: width * 0.35, height: height * 0.5 },
+    })
+    const { channels } = await sharp(desk).stats()
+    expect(channels[0].stdev).toBeGreaterThan(15)
+
     const sections = page.getByRole('navigation', { name: 'Sections' })
+    await sections.getByRole('button', { name: 'About' }).click()
+    const profile = page.locator('#about .ar-box-bio')
+    await expect(profile).toHaveAttribute('data-on', '1')
+    await expect(profile.locator('.ar-box-card')).toBeInViewport({ ratio: 0.98 })
+
     await sections.getByRole('button', { name: 'Projects' }).click()
     await expect(sections.getByRole('button', { name: 'Projects' })).toHaveAttribute('aria-current', 'true', {
       timeout: 10_000,
@@ -81,6 +97,11 @@ test.describe('3D home', () => {
     await live(page)
     await expect(page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'About' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
+
+    // In landscape the heading should move to the left of the room.
+    await page.setViewportSize({ width: 820, height: 420 })
+    await expect.poll(() => page.locator('h1').evaluate((el) => el.getBoundingClientRect().right / innerWidth))
+      .toBeLessThan(0.5)
   })
 })
 

@@ -15,7 +15,7 @@ export type Link = {
 export const SITE: Site = {
   TITLE: 'Manvith Reddy Dayam ',
   DESCRIPTION:
-    'Hey, Welcome to my website! Please feel free to contact me on the social media provided if you have any employement opportunities',
+    'Engineering portfolio of Manvith Reddy Dayam. Selected projects in software engineering, machine learning, robotics and manufacturing automation.',
   EMAIL: 'manvith10dayam@gmail.com',
   NUM_POSTS_ON_HOMEPAGE: 6,
   POSTS_PER_PAGE: 5,

@@ -1,5 +1,5 @@
 // Cuts the campus motion-capture file down to the clips the landing page uses, so the home page
-// downloads ~0.5 MB of animation instead of 2.6 MB.
+// downloads ~0.2 MB of animation instead of 2.6 MB.
 //
 //   node scripts/trim-anims.mjs
 //
@@ -13,7 +13,7 @@ import { MeshoptEncoder } from 'meshoptimizer/meshopt_encoder.module.js'
 const SRC = 'scripts/source/anims.glb'
 const OUT = 'public/world-assets/people/anims-arcade.glb'
 // Keep in step with KEEP in src/arcade/character.ts
-const KEEP = ['m_desk', 'm_sit', 'm_idle', 'm_talk']
+const KEEP = ['m_desk', 'm_idle', 'm_talk']
 
 await MeshoptDecoder.ready
 await MeshoptEncoder.ready

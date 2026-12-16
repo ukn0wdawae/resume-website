@@ -394,10 +394,10 @@ export function buildContactSet(at: THREE.Vector3): ContactSet {
     if (y === 0) group.add(shadow(x, z, w * 2.1, d * 2.1, 0.006))
     return box
   }
-  crate(1.5, 1.2, 1.2, 2.3, -1.1, 0, -0.35, 'MRD', 'HANDLE WITH CODE')
-  crate(1.15, 0.95, 1.0, 2.15, -1.0, 1.2, -0.12, 'FRAGILE', 'CONTAINS IDEAS')
+  crate(1.5, 1.2, 1.2, 2.3, -1.1, 0, -0.35, 'MRD', 'ROCHESTER, NY')
+  crate(1.15, 0.95, 1.0, 2.15, -1.0, 1.2, -0.12, 'FRAGILE', 'HANDLE WITH CARE')
   crate(1.25, 0.9, 1.1, 3.5, 0.4, 0, 0.5, 'R&D', 'THIS SIDE UP')
-  crate(0.8, 0.6, 0.75, -1.9, 0.9, 0, 0.4, 'MAIL', 'SAY HELLO')
+  crate(0.8, 0.6, 0.75, -1.9, 0.9, 0, 0.4, 'MAIL', 'PRIORITY')
 
   // Letters on the floor, a few floating
   const envMat = new THREE.MeshBasicMaterial({ map: envelopeTexture(), color: new THREE.Color(0.75, 0.71, 0.64), side: THREE.DoubleSide })
@@ -423,18 +423,27 @@ export function buildContactSet(at: THREE.Vector3): ContactSet {
     return { e, x, y, z, ph: i * 2.1 }
   })
 
-  // Neon "CONTINUE?" on the back
+  // A small neon envelope above the parcels.
   const sign = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.2, 0.8),
+    new THREE.PlaneGeometry(1.9, 1.2),
     new THREE.MeshBasicMaterial({
-      map: canvasTex(1024, 256, (g) => {
-        displayFont(g, 170, 'CONTINUE?', 960)
-        g.textAlign = 'center'
-        g.textBaseline = 'middle'
+      map: canvasTex(512, 320, (g) => {
         g.shadowColor = P.red
-        g.shadowBlur = 30
-        g.fillStyle = '#fff'
-        g.fillText('CONTINUE?', 512, 136)
+        g.shadowBlur = 16
+        g.strokeStyle = '#fff'
+        g.lineWidth = 11
+        g.lineJoin = 'round'
+        g.lineCap = 'round'
+        g.beginPath()
+        g.roundRect(148, 59, 308, 202, 24)
+        g.moveTo(158, 72)
+        g.lineTo(302, 180)
+        g.lineTo(446, 72)
+        for (let i = 0; i < 3; i++) {
+          g.moveTo(i === 1 ? 28 : 62, 118 + i * 42)
+          g.lineTo(108, 118 + i * 42)
+        }
+        g.stroke()
       }),
       color: glowColor(P.red, 1.6),
       transparent: true,

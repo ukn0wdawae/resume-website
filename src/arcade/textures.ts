@@ -45,10 +45,11 @@ export function codeScreenTexture() {
   }
   const cols = [P.ember, '#ffc388', P.cyan, P.yellow, P.red, '#7cf29a']
   const r = rng(11)
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 17; i++) {
     const y = 38 + i * 15.5
     g.fillStyle = '#455261'
     g.fillRect(132, y, 14, 6)
+    if (i >= 13) continue
     let x = 160 + Math.floor(r() * 4) * 18
     const n = 1 + Math.floor(r() * 4)
     for (let j = 0; j < n; j++) {
@@ -64,7 +65,26 @@ export function codeScreenTexture() {
   g.fillStyle = '#7cf29a'
   g.font = "16px 'Geist Mono', monospace"
   g.fillText('$ npm run power-up  ✓ ready', 136, 334)
-  return toTex(c)
+
+  // Reveal the last few lines in time with the physical keyboard.
+  const texture = toTex(c)
+  let last = -1
+  const update = (typed: number) => {
+    if (typed === last) return
+    last = typed
+    g.fillStyle = '#10171d'
+    g.fillRect(154, 228, 486, 68)
+    const count = typed % 80
+    for (let i = 0; i <= count; i++) {
+      const row = Math.floor(i / 20)
+      const col = i % 20
+      const caret = i === count
+      g.fillStyle = caret ? '#fffaf4' : cols[(Math.floor(col / 5) + row) % cols.length]
+      g.fillRect(164 + (row % 3) * 24 + col * 15, 233 + row * 15, caret ? 6 : col % 5 === 4 ? 8 : 15, caret ? 12 : 6)
+    }
+    texture.needsUpdate = true
+  }
+  return { texture, update }
 }
 
 export type GameMode = 'ready' | 'fight' | 'play'

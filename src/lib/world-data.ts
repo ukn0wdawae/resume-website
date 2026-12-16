@@ -284,16 +284,11 @@ export async function getWorldData(): Promise<WorldData> {
       name: SITE.TITLE.trim(),
       monogram: 'MRD',
       badge: 'Software · ML · Mechatronics Engineer',
-      greeting: 'Hallow!',
-      headline:
-        'Mechanical engineer turned software engineer — building resilient systems on',
-      headlineAccent: 'both sides of the screen',
-      subheadline:
-        "Master's in Computer Science at RIT, Bachelor's in Mechanical Engineering at Shiv Nadar University. From an autonomous frog-surveying robot and local-LLM tools to Kafka ML pipelines, Next.js clinical platforms and supersonic CFD.",
+      bio: 'I built a lab reporting platform, automated precision assembly and developed a rover that navigates without GPS.',
       location: 'Rochester, NY · United States',
       coordinates: '43.0845° N · 77.6749° W',
       email: SITE.EMAIL,
-      status: 'Open to Software, ML & Systems Engineering Roles',
+      status: 'Open to engineering roles',
       roles: ROLES,
       education,
       socials: SOCIAL_LINKS.map((s) => ({

@@ -5,10 +5,11 @@ import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js'
+import { smoothstep } from './util'
 
 const BASE = '/world-assets/people/'
-const MODEL = { file: 'p04.glb', bytes: 582_308 }
-const ANIMS = { file: 'anims-arcade.glb', bytes: 273132 }
+const MODEL = { file: 'p04.glb', bytes: 681_572 }
+const ANIMS = { file: 'anims-arcade.glb', bytes: 237_636 }
 /** Hip height (cm) of the skeleton the male clips were captured on */
 const CLIP_HIP = 89.5
 /** Room units per metre: the desk is 1.55 units tall, a 0.75 m desk */
@@ -17,7 +18,7 @@ export const CHAR_SCALE = 2.07
 export const CHAR_HEIGHT = 1.79 * CHAR_SCALE
 
 // Keep in step with KEEP in scripts/trim-anims.mjs, which cuts these clips out of the full Rocketbox set
-const KEEP = new Set(['m_desk', 'm_sit', 'm_idle', 'm_talk'])
+const KEEP = new Set(['m_desk', 'm_idle', 'm_talk'])
 
 export interface CharacterAssets {
   gltf: GLTF
@@ -41,6 +42,28 @@ export async function loadCharacterAssets(onProgress?: (p: number) => void): Pro
 }
 
 // ---------------------------------------------------------------------------------- rig
+
+// The p04 atlas has the face above the separate eye and mouth islands. Keep these
+// accents in UV space so they stay attached to the skin through facial animation.
+const PORTRAIT_FRAG = /* glsl */ `
+  vec2 uv = vMapUv;
+  float u = abs(uv.x - 0.5);
+  if (uv.y < 0.66) {
+    vec2 brow = vec2((u - 0.069) / 0.047, (uv.y - 0.25) / 0.013);
+    float arch = exp(-dot(brow, brow)) * (1.0 - smoothstep(0.14, 0.47, diffuseColor.r));
+    diffuseColor.rgb *= 1.0 - 0.57 * arch;
+    // A faint beard shadow along the jaw, fading at the lips and neck.
+    float edge = 0.444 - 0.073 * smoothstep(0.04, 0.19, u);
+    float jaw = smoothstep(edge - 0.018, edge + 0.02, uv.y)
+      * (1.0 - smoothstep(0.49, 0.56, uv.y)) * (1.0 - smoothstep(0.168, 0.21, u));
+    vec2 lip = vec2(u / 0.05, (uv.y - 0.382) / 0.011);
+    float shadow = jaw + 0.55 * exp(-dot(lip, lip));
+    diffuseColor.rgb *= vec3(0.93, 0.86, 0.9) - vec3(0.28, 0.22, 0.17) * shadow;
+  } else if (uv.x > 0.19) {
+    // Preserve the iris and subdue the baked highlights in the whites of the eyes.
+    diffuseColor.rgb *= 0.68;
+  }
+`
 
 export interface Rig {
   /** Feet at the origin, facing +z */
@@ -80,6 +103,14 @@ export function createRig(assets: CharacterAssets, opts: { shadows?: boolean; ow
     // The scans are lit for daylight; the room is dim and saturated
     mat.envMapIntensity = 0
     if (mat.roughness !== undefined) mat.roughness = Math.max(0.55, mat.roughness)
+    if (mat.name === 'head') {
+      mat.defines.PORTRAIT = 1
+      mat.roughness = 0.86
+      mat.normalScale.setScalar(0.83)
+      mat.onBeforeCompile = (sh) => {
+        sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + PORTRAIT_FRAG)
+      }
+    }
   })
   // The body, head and lashes share one skeleton: pose it once per frame, not three times
   for (const m of meshes.slice(1)) {
@@ -131,14 +162,29 @@ export function createRig(assets: CharacterAssets, opts: { shadows?: boolean; ow
 
   // Which way the face points, in the head bone's own frame (the rest pose faces +z)
   const headFwd = new THREE.Vector3(0, 0, 1)
+  const headUp = new THREE.Vector3(0, 1, 0)
   {
     const head = bone('Bip01_Head')
     if (head) {
       model.updateMatrixWorld(true)
       head.getWorldQuaternion(qBone)
       headFwd.applyQuaternion(qBone.invert())
+      headUp.applyQuaternion(qBone)
     }
   }
+  // Move the lids in the head's rest frame. The upper lid travels most of the
+  // distance and both lids move slightly forward to clear the cornea.
+  const lids = ['L', 'R'].flatMap((side) =>
+    ['Top', 'Bottom'].flatMap((part) => {
+      const lid = bone(`Bip01_${side}EyeBlink${part}`)
+      if (!lid) return []
+      const top = part === 'Top'
+      const rest = lid.position.clone().addScaledVector(headUp, top ? -0.09 : 0.035)
+      const close = headUp.clone().multiplyScalar(top ? -0.98 : 0.63).addScaledVector(headFwd, 0.25)
+      return [{ lid, rest, close }]
+    }),
+  )
+  const blinkAt = (t: number) => smoothstep(0, 0.07, t) * (1 - smoothstep(0.085, 0.2, t))
   const hp = new THREE.Vector3()
   const face = new THREE.Vector3()
   const goal = new THREE.Vector3()
@@ -188,6 +234,9 @@ export function createRig(assets: CharacterAssets, opts: { shadows?: boolean; ow
     },
     update(dt) {
       mixer.update(dt)
+      const t = mixer.time % 11.6
+      const blink = blinkAt(t - 2.5) + blinkAt(t - 6.85) + blinkAt(t - 9.45)
+      for (const { lid, rest, close } of lids) lid.position.copy(rest).addScaledVector(close, blink)
       if (rig.lookWeight <= 0.001) return
       root.updateWorldMatrix(true, false)
       root.getWorldQuaternion(qRoot)
@@ -219,6 +268,11 @@ const SCAN_FRAG = /* glsl */ `
     float sweep = 0.5 + 0.5 * sin(vScanY * 8.0 - uTime * 2.0);
     float band = exp(-below * 36.0);
     vec3 body = outgoingLight * 0.26 + uColor * (0.09 + 1.55 * detail + 0.04 * sweep);
+    #ifdef PORTRAIT
+      body = outgoingLight * 0.63 + uColor * (0.026 + detail + 0.014 * sweep);
+      lines *= 0.25;
+      rim *= 0.65;
+    #endif
     body *= 1.0 - 0.29 * lines * lineVisibility;
     outgoingLight = body + uColor * (rim * 1.3 + 0.6 * exp(-below * 7.0))
       + uHot * (band * 2.0 + rim * 0.09);
@@ -228,7 +282,9 @@ const SCAN_FRAG = /* glsl */ `
 export function makeScannable(rig: Rig, uniforms: ReturnType<typeof scanUniforms>) {
   for (const m of rig.meshes) {
     const mat = m.material as THREE.MeshStandardMaterial
-    mat.onBeforeCompile = (sh) => {
+    const surface = mat.onBeforeCompile
+    mat.onBeforeCompile = (sh, renderer) => {
+      surface.call(mat, sh, renderer)
       Object.assign(sh.uniforms, uniforms)
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying float vScanY;')

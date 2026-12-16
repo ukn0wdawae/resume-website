@@ -9,20 +9,16 @@ const p = data.profile
 
 const profile: ArcadeProfile = {
   name: p.name,
-  badge: p.badge,
-  headline: p.headline,
-  headlineAccent: p.headlineAccent,
-  bio: `${p.headline} ${p.headlineAccent}.`,
+  bio: p.bio,
   location: p.location,
   status: p.status,
   email: p.email,
-  // What the projects on this site were built with
   skills: [
-    'Python, PyTorch & ML pipelines',
-    'TypeScript, React & Next.js',
-    'Kafka, Spark & distributed systems',
-    'ROS 2, sensors & robotics',
-    'CAD, FEA & CFD',
+    'Software engineering',
+    'Distributed systems',
+    'Machine learning & computer vision',
+    'Robotics & automation',
+    'Mechanical design & simulation',
   ],
   education: p.education.map((e) => ({
     short: e.shortName,
@@ -65,8 +61,8 @@ const counts = {
   <noscript>
     <div class="mx-auto max-w-4xl space-y-6 px-6 py-12 text-zinc-100">
       <h1 class="text-3xl font-bold">{p.name}</h1>
-      <p class="text-zinc-300">{p.headline} {p.headlineAccent}.</p>
-      <p class="text-sm text-zinc-400">{p.subheadline}</p>
+      <p class="text-zinc-300">{profile.bio}</p>
+      <p class="text-sm text-zinc-400">{profile.skills.join(' · ')}</p>
       <nav class="flex flex-wrap gap-4 text-sm font-medium text-red-400">
         <a href="/projects" class="underline">Projects ({counts.projects})</a>
         <a href="/blog" class="underline">Blog ({counts.blog})</a>

@@ -12,6 +12,7 @@ import { createMotes, createSparks } from './fx'
 import { buildCabinet, buildChair, buildDesk, buildPC, buildRoom, buildShelf, type Kit } from './props'
 import { buildContactSet, buildScanBay } from './sets'
 import { buildStadium } from './stadium'
+import { createTyping } from './typing'
 import { GlowRegistry, P, clamp01, easeOutCubic, lerp, smoothstep } from './util'
 
 /** Where the page's sections are this frame, in CSS pixels of the viewport */
@@ -125,12 +126,8 @@ const T = {
   lightsOn: 0.15,
   camEnd: 2.6,
   hero: 0.9,
-  turnToViewer: [0.6, 1.55],
-  turnBack: [2, 3],
   done: 3.0,
 }
-
-const DESK_YAW = Math.PI - 0.4
 
 /* ------------------------------------------------------------------ backdrop */
 
@@ -272,7 +269,7 @@ export function createArcadeEngine(
   const room = new THREE.Group()
   room.name = 'room'
   let desk!: ReturnType<typeof buildDesk>
-  let chair!: ReturnType<typeof buildChair>
+  let typeAtDesk!: ReturnType<typeof createTyping>
   let motes!: ReturnType<typeof createMotes>
   let hero!: Rig
   let avatar!: Rig
@@ -306,12 +303,12 @@ export function createArcadeEngine(
   // The scan bay and the contact corner light the character like a portrait: a soft, warm key from
   // the front for honest skin tones, and the neon colour only from behind and the sides
   const stageLights = () => {
-    scene.add(new THREE.HemisphereLight('#c9e2ff', '#694031', 0.75))
-    const key = new THREE.DirectionalLight('#fff0e6', 2.4)
-    key.position.set(-3.2, 5, 7)
-    const fill = new THREE.DirectionalLight('#c9dfff', 0.5)
-    fill.position.set(6, 1.5, 4)
-    const rim = new THREE.DirectionalLight(P.red, 3)
+    scene.add(new THREE.HemisphereLight('#e7efff', '#6c4138', 0.72))
+    const key = new THREE.DirectionalLight('#fff1e9', 2.1)
+    key.position.set(-4.4, 5.3, 6)
+    const fill = new THREE.DirectionalLight('#d1e0ff', 0.68)
+    fill.position.set(6, 1, 4)
+    const rim = new THREE.DirectionalLight(P.red, 2.1)
     rim.position.set(3, 4.5, -6)
     const rim2 = new THREE.DirectionalLight(P.copper, 1.6)
     rim2.position.set(-5, 2.5, -4)
@@ -328,14 +325,17 @@ export function createArcadeEngine(
     room.add(buildRoom(kit))
     desk = buildDesk(kit)
     room.add(desk.group, buildPC(kit), buildCabinet(kit), buildShelf(kit), buildStadium(kit))
-    chair = buildChair(kit)
+    const chair = buildChair(kit)
     room.add(chair.base)
-    chair.top.rotation.y = DESK_YAW
+    chair.top.rotation.y = Math.PI + desk.keyboard.rotation.y
     hero = createRig(assets, { shadows: true })
     // Seat height: the clip was captured on a lower chair
     hero.root.position.set(0, -0.86, -0.1)
     chair.top.add(hero.root)
     hero.play('m_desk', 0)
+    desk.codeScreen.getWorldPosition(hero.lookAt)
+    hero.lookWeight = 0.55
+    typeAtDesk = createTyping(hero, desk.keys)
     motes = createMotes()
     room.add(motes.points, sparks.points)
     room.traverse((o) => {
@@ -372,25 +372,39 @@ export function createArcadeEngine(
 
   const recomputePoses = () => {
     const aspect = width / height
-    const wide = width > 820 && aspect > 1 ? 1 : 0
-    mixPose(POSES.heroTall, POSES.heroWide, wide, heroPose)
+    // Keep the stacked layout in sync with .ar-hero-copy, including rotated phones.
+    const wide = aspect > 1
+    const short = height <= 560
+    const variant = wide ? 1 : 0
+    mixPose(POSES.heroTall, POSES.heroWide, variant, heroPose)
     // Keep the monitors and PC clear of the right edge as the viewport narrows.
     heroPose.radius *= wide ? Math.max(0.9, 1.6 / aspect) : Math.max(1.075, 0.53 / aspect)
     if (wide) heroPose.oy += 0.042 * smoothstep(1.6, 1.85, aspect)
-    mixPose(POSES.aboutTall, POSES.aboutWide, wide, aboutPose)
+    mixPose(POSES.aboutTall, POSES.aboutWide, variant, aboutPose)
     if (!wide && height < 740) {
       aboutPose.radius = 20.5
       aboutPose.oy = 0.045
     }
-    mixPose(POSES.contactTall, POSES.contactWide, wide, contactPose)
+    mixPose(POSES.contactTall, POSES.contactWide, variant, contactPose)
     contactPose.radius = wide ? Math.max(13.5, 21.3 / aspect) : Math.max(20, 10.4 / aspect)
     if (!wide && height < 740) contactPose.oy = 0.18
-    corner?.fit(Boolean(wide), aspect)
+    if (wide && short) {
+      heroPose.radius *= 1.08
+      heroPose.oy += 0.025
+      aboutPose.radius *= 1.13
+      aboutPose.oy = 0.055
+      contactPose.radius = Math.max(16, contactPose.radius)
+      contactPose.ox = 0.2
+    } else if (!wide && height < 640) {
+      contactPose.radius = 24
+      contactPose.oy = 0.196
+    }
+    corner?.fit(wide, aspect)
     mixPose(heroPose, heroPose, 0, introPose)
     introPose.radius *= 1.14
     introPose.az += 0.26
     introPose.el += 0.07
-    // Coming down to the scan bay: looking over the avatar's head, so it rises into view
+    // Start above the scan bay so the full avatar rises into view.
     mixPose(aboutPose, aboutPose, 0, aboutFrom)
     aboutFrom.target.y += 3.4
     aboutFrom.el += 0.12
@@ -439,10 +453,11 @@ export function createArcadeEngine(
 
   const anchors: Anchors = { head: { x: 0, y: 0 }, left: { x: 0, y: 0 }, right: { x: 0, y: 0 }, counter: { x: 0, y: 0 } }
   const tmp = new THREE.Vector3()
+  const ndc = new THREE.Vector3()
   const project = (v: THREE.Vector3, out: ScreenPoint) => {
-    tmp.copy(v).project(camera)
-    out.x = (tmp.x * 0.5 + 0.5) * width
-    out.y = (0.5 - tmp.y * 0.5) * height
+    ndc.copy(v).project(camera)
+    out.x = (ndc.x * 0.5 + 0.5) * width
+    out.y = (0.5 - ndc.y * 0.5) * height
   }
 
   const BG = {
@@ -480,15 +495,6 @@ export function createArcadeEngine(
   // ---------------------------------------------------------------- per-frame
   const glowFor = (t: number) => (delay: number) => smoothstep(0, 0.52, t - T.lightsOn - delay * 0.55)
 
-  const heroCharacter = (t: number) => {
-    // Spin round to the viewer, then back to the game
-    const toViewer = smoothstep(T.turnToViewer[0], T.turnToViewer[1], t)
-    const back = smoothstep(T.turnBack[0], T.turnBack[1], t)
-    const viewYaw = heroPose.az + 0.1
-    chair.top.rotation.y = lerp(lerp(DESK_YAW, viewYaw, toViewer), DESK_YAW, back)
-    hero.play(toViewer > 0 && back < 0.6 ? 'm_sit' : 'm_desk', 0.36)
-  }
-
   /** The stage behind the room: hidden until the camera heads down */
   const showStage = (e: number) => {
     const on = e > 0.002
@@ -502,7 +508,6 @@ export function createArcadeEngine(
     applyPose(roomCam, roomPose)
     desk.game.update(clock, t < 0.9 ? 'fight' : 'play')
     if (!glowSettled) glow.update(glowFor(t))
-    heroCharacter(t)
     if (!heroFired && t >= T.hero) {
       heroFired = true
       introCb?.onHero()
@@ -526,10 +531,7 @@ export function createArcadeEngine(
     roomPose.az += pointerSmooth.x * 0.035 - lift * 0.1
     roomPose.el += pointerSmooth.y * 0.02
     applyPose(roomCam, roomPose, (height - layout.heroBottom) / height)
-    if (layout.heroBottom > 0) {
-      desk.game.update(clock, 'play')
-      heroCharacter(99)
-    }
+    if (layout.heroBottom > 0) desk.game.update(clock, 'play')
 
     const e = easeOutCubic(clamp01(enterSmooth))
     showStage(enterSmooth)
@@ -609,6 +611,7 @@ export function createArcadeEngine(
       sparks.update(dt)
       motes.update(clock, dt)
       hero.update(dt)
+      desk.code.update(typeAtDesk(clock))
     }
     if (avatar.root.visible) {
       avatar.update(dt)
@@ -704,6 +707,7 @@ export function createArcadeEngine(
     setMode('stage')
     glow.update(() => 0)
     hero.update(0)
+    desk.code.update(typeAtDesk(0))
     avatar.update(0)
     desk.game.update(0, 'ready')
     await warmUp()
@@ -722,7 +726,6 @@ export function createArcadeEngine(
     phase = 'live'
     glow.update(() => 1)
     glowSettled = true
-    chair.top.rotation.y = DESK_YAW
   }
 
   return {
