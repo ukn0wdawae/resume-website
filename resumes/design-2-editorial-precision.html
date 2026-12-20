@@ -449,13 +449,13 @@
 
       <article class="entry">
         <div class="entry-row">
-          <h3 class="entry-title">Vasavi Diagnostics &mdash; Clinical Lab, Billing &amp; Patient Portal <a class="ref-link" href="https://vasavi-portal-demo.vercel.app/">[Live Demo]</a> <a class="ref-link" href="https://github.com/ukn0wdawae/vasavi-admin-new">[GitHub]</a> <a class="ref-link" href="https://manvith.space/projects/detail/vasavi-diagnostics">[Portfolio]</a></h3>
+          <h3 class="entry-title">Vasavi Diagnostics &mdash; Medical Lab Operations &amp; Patient Results Portal <a class="ref-link" href="https://vasavi-portal-demo.vercel.app/">[Live Demo]</a> <a class="ref-link" href="https://github.com/ukn0wdawae/vasavi-admin-new">[GitHub]</a> <a class="ref-link" href="https://manvith.space/projects/detail/vasavi-diagnostics">[Portfolio]</a></h3>
           <span class="entry-date">2026</span>
         </div>
-        <p class="project-idea">Role-based pathology lab &amp; patient portal (<strong>Patient, Lab Admin, Owner</strong>) on <strong>Next.js, React 19, TypeScript &amp; PostgreSQL 17</strong>&mdash;unifying <strong>377-test / 448-biomarker</strong> reporting, longitudinal trends, capacity-locked visit booking, integer-paise billing, and multilingual vector PDFs.</p>
+        <p class="project-idea">Replaces paper reporting and manual billing for a medical diagnostic lab&mdash;letting <strong>patients</strong> book lab visits online, track blood-test trends over time, and download official PDF reports, while <strong>lab staff and owners</strong> enter results across <strong>377 tests</strong>, bill visits, and track balances.</p>
         <ul class="bullets">
-          <li>Benchmarked <strong>3.8&ndash;10.0 ms p50 (&lt;21 ms p95)</strong> reads across <strong>1M synthetic patients</strong> (<strong>800 reads on 8 workers in 779 ms</strong>) in PostgreSQL 17 while preventing double-payments and slot overbooking via <strong>row-locked ACID transactions</strong>, optimistic versioning, and idempotent retries.</li>
-          <li>Isolated patient data across 3 roles via <strong>scrypt</strong> staff passwords, <strong>SMS OTP + access-code</strong> patient login, DB rate throttling, and 30-day <strong>AES-256 AWS S3</strong> soft-delete recovery (<code>SKIP LOCKED</code> worker), plus a <strong>pdf-lib / fontkit</strong> Indic-script PDF engine, tested by <strong>Playwright E2E &amp; integration</strong> tests.</li>
+          <li>Sustained <strong>3.8&ndash;10.0 ms p50 (&lt;21 ms p95)</strong> reads across <strong>1M synthetic patients</strong> on <strong>Next.js, TypeScript &amp; PostgreSQL 17</strong> while preventing double-payments and appointment overbooking via <strong>row-locked ACID transactions</strong>, optimistic versioning, and idempotent retries.</li>
+          <li>Protected patient records across <strong>Patient, Lab Admin &amp; Owner</strong> roles via <strong>SMS OTP + access-code</strong> login, <strong>scrypt</strong> auth, and 30-day <strong>AES-256 AWS S3</strong> delete recovery, with custom <strong>pdf-lib / fontkit</strong> multilingual vector PDFs verified by <strong>Playwright E2E</strong> and integration tests.</li>
         </ul>
       </article>
 

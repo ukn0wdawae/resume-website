@@ -47,18 +47,17 @@ with 3D LiDAR tree-trunk matching and a 5-microphone frequency-domain acoustic p
 ▪ Achieved 24/24 completed forest navigation trials and 293 passing automated tests across randomized 3D hill and forest worlds in a
 containerized Linux/Docker ROS 2 & Gazebo harness with a 10 Hz safety monitor.
 
-Vasavi Diagnostics — Clinical Lab, Billing & Patient Portal
+Vasavi Diagnostics — Medical Lab Operations & Patient Results Portal
 
 [Live Demo]
 [GitHub]
 [Portfolio]
 2026
-Role-based pathology lab & patient portal (Patient, Lab Admin, Owner) on Next.js, React 19, TypeScript & PostgreSQL 17—unifying 377-test /
-448-biomarker reporting, longitudinal trends, capacity-locked visit booking, integer-paise billing, and multilingual vector PDFs.
-▪ Benchmarked 3.8–10.0 ms p50 (<21 ms p95) reads across 1M synthetic patients (800 reads on 8 workers in 779 ms) in PostgreSQL 17 while
-preventing double-payments and slot overbooking via row-locked ACID transactions, optimistic versioning, and idempotent retries.
-▪ Isolated patient data across 3 roles via scrypt staff passwords, SMS OTP + access-code patient login, DB rate throttling, and 30-day AES-256 AWS
-S3 soft-delete recovery (SKIP LOCKED worker), plus a pdf-lib / fontkit Indic-script PDF engine, tested by Playwright E2E & integration tests.
+Replaces paper reporting and manual billing for a medical diagnostic lab—letting patients book lab visits online, track blood-test trends over time,
+and download official PDF reports, while lab staff and owners enter results across 377 tests, bill visits, and track balances.
+▪ Sustained 3.8–10.0 ms p50 (<21 ms p95) reads across 1M synthetic patients on Next.js, TypeScript & PostgreSQL 17 while preventing doublepayments and appointment overbooking via row-locked ACID transactions, optimistic versioning, and idempotent retries.
+▪ Protected patient records across Patient, Lab Admin & Owner roles via SMS OTP + access-code login, scrypt auth, and 30-day AES-256 AWS S3
+delete recovery, with custom pdf-lib / fontkit multilingual vector PDFs verified by Playwright E2E and integration tests.
 
 Suspended Engineering Anatomy — Interactive 3D Wire-Hung Gallery
 
