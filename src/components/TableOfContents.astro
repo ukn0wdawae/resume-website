@@ -9,7 +9,8 @@ export interface Heading {
   subheadings: Heading[]
 }
 
-const { headings } = Astro.props
+// `sidebar` keeps the list inside the page's own column instead of floating it outside the text
+const { headings, sidebar = false } = Astro.props
 const toc = buildToc(headings)
 
 function buildToc(headings: Heading[]): Heading[] {
@@ -36,7 +37,13 @@ function buildToc(headings: Heading[]): Heading[] {
 }
 ---
 
-<details open class="group block rounded-xl border p-4 xl:hidden">
+<details
+  open
+  class:list={[
+    'group block rounded-xl border p-4',
+    sidebar ? 'lg:max-h-[calc(100vh-14rem)] lg:overflow-y-auto' : 'xl:hidden',
+  ]}
+>
   <summary
     class="flex cursor-pointer items-center justify-between text-xl font-semibold"
   >
@@ -47,27 +54,31 @@ function buildToc(headings: Heading[]): Heading[] {
     />
   </summary>
   <nav>
-    <ul class="pt-3">
+    <ul class="pt-3" id={sidebar ? 'toc-container' : undefined}>
       {toc.map((heading) => <TableOfContentsHeading heading={heading} />)}
     </ul>
   </nav>
 </details>
 
-<nav
-  class="overflow-wrap-break-word sticky top-16 hidden h-0 w-[calc(50vw-50%-4rem)] translate-x-[calc(-100%-2em)] text-xs leading-4 xl:block"
->
-  <div class="mr-6 flex justify-end">
-    <ul
-      class="mr-6 flex max-h-[calc(100vh-8rem)] flex-col justify-end gap-y-2 overflow-y-auto"
-      id="toc-container"
+{
+  !sidebar && (
+    <nav
+      class="overflow-wrap-break-word sticky top-16 hidden h-0 w-[calc(50vw-50%-4rem)] translate-x-[calc(-100%-2em)] text-xs leading-4 xl:block"
     >
-      <li>
-        <h2 class="mb-2 text-lg font-semibold">Table of Contents</h2>
-      </li>
-      {toc.map((heading) => <TableOfContentsHeading heading={heading} />)}
-    </ul>
-  </div>
-</nav>
+      <div class="mr-6 flex justify-end">
+        <ul
+          class="mr-6 flex max-h-[calc(100vh-8rem)] flex-col justify-end gap-y-2 overflow-y-auto"
+          id="toc-container"
+        >
+          <li>
+            <h2 class="mb-2 text-lg font-semibold">Table of Contents</h2>
+          </li>
+          {toc.map((heading) => <TableOfContentsHeading heading={heading} />)}
+        </ul>
+      </div>
+    </nav>
+  )
+}
 
 <script>
   function setupToc() {

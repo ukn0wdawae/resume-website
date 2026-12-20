@@ -5,135 +5,564 @@ date: 2026-12-01
 tags: [ 'robotics-projects', 'mechatronics-projects', 'computer-science-projects', 'python-projects' ]
 image: './cover.jpg'
 url: 'https://github.com/ukn0wdawae/ugv_ws'
+report:
+  href: '/reports/coqui-survey-report.pdf'
+  filename: 'Manvith_Dayam_Coqui_Survey_Report.pdf'
 linkOpen: true
 homepage: true
 highlight: true
 ---
 
-Graduate research at Rochester Institute of Technology, advised by Zachary Butler.
+import Figure from '@/components/Figure.astro'
+import runHunt from './run-hunt.jpg'
+import runPhoto from './run-photo.jpg'
+import runExplore from './run-explore.jpg'
+import hillTerrain from './hill-terrain.jpg'
+import hillBoxedIn from './hill-boxed-in.jpg'
+import chartCall from './chart-call-spectrogram.png'
+import chartDrift from './chart-localization-drift.png'
+import chartCost from './chart-cost-function.png'
+import chartCurb from './chart-curb-cross-section.png'
+import chartForest from './chart-forest-mission-map.png'
+import chartHill from './chart-hill-frog-map.png'
+import chartFrontier from './chart-frontier-cycle.png'
+import chartTrap from './chart-hill-redbox-trap.png'
 
-# The problem
+# In short
 
-The coquí (*Eleutherodactylus coqui*) is a thumb-sized frog that calls at night from inside bushes,
-up tree trunks and in tall grass. Surveying them means walking a forest in the dark, listening for
-the two-note *"co-quí"*, and trying to find a 2 cm animal by ear. The goal of this project was a
-ground robot that does the whole survey by itself:
+The coquí (*Eleutherodactylus coqui*) is a tree frog from Puerto Rico. The males are 3 to 5 cm long
+and call *"co-quí"* at night from inside bushes, up tree trunks and down in tall grass. Counting them
+means walking a forest in the dark and finding a very small animal by ear.
 
-- drive through rough forest terrain **with no GPS and no prior map**,
-- **hear** calling frogs and work out where each one is in 3D,
-- drive to a good viewpoint, **photograph** the frog, log it, and come home.
+For my graduate project at Rochester Institute of Technology, advised by Zachary Butler, I built a
+simulated rover that does that survey alone. It drives off-road without GPS or a prior map, listens
+with five microphones, works out where each frog is in 3D, drives over, takes a photo and tries to
+come home.
 
-Everything runs on geometry, signal processing, filtering and graph search. There is no machine
-learning and no map prepared in advance.
+| Result, all in simulation | |
+|:---|:---|
+| Forest runs that found all six frogs | 10 of 16 |
+| Positions recorded in the forest | 79, every one within 0.8 m of a real frog |
+| Best benchmark run | 0.14 m mean error, 0.37 m worst |
+| Position drift over a 143 m drive | 4.69 m on wheel odometry, 0.41 m with my LiDAR correction |
+| Hill world, 11 m climb | 6 of 6 recorded in the best of 12 runs, but no run got home |
+| Automated tests | 293, all passing |
 
-# The robot
+The [video of a full forest survey](https://drive.google.com/file/d/1YI9FI8u-AdDPKG7W1K-M7vHmPyH7oaeI/view)
+shows the latest version, and the code is on [GitHub](https://github.com/ukn0wdawae/ugv_ws). The final
+report, linked at the top of this page, has the full method, the related work and every run.
 
-The stack is built on the open-source Waveshare UGV ROS 2 workspace. On top of it I built a new
-6-wheel survey rover, `ugv_pro_audio`, in **ROS 2 Humble, Nav2 and Gazebo Classic 11**:
+# The rules
 
-| Subsystem | What it does |
-|---|---|
-| 5-capsule microphone array | Four planar capsules plus one raised capsule, so the array can tell elevation as well as bearing |
-| 16-channel 360° LiDAR | 10 Hz point clouds for localization and terrain mapping |
-| Pan-tilt RGB camera | Aims at a located frog and takes the photo |
-| Forward RGB-D camera and MEMS IMU | Depth for obstacles; a noisy 50 Hz IMU with bias drift, fused by a Madgwick filter |
-| Skid-steer chassis | Realistic wheel torque and acceleration limits, and different side and forward tire grip, so it climbs side-hills without creeping sideways |
+I set four rules at the start, and they shaped every design decision:
 
-Odometry comes only from the wheel encoders. The robot never sees its true pose from the
-simulator.
+1. **No GPS.** The rover knows only the pose it started from.
+2. **No prior map.** It gets the corners of the survey rectangle and nothing about what is inside.
+3. **No access to the answers.** The simulator knows where the frogs are. The rover must not, and an
+   automated test enforces that.
+4. **No machine learning at run time.** Every decision comes from geometry, signal processing,
+   filtering or graph search, so I can trace any mistake back to a number and a threshold.
+
+# The rover
+
+I started from Waveshare's open-source `ugv_ws` workspace and the NEGS-UGV natural worlds, then built
+a new six-wheel survey rover, `ugv_pro_audio`, in **ROS 2 Humble, Nav2 and Gazebo Classic 11**.
+
+| Part | Details |
+|:---|:---|
+| Chassis | Six wheels of 4 cm radius, 6 cm ground clearance, 0.65 m/s top speed |
+| Microphones | Five: four in a plane and one raised 4 cm, which gives height as well as bearing |
+| LiDAR | 16 beams, ±16°, 30 m range, 10 Hz |
+| Depth camera | Forward facing, trusted only out to 2 m |
+| IMU | With realistic noise and bias drift |
+| Photo camera | Color, on a pan-tilt mount |
+
+The small wheels matter more than anything else in that table. With a 4 cm radius, a 5 cm root or
+trail edge is a wall. Much of the project was about noticing those before the wheels did.
+
+# How a survey runs
+
+A state machine with twelve modes runs the mission. Six do the survey and the rest bring the rover
+home or get it out of trouble.
+
+```text title="Survey state machine (simplified)"
+EXPLORE ──► LISTEN ──► HUNT ──► VANTAGE ──► PHOTO ──► RECORD ─┐
+   ▲          │                                              │
+   └──────────┴───────────────── next frog ◄─────────────────┘
+
+area covered ──► REVISIT unsolved calls ──► HOME
+trouble      ──► RECOVER · UNSTICK · SLOPE DESCENT · SAFETY STOP
+```
+
+The rover explores by driving to **frontiers**, the edges between ground it has mapped and ground it
+hasn't. About every 8 m it stops, stands still and listens. A call that sounds close starts
+a hunt. One that can't be solved yet is stored and tried again from a better place later.
+
+<Figure src={runExplore} alt="RViz map beside the Gazebo view: the rover on green drivable ground, with red lethal patches around trunks and bushes">
+  Exploring in the forest, seven minutes into a run with five frogs recorded. Left: what the rover
+  knows. Green ground is drivable, red ground would stop or tip it. Right: the same moment in the
+  simulator. The small "truth" labels are drawn for whoever is watching; the rover never receives them.
+</Figure>
 
 # Hearing a frog
 
-A custom acoustic simulator plays a chorus of frogs through the 5 microphones at 16 kHz. Each frog
-calls on its own rhythm with its own pitch. The simulator adds sub-sample propagation delays,
-foliage loss, echoes, insect noise and the robot's own motor rumble.
+Each simulated frog calls on its own rhythm and at its own pitch. The simulator works out what every
+microphone would receive, including travel time, loss over distance, damping by plants, echoes, insect
+noise and the rover's own motors.
 
-On the robot side, `mic_array_localizer`:
+<Figure src={chartCall} alt="Spectrogram of one call: a flat Co note near 1.16 kHz, then a Quí note rising from 1.8 to 2.2 kHz, with empty guard bands between them" chart>
+  One synthesized call. "Co" sits near 1.16 kHz and "Quí" rises from 1.82 to 2.18 kHz. The shaded bands
+  contain no part of a call, so they tell the detector how loud the background is right now.
+</Figure>
 
-1. measures call energy against **harmonic-free guard bands**, so motor whine does not look like a
-   frog, and estimates the received loudness for range;
-2. runs a **coarse-to-fine 3D SRP-PHAT** search over a 72 × 17 azimuth-elevation grid, then refines
-   it to about 0.5°;
-3. reports a **coherence** score (≥ 0.97 for one frog, 0.60–0.95 when two calls overlap), so mixed
-   bearings are thrown away before they spoil triangulation.
+The detector measures energy in the call bands against those quiet guard bands, which keeps motor
+whine from looking like a frog. A call has to stand at least 7 dB above the background.
 
-A single bearing is not a position. The mission keeps listening from new places, picking each one
-so the bearings cross at a wide angle (≥ 15°, at least 3 places). Robust MSAC triangulation then
-gives a 3D fix to within 0.6 m. Loudness consistency separates two frogs that sit on the same
-bearing at different distances.
+Direction comes from **SRP-PHAT**: assume the sound came from some direction, shift the five signals by
+the delays that direction implies, add them up, and see how much power survives. The right direction
+lines the signals up. Doing this finely over the whole sky is slow, so it searches coarsely first and
+then refines to about half a degree.
 
-I wrote this part up in more detail in
+```python title="ugv_audio/audio_core.py (shortened)"
+def estimate_doa(spec_coqui):
+    mag = np.abs(spec_coqui)
+    phat = spec_coqui / np.maximum(mag ** 0.7, 1e-9)   # partial whitening
+    top = np.argsort(np.mean(mag, axis=0))[-40:]       # 40 strongest bins
+    f, sub = _COQUI_FREQS[top], phat[:, top]
+    k = -2.0 * np.pi / SPEED_OF_SOUND
+
+    def power(proj):
+        steered = np.sum(np.exp(1j * k * proj[:, :, None] * f[None, None, :])
+                         * sub[None, :, :], axis=1)
+        return np.sum(np.abs(steered) ** 2, axis=1)
+
+    i = int(np.argmax(power(_COARSE_PROJ)))            # 72 x 17 directions
+    # ... dirs = a 25 x 25 grid within 6 degrees of direction i ...
+    p = power(dirs @ MIC_POSITIONS_BODY.T)
+    j = int(np.argmax(p))
+    # the share of the call's energy that this one direction explains
+    coherence = float(p[j] / (N_MICS * np.sum(np.abs(sub) ** 2)))
+    return dirs[j], coherence
+```
+
+The exponent of 0.7 is deliberate. Textbook PHAT divides by the full magnitude, which makes every
+frequency count the same, including the ones that hold only noise. Keeping a little of the magnitude
+lets the strong "Co" and "Quí" bins dominate.
+
+The **coherence** at the end turned out to be as useful as the direction. A single frog scores
+0.97 or higher at any distance. Two frogs calling together score 0.60 to 0.95, and the direction may
+then point at neither of them. Anything below 0.85 is thrown away before it can spoil a position.
+
+There is a longer explanation in
 [Hearing Frogs: 3D Sound Localization with SRP-PHAT](/blog/detail/hearing-frogs-srp-phat).
 
-# Finding its way without GPS
+# From bearings to a position
 
-![LiDAR point cloud with trunks and bushes in orange and ground in grey](./lidar-structure.jpg)
+One bearing says which way the frog is, not how far. For distance the rover has to hear the same frog
+from several places and see where the lines cross. That sounds simple until six frogs are calling. Two
+lines that belong to *different* frogs also cross somewhere, and the result is a convincing frog that
+doesn't exist.
 
-The default localization mode fuses wheel odometry and the IMU in a 3D EKF (`robot_localization`).
-On top of that, `lidar_localizer` picks out tree trunks and bushes in each scan (orange above) and
-matches them against the structure it has already seen. Over a 330 m forest mission this cuts
-position drift from **4.7 m** (dead reckoning) to **≤ 0.4 m**. RTAB-Map 3D ICP SLAM is also
-supported as an alternative.
+Two checks remove most of those phantoms. The first is a robust fit. Every pair of bearings proposes a
+position, and each proposal is scored by how badly the other bearings miss it, with the penalty capped
+so that another frog's calls can't drag the answer around (MSAC). The second is loudness. Correcting
+each call $L_k$ for the distance $d_k$ to the proposed position gives the level of the frog itself:
 
-# Driving off-road
+$$
+S_k = L_k + 20 \log_{10}\left(\frac{d_k}{1\,\text{m}}\right)
+$$
 
-![RViz view of the elevation and traversability map along a forest trail](./mapping.jpg)
+If the position is right, $S_k$ is about the same from every listening place. At a phantom it usually
+isn't. A position is accepted only when all of these hold:
 
-`ugv_traversability` builds a rolling 3D elevation map from the LiDAR and scores every cell for
-**slope, step height and drop-offs**. Anything the wheels can't climb (a 5 cm trunk lip is enough
-for 8 cm wheels) is lethal to the planner. Branches above the chassis are ignored, so the rover
-can drive under tree crowns. Nav2 plans with the robot's real footprint, and a custom behavior tree
-recovers locally without clearing the global map.
+```python title="ugv_coqui_behavior/survey_planning.py"
+def triangulation_done(tri, cfg):
+    if tri is None:
+        return False
+    solid = sum(1 for n in tri.get('rays_per_place', [99] * tri['n_origins'])
+                if n >= int(cfg.get('min_rays_per_place', 1)))
+    return (tri['inliers'] >= cfg['min_rays']                 # 6 bearings that agree
+            and solid >= cfg.get('min_places', 3)             # heard from 3 places
+            and tri.get('level_sd_db', 0.0) <= float(cfg.get('max_level_sd_db', 99.0))
+            and tri['baseline_m'] >= cfg['min_baseline_m']
+            and tri['parallax_deg'] >= cfg['min_parallax_deg']   # crossing at 15° or more
+            and tri['uncertainty_m'] <= cfg['max_uncertainty_m'])  # within 0.6 m
+```
 
-Two safety layers sit outside Nav2:
+Until they do, the rover picks its next listening spot to widen the crossing angle.
 
-- **Slope recovery** watches IMU pitch and roll. If the rover stalls on a steep bank or rolls past
-  22°, it cancels the goal and drives straight down the fall line until the ground is flat.
-- A **10 Hz safety monitor** stops the mission on drop-offs, capsizing, runaway speed or stale
-  sensors.
+<Figure src={runHunt} alt="RViz map with green bearing lines meeting at a yellow estimate and red lines going elsewhere, beside the Gazebo view of the rover and a small frog in tall grass">
+  Thirty seconds into forest run F12. Seven bearings from three places (green) agree on a frog in tall
+  grass, to within ±0.54 m. The red bearings don't fit that spot and are ignored. In the simulator
+  view the frog is the small green shape at the right edge.
+</Figure>
 
-Fixing the simulator mattered as much as the code. The forest trail meshes had 4–9 cm step lips
-and solid grass tufts that flipped the robot. I rebuilt the terrain and removed those collisions,
-which took closed-loop forest drive trials from **8/24 to 24/24**.
+# Knowing where it is without GPS
 
-# The survey mission
+A frog's position is only as good as the rover's own. The base estimate is a 3D Kalman filter that
+combines wheel speed with the IMU, and it drifts, because wheels slip on dirt.
 
-The mission runs `EXPLORE → HUNT → VANTAGE → PHOTO → RECORD → HOME`:
+My first attempt to correct it with LiDAR made things much worse. Standard point-cloud matching (ICP)
+reached **16 m** of error. Most of a LiDAR scan in a forest is ground, and ground shows up as rings
+centered on the sensor. The rings move with the rover, so to ICP it looks as if the rover never moved.
 
-- **Explore**: frontier exploration inside a geofence, pulled toward faint distant calls. Calls it
-  can't solve yet go into a "lead book" to retry later from better positions.
-- **Hunt**: listen from new spots until the frog's position is pinned down.
-- **Vantage and photo**: pick a free viewpoint with line of sight (closer for frogs on the ground,
-  higher standoff for frogs up a tree), aim the pan-tilt camera, find the green body and yellow vocal
-  sac, and centre it.
-- **Record and home**: write `survey.yaml`, a GeoJSON of every frog and annotated photos, then
-  drive back to the trailhead along breadcrumbs.
+The fix was to ignore the ground. Trunks and bushes are steep and hillsides are not, so a point counts
+only if the point above it on the same bearing rises faster than 45°:
 
-![Frog perched on a pine trunk, boxed by the camera detector](./frog-on-tree.jpg)
+```python title="ugv_coqui_behavior/lidar_localizer_core.py"
+def structure_mask(pts_level, ranges, cfg=DEFAULTS):
+    az = np.floor(np.degrees(np.arctan2(pts_level[:, 1], pts_level[:, 0])) + 180.0).astype(int) % 360
+    hr = np.hypot(pts_level[:, 0], pts_level[:, 1])
+    el = np.arctan2(pts_level[:, 2], hr)
+    o = np.lexsort((el, az))                     # sort by bearing, then upward
+    h, z, b = hr[o], pts_level[o, 2], az[o]
+    dz = z[1:] - z[:-1]
+    steep = (b[1:] == b[:-1]) & (dz > cfg['steep_min_dz_m']) & (np.abs(h[1:] - h[:-1]) < dz)
+    m = np.zeros(len(pts_level), bool)
+    m[1:] |= steep
+    m[:-1] |= steep
+    out = np.zeros(len(pts_level), bool)
+    out[o] = m                                   # back to the original order
+    return out & (ranges > cfg['min_range_m']) & (ranges < cfg['max_range_m'])
+```
 
-![Frog hidden inside a bush, boxed by the camera detector](./frog-in-bush.jpg)
+The points that survive are matched against the structure seen so far, in a small window around the
+filter's estimate. The window grows only when the rover is lost.
 
-Every run places six frogs in new spots: two inside bushes, two up in the trees, one in tall grass
-and one in an open glade. The true positions live only on the simulator and grading side. A test
-scans every robot package to make sure nothing on the robot can read them.
+<Figure src={chartDrift} alt="Position error over a 143 m drive: wheel odometry peaks at 4.69 m, wheel plus IMU at 1.23 m, and the LiDAR-corrected filter stays below 0.41 m" chart>
+  Three estimators on the same 143 m forest drive. Wheel odometry drifts by up to 4.69 m, adding the IMU
+  cuts that to 1.23 m, and matching trunks brings it to 0.41 m. The last one also stops growing, because
+  the rover keeps meeting trunks it has already mapped.
+</Figure>
+
+# Reading the ground
+
+The terrain node turns LiDAR and near-range depth into an 8 × 8 m elevation map with 5 cm cells. For
+every cell it asks what a 4 cm wheel would want to know: how steep is it, is there a step, and is there
+a drop? Anything more than 0.45 m above the rover is ignored, so it can still pass under branches.
+
+```python title="ugv_traversability/features.py (shortened)"
+def slope_ramp(deg):
+    return slope_cap * np.where(np.isfinite(deg),
+                                _norm(deg, p.slope_safe_deg, p.slope_critical_deg), 0.0)
+
+slope_lethal = np.nan_to_num(slope) >= p.slope_critical_deg         # 23 degrees
+known = np.isfinite(h) & (ok | step_lethal | dropoff_lethal)
+cost = np.round(slope_ramp(slope)).astype(np.int16)
+cost[slope_lethal | step_lethal | dropoff_lethal] = 100
+cost[~known] = -1                                                  # unseen is not safe
+```
+
+The shape of `slope_ramp` took three versions and most of a development phase. My first graded cost
+rose so quickly that the planner rejected parts of the only road up the hill. A yes/no cost opened the road, but
+then the rover treated a 22° bank and flat ground as equally good. The current one rises with the slope
+and stops at 82, just below the limit of 87 at which a path is refused. Steep ground is expensive but
+never forbidden until it is dangerous.
+
+<Figure src={chartCost} alt="Cost against slope: zero up to 8 degrees, rising to 82 at 23 degrees, then lethal at 100" chart>
+  Cost against slope. The binary version treats everything below 23° alike. The graded version prefers
+  gentle ground and still leaves a steep road open when it is the only one.
+</Figure>
+
+I checked the terrain map against the true geometry of the world on a 30 m off-trail drive. It found
+**92.6%** of the real obstacle cells, **91.1%** of what it marked as an obstacle was one, and it wrongly
+closed **2.1%** of the free ground. Using the depth camera out to 6 m instead of 2 m more than doubled
+that last number, so I kept the shorter range.
+
+<Figure src={hillTerrain} alt="Hill world: a wide green drivable road with red lethal edges, and a light blue arrow pointing toward a call">
+  The hill world. The drivable road is green and its edges are red. The light blue arrow is the
+  direction of a call the rover has just heard.
+</Figure>
+
+# Driving without tipping over
+
+On rough ground it wasn't the slope that tipped the rover, it was crossing an edge too fast. The body
+tips at a rate equal to the speed times the change in ground tilt per meter, $\kappa$, and the
+elevation map already contains $\kappa$. So the speed limit at any spot is
+
+$$
+v_{\max} = \max\left(\frac{\omega_{\max}}{\kappa},\; v_{\min}\right), \qquad
+\omega_{\max} = 6^{\circ}/\text{s}, \quad v_{\min} = 0.18\ \text{m/s}
+$$
+
+and the rover brakes early enough to reach it in time:
+
+```python title="ugv_traversability/rocking.py (shortened)"
+def limit_along(h, origin, res, s, xy, heading, p):
+    s, change = inclination_change(h, origin, res, s, xy, heading, p)
+    # ... keep only measured ground within the look-ahead distance ...
+    there = np.clip(p.max_rate_dps / np.maximum(change, 1e-6), p.min_speed, p.max_speed)
+    now = np.sqrt(there ** 2 + 2.0 * p.decel * np.maximum(s - p.margin, 0.0))
+    return float(min(now.min(), p.max_speed)), float(change.max())
+
+def govern(vx, wz, limit):
+    """Same arc, lower speed."""
+    if limit is None or abs(vx) <= limit:
+        return vx, wz
+    k = limit / abs(vx)
+    return vx * k, wz * k
+```
+
+`govern` scales the turn rate together with the speed. If it slowed only the wheels, the rover would
+turn more tightly than the planner asked and leave the path that had just been checked. Before this
+limit, the rover pitched faster than 25°/s nineteen times in 116 m. With it, that happened eight times
+in 349 m.
+
+Two more layers sit outside the navigation stack. **Slope descent** takes over when the rover tilts 18°
+or more and can't make progress, and a separate **10 Hz safety monitor** ends the mission if the rover
+tips, falls or loses a sensor.
+
+# Taking the photo
+
+Once a position is accepted, the rover looks for a free spot with a clear line of sight, about 1.4 m
+away, or 2.2 m if the frog is up a tree. It drives there, aims the pan-tilt camera at the estimated
+position and looks for the frog's green body and yellow vocal sac.
+
+<Figure src={runPhoto} alt="Photo taken by the rover: a green box around a small frog at the foot of a pine trunk, with its map position and ±0.41 m printed above" class="mx-auto max-w-2xl">
+  A photo from run F12. The green box is the rover's own detection of a frog at the foot of a pine, and
+  the header shows the position it worked out by sound alone.
+</Figure>
+
+Everything goes into a plain YAML record. This is the entry for that frog:
+
+```yaml title="survey.yaml (shortened)"
+- id: coqui_002
+  pos: [40.7, -9.996, 2.62]       # meters, from the start pose; no GPS involved
+  uncertainty_m: 0.414
+  height_class: ground
+  visually_confirmed: true
+  vantage: reached
+  acoustic:
+    bearings_used: 17
+    bearings_heard: 80
+    listening_places: 8
+    baseline_m: 10.336
+    parallax_deg: 27.6
+    rms_deg: 0.34
+  photo: photos/coqui_002.png
+```
+
+The fix rests on 17 of the 80 bearings it had heard. The others didn't agree with this position and were
+left out.
+
+# The bugs that cost the most time
+
+Very little of the lost time went into the algorithms. Most of it went into faults that produced no
+error message at all.
+
+## The trail had a curb
+
+Early on, only **8 of 24** scripted drives succeeded. The rover stalled, reared up or tipped over as soon
+as it left the trail, and the cause was the world, not the controller. The trail had near-vertical edges
+4 to 9 cm high. The dataset was built for a vehicle with 33 cm wheels, which would never notice them. The
+grass was solid too. I turned the edges into ramps, let the wheels pass through all 268 grass tufts and
+replaced the unstable wheel shapes, and then **24 of 24** drives succeeded.
+
+<Figure src={chartCurb} alt="Cross-section of the trail: near-vertical curbs on both sides in the original mesh, ramps after the repair" chart>
+  A slice across the trail, taken from the collision meshes before and after the repair.
+</Figure>
+
+## Unknown was stronger than lethal
+
+Nav2 stores a lethal cell as 254 and an unknown cell as 255. In a rolling costmap, the static layer
+merged its values by taking the larger number, so *unknown* quietly erased *lethal* and obstacles
+disappeared from the map. The fix is the layer order and two settings, plus a comment for the next
+person:
+
+```yaml title="config/nav2_survey_base.yaml (shortened)"
+global_costmap:
+  # StaticLayer MUST run before obstacle_layer with use_maximum: false.
+  # Its rolling-window max takes std::max(cost, master), and
+  # NO_INFORMATION = 255 > LETHAL = 254.
+  use_maximum: false
+  plugins: [traversability_layer, obstacle_layer, inflation_layer]
+  traversability_layer:
+    plugin: nav2_costmap_2d::StaticLayer
+    use_maximum: false
+  obstacle_layer:
+    plugin: nav2_costmap_2d::ObstacleLayer
+    combination_method: 1           # keeps the larger cost and skips unknown
+    max_obstacle_height: 1000.0     # the default is 2.0
+```
+
+The last line is a second bug. `max_obstacle_height` is measured from the origin of the map and not
+from the ground. The forest floor sits 2.6 to 3.3 m above that origin, so with the default of 2.0 every
+obstacle in the forest was "too high" and was discarded.
+
+## Backing up counted as driving forward
+
+Gazebo's wheel plugin reports speed as a distance over time, which can never be negative. When the rover
+reversed 0.59 m, the filter moved its position 0.59 m *forward*, and the whole terrain map went with it.
+The plugin's pose was still correct, so the sign can be recovered from that:
+
+```python title="ugv_coqui_behavior/wheel_odom_relay.py"
+def signed_speed(vx, prev_xy, xy, yaw):
+    if prev_xy is None or vx <= 0.0:
+        return vx
+    along = (xy[0] - prev_xy[0]) * math.cos(yaw) + (xy[1] - prev_xy[1]) * math.sin(yaw)
+    return -vx if along < -1e-6 else vx
+```
+
+## The map was half a minute old
+
+Computing the terrain map took 110 ms out of every 125 ms, so messages queued up and the planner was
+sometimes working with data **27 seconds** old. Nothing failed. The rover just drove as if it remembered
+the forest instead of seeing it. After I made the computation cheaper, the data stayed under 0.25 s old.
+
+# Keeping the answers out of reach
+
+A simulated robot can cheat by accident. One convenient subscription to the simulator's true pose and
+every result is worthless. So the true frog positions exist only in the sound simulator and the grading
+script, and a test reads the source of every file on the robot's side and fails if any of them mentions
+the simulator's private topics:
+
+```python title="test/test_answer_key_separation.py (shortened)"
+FORBIDDEN = ('sim_truth', 'forest_survey.yaml', 'hill_survey.yaml', 'park_survey.yaml',
+             '/sim/', 'truth_file', 'active_frog_info', 'emitter_markers',
+             'model_states', 'link_states', 'get_entity_state', 'gazebo_msgs')
+
+def test_robot_side_never_references_the_answer_key():
+    offences = [r for p in robot_side_files() for r in references(p)]
+    assert not offences, 'robot-side code must not use the simulation answer key'
+
+def test_the_check_catches_a_reference(tmp_path):
+    p = tmp_path / 'sneaky_node.py'
+    p.write_text("x = 1\nsub = '/sim/coqui_truth_markers'\n")
+    assert len(references(str(p))) == 1
+```
+
+The second test checks the first one. A guard that never fires looks exactly like a guard that works.
+
+It is one of **293** automated tests. Others replay recorded failures, including a phantom that two calling
+frogs once produced, so a bug that has been fixed stays fixed.
 
 # Results
 
-- **12/12 frogs located** across forest missions, with **0 false positives** and **0.17 m** mean
-  horizontal error
-- **24/24** forest drive trials completed
-- Localization drift over a 330 m mission: **4.7 m → ≤ 0.4 m**
-- **230 automated tests** (147 package unit tests and 83 pooled regression tests), plus live ROS 2
-  launch checks and headless Gazebo benchmarks
+Every run below is simulated. After each one, a separate script compares the recorded positions with the
+true ones. Six frogs are hidden in each world: behind trunks, inside bushes, up trees and in tall grass.
 
-# Engineering details
+| World | Runs | Best run | Position error in that run |
+|:---|:---|:---|:---|
+| Forest | 16 | 6 of 6 | 0.14 m mean, 0.37 m worst |
+| Park | 1 | 5 of 6 | not graded, because the random layout wasn't saved |
+| Hill | 12 | 6 of 6 | 1.35 m mean, 2.52 m worst |
 
-- Everything runs in Docker (Ubuntu 22.04, ROS 2 Humble, Gazebo 11) with GPU forwarding. Two
-  scripts start the world and the full stack.
-- Each launch is tagged so that `Ctrl+C` or closing the terminal shuts down Gazebo, RViz, Nav2 and
-  RTAB-Map in 1–2 seconds, with no leftover processes.
-- A headless trial runner gives each trial its own ROS domain and Gazebo port, so many trials can
-  run side by side and grade themselves.
+## Forest
 
-I'm also porting the base workspace to ROS 2 Jazzy and Gazebo Harmonic;
+All six frogs were found in **10 of the 16 graded runs**. Across all of them the rover recorded 79
+positions, and every one was within 0.8 m of a real frog. It never reported a frog that wasn't there.
+
+<Figure src={chartForest} alt="Map of the forest with the rover's path looping through trail, grass and bushes, and six numbered frog positions" chart>
+  Path and recorded frogs of run F1. Frog 1 is behind a trunk, 2 in a bush, 3 on a tree, 4 in tall grass,
+  5 in the open and 6 in a clearing to the west.
+</Figure>
+
+Finding the frogs and finishing safely turned out to be different achievements. Of those 16 runs, 7
+returned to the start, 2 stopped more than 10 m short, 3 ended with the rover tipped over and 4 were
+interrupted. The software also changed between runs, so this is a record of what successive versions did
+and not a success rate.
+
+The run in the video is the only one with every improvement in it. It recorded five frogs with a mean
+error of 0.10 m and parked 0.20 m from where it started. It had also located the sixth, 0.08 m from its
+true position, but a bug in how postponed photos are handled dropped that frog from the final record.
+
+## Hill
+
+The hill has a switchback road that climbs 11 m to a ridge. In the best run the rover drove the lower
+road, climbed the switchback, followed the ridge and recorded all six frogs, four of them within 2 m.
+The other runs recorded five or fewer, and none of the twelve returned to the start.
+
+<Figure src={chartHill} alt="Contour map of the hill with listening stops in order and the true and recorded position of each frog" chart>
+  Hill run H9. Crosses are the true positions, dots are what the rover recorded, and the labels give the
+  error. The orange line joins the listening stops in order.
+</Figure>
+
+# What still goes wrong
+
+## It can't make up its mind
+
+In one hill run the rover made 122 exploration decisions after the second frog. It chose the frontier on
+the right 61 times and the one on the left 58 times, and opened neither.
+
+<Figure src={chartFrontier} alt="Plot of 122 decisions alternating between a right and a left frontier while the rover moves back and forth in the middle" chart>
+  Each mark is one decision. From the west the rover usually picked the frontier in the east, and from the
+  east the one in the west, so it kept turning around in the middle.
+</Figure>
+
+The log led to one line, a shortcut I had written to save planning calls:
+
+```python title="ugv_coqui_behavior/coqui_survey_node.py"
+straight = math.hypot(cand[0] - p[0], cand[1] - p[1])
+if L <= 1.25 * straight + 0.8:     # nearly a straight line: take it and stop looking
+    return cand, L
+```
+
+`L` is the path length weighted by terrain cost. Both frontiers end in a few steep meters that add a
+roughly fixed penalty. From far away the penalty is small next to the distance and the frontier passes.
+From nearby it doesn't, so the rover accepts the *other* frontier, the one behind it. Of those 119
+choices, 89 went to whichever frontier was farther away. The fix is to compare real path costs across all
+candidates and hold on to a goal until it is reached or proven unreachable.
+
+## Noise closes a road it has already driven
+
+<Figure src={hillBoxedIn} alt="Hill map with red lethal cells closing in on the rover, beside the Gazebo view of it next to a tree">
+  Run H8 near its end, in UNSTICK. Only the narrow green strip is still considered drivable.
+</Figure>
+
+The shelf at the foot of the switchback slopes about 20°, only 3° under the limit. Small errors in tilt
+and height pushed cells over it one after another, until 1,227 of the 1,600 cells around the rover were
+lethal or close to it, including the road it had come in on. The map had no memory that the rover had just driven there.
+Four hill runs ended on that shelf. The graded cost, slip compensation and clearing of old terrain were
+all built for this, but I have not yet shown that they solve it.
+
+<Figure src={chartTrap} alt="Costmap of run H7: the path already driven runs through cells that are now marked lethal, with the trapped rover in the middle" chart>
+  The same trap in run H7. The blue line is the route the rover drove in on, which the map now says is
+  impossible.
+</Figure>
+
+## What simulation doesn't tell you
+
+- **The camera has it easy.** It looks for a bright green and yellow model in daylight. A real coquí is
+  small, brown and active at night, so it would take a light and a trained detector.
+- **Dense choruses are hard.** In one run more than half the calls (1,136 of 2,121) overlapped too much
+  to use.
+- **Geometry can't identify materials.** Tall grass and a rock can have the same shape.
+- **Nothing in these worlds moves.** A person walking past would leave a trail of false obstacles.
+- **There are few runs per version.** They show what the system can do and how it fails, not how often.
+
+# Running it
+
+Everything runs in Docker, so the only requirements are Docker and a display. It takes two terminals:
+
+```bash title="Terminal 1: world, frogs and sound"
+./docker/build_image.sh
+./docker/shell.sh
+./docker/latest-scripts/run_coqui_survey_sim.sh seed:=42        # or profile:=hill, profile:=park
+```
+
+```bash title="Terminal 2: the rover"
+./docker/shell.sh
+./docker/latest-scripts/run_coqui_survey.sh
+```
+
+Each run leaves a folder with `survey.yaml`, the photos and a timestamped log of every decision. The
+grader compares it with the true positions afterwards, and the tests run without a simulator:
+
+```bash
+ros2 run ugv_coqui_behavior eval_survey /root/ugv_ws/coqui_surveys/<run_id>/survey.yaml --profile forest
+./tests/run_all.sh --offline
+```
+
+# What I would do next
+
+The fixes for the two main failures come first: compare real path costs when choosing a frontier, and
+give ground the rover has already driven a lasting benefit of the doubt. After that comes the physical
+rover, because nothing here has touched real dirt yet.
+
+The report also proposes a design I haven't built. A terrain cost would be learned from demonstrated
+drives (inverse reinforcement learning), with today's fixed safety limits applied *after* it. A learned
+model can say that grass is nicer to drive on than gravel. It should never be able to say that a 30°
+slope is fine.
+
+I'm also moving the base workspace to ROS 2 Jazzy and Gazebo Harmonic, and
 [the port write-up](/blog/detail/ros2-humble-to-jazzy-port) covers where that stands.

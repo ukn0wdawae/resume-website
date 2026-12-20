@@ -76,6 +76,15 @@ const projects = defineCollection({
       homepage: z.boolean().optional(),
       highlight: z.boolean().optional(),
       url: z.string().url().optional(),
+      /** Live hosted demo URL; adds a "Live demo" button to the page header */
+      demo: z.string().url().optional(),
+      /** PDF served from /public; adds "View report" and "Download PDF" to the page header */
+      report: z
+        .object({
+          href: z.string().regex(/^\/.+\.pdf$/, 'Use a path under /public, e.g. /reports/name.pdf'),
+          filename: z.string().endsWith('.pdf'),
+        })
+        .optional(),
     }),
 })
 

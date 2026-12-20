@@ -1,0 +1,346 @@
+---
+title: 'Trading Bot: A C++20 and CUDA Research Engine'
+description: 'A simulation-only trading engine in C++20 and CUDA. It tests ten strategies on $100 under a strict 10% loss limit and reports what it finds.'
+date: 2026-12-16
+tags: [ 'computer-science-projects', 'machine-learning/ai-projects', 'cpp-projects' ]
+image: './cover.png'
+linkOpen: true
+homepage: true
+highlight: true
+---
+
+import StrategyScatter from '@/components/StrategyScatter.astro'
+
+# In short
+
+I wanted to know whether a small account could reach an ambitious target safely. Start with **\$100**,
+make at least **50% a year**, and never fall more than **10%** below the highest value the account has
+reached.
+
+The bot is a C++20 program that plays that question out on historical prices. It runs ten strategies
+side by side, trains small neural networks on the CPU or on an NVIDIA GPU, enforces the loss limit in
+code, and writes every decision to a report.
+
+**The answer so far is no.** From 2018 to 2025, no strategy made 50% in any calendar year while staying
+inside the limit. That is useful to know before risking money, and it is why the bot trades only in
+simulation. It has no code that can place a real order.
+
+| | |
+|:---|:---|
+| Language | C++20, about 2,100 lines with tests, and CUDA for the model |
+| Markets | S&P 500 and Bitcoin, daily prices |
+| Strategies | 3 benchmarks, 7 with the loss limit |
+| Models | 6,427 small neural networks, one per market and day |
+| A full backtest with stress tests | 0.22 s on 8 CPU threads |
+| Status | In progress, simulation only |
+
+# The result
+
+Each row starts with its own \$100 in January 2018 and ends in December 2025. Trading costs are included.
+Drawdown is the largest fall from a previous peak.
+
+| Strategy | Final value | Per year | Worst drawdown |
+|:---|---:|---:|---:|
+| Bitcoin, held | \$648.61 | 26.33% | 81.38% |
+| Bitcoin, 200-day trend | \$519.88 | 22.88% | 59.62% |
+| S&P 500 and Bitcoin, 200-day trend | \$352.65 | 17.06% | 46.27% |
+| S&P 500, held | \$253.80 | 12.35% | 33.92% |
+| S&P 500, 200-day trend | \$185.41 | 8.02% | 23.83% |
+| Half S&P 500, half cash | \$163.49 | 6.34% | 17.61% |
+| **With the 10% limit** | | | |
+| Momentum | \$113.35 | 1.58% | 3.55% |
+| 200-day trend | \$111.34 | 1.35% | 2.88% |
+| Trend, sized by volatility | \$107.64 | 0.93% | 1.59% |
+| Neural network | \$106.18 | 0.75% | 2.96% |
+| Ensemble | \$105.83 | 0.71% | 1.08% |
+| Mean reversion | \$99.95 | -0.01% | 4.59% |
+
+<StrategyScatter>
+  Hover or tab through the points for exact values. Everything that earned a lot also fell a lot, and
+  everything that kept to the limit earned less than 2% a year.
+</StrategyScatter>
+
+The tenth strategy adds news alerts to the ensemble. It isn't in the table because this price history
+comes without news.
+
+Bitcoin alone made more than 50% in five of the eight years. In the calmest of those five, it was still
+**41%** below its peak at one point.
+
+The limit itself explains why the safe strategies earn so little. To stay within 10%, the engine keeps
+92% of the account's highest value in cash, so only about \$8 of every \$100 is ever at work. For the whole
+account to grow by 50% in a year, that \$8 would have to earn more than six times its own size.
+
+## And in 2026?
+
+I ran the same rules again with a new \$100, from January 1 to December 15, 2026. All six limited
+strategies ended slightly down, between **\$97.19** and **\$99.86**. Holding the S&P 500 ended at \$99.83,
+after falling 11.8% along the way. The largest fall among the six was 2.8%, so the limit held, but there was
+no profit to protect.
+
+# How it avoids fooling itself
+
+It is easy to write a backtest that makes money. Let a decision see a price it couldn't have known yet,
+forget the trading costs, try enough variants and one of them will look brilliant. Most of the engine
+exists to prevent that:
+
+- **Decide today, trade tomorrow.** A signal computed from one day's close is filled at the next
+  available price, never at the price that produced it.
+- **Costs on every trade.** 0.05% for the stock side and 0.30% for Bitcoin.
+- **Broker rules.** No order under \$1, quantities rounded down, and money from a sale in one market is not
+  available to the other on the same day.
+- **Fixed rules.** Every threshold is a plain number in the code. Nothing searches for the values that
+  would have earned the most.
+- **Stress runs.** Every strategy under the limit runs again with double the costs, and again with each
+  trade a day late. Trading late cut momentum from 1.58% to 1.10% a year but *helped* four of the other
+  five, a good sign that differences this small are mostly luck.
+- **Bad data stops the run.** Unsorted dates, impossible prices and missing columns are errors that name
+  the file and the line.
+
+Each strategy is a short rule that returns how much of its allowance to use:
+
+```cpp title="src/market.cpp (shortened)" showLineNumbers
+double weight(Strategy strategy, const Bar& bar, const Signal& s, bool holding) {
+    const bool trend = bar.close > s.mean200;
+    const bool rising = s.momentum > 0;
+    const bool learned = s.score >= (holding ? .48f : .55f);   // harder to enter than to stay
+    const auto scaled = std::min(1.0, .015 / std::max(1e-8, s.sigma));
+    switch (strategy) {
+    case Strategy::trend:      return trend;
+    case Strategy::momentum:   return rising;
+    case Strategy::reversal:   return s.z < (holding ? 0 : -1.5);
+    case Strategy::volatility: return trend ? scaled : 0;
+    case Strategy::neural:     return learned;
+    case Strategy::ensemble:
+    case Strategy::news:       return learned && (trend || rising) ? scaled : 0.0;
+    default:                   return 0;
+    }
+}
+```
+
+Two thresholds for the neural network, 0.55 to buy and 0.48 to keep holding, stop it from trading back and
+forth when the score hovers around the middle.
+
+# The loss limit
+
+The limit follows the account's **peak**, not its starting value. It begins at \$90. If the account reaches
+\$120, the limit moves up to \$108 and never comes back down. Waiting until 10% is gone would be too late,
+so the controller reacts in steps:
+
+| Below the peak | What happens |
+|:---|:---|
+| 3% | New positions are half the size |
+| 5% | No new purchases |
+| 8% | Sell everything and pause |
+| 10% | Recorded as a breach, permanently |
+
+```cpp title="src/market.cpp"
+Level Risk::observe(double equity, double low) {
+    if (!std::isfinite(equity) || !std::isfinite(low) || low < 0 || equity < low)
+        throw std::runtime_error("Invalid portfolio mark");
+    // Compare the stress mark with a peak known before that mark. A closing
+    // high cannot have preceded the same day's low in this simulation.
+    breached |= low <= peak * (1 - loss_limit);
+    paused |= low <= peak * 0.92;
+    peak = std::max(peak, equity);
+    if (breached) return Level::breach;
+    if (paused) return Level::paused;
+    if (equity <= peak * .95) return Level::restricted;
+    if (equity <= peak * .97) return Level::reduced;
+    return Level::normal;
+}
+```
+
+`breached` and `paused` can be switched on here but never off, so a good week doesn't erase a bad one. The
+check also uses the day's *low* and not only its close, because an account that recovered by evening still
+went through the afternoon.
+
+No limit like this is a guarantee. Prices can jump past it overnight, which is the other reason most of
+the account stays in cash.
+
+# A small neural network, trained 6,427 times
+
+The learning part is deliberately tiny: eight inputs, eight hidden units, one output. The inputs describe
+recent returns, volatility, distance from the recent high and trading volume. The output is the
+probability that a five-day trade would cover its own costs.
+
+There is one network per market **per day**. For every date, a fresh model is trained on the 160 most
+recent examples whose outcome was already known that evening, makes one prediction and is thrown away. A
+model trained once on the whole history would already have seen the future it is being tested on.
+
+That makes thousands of small, independent training jobs, which suits a GPU well. I didn't want two
+versions of the math, one for each processor, slowly drifting apart. So there is one function, and both
+compilers read it:
+
+```cpp title="src/network.cuh (shortened)"
+// This same function is compiled by the host C++ compiler and NVIDIA NVRTC.
+MODEL_FN float predict_window(const float* samples, const float* labels, int today,
+                              int count, int forecast_horizon) {
+    constexpr int D = 8, H = 8;
+    float w[H][D], bias[H] = {}, v[H], intercept = 0;
+    // ... fixed-seed initialization ...
+
+    // Two chronological passes. The last training target is realized at today's close.
+    for (int step = 0; step <= 2 * count; ++step) {
+        bool infer = step == 2 * count;
+        int row = infer ? today : today - forecast_horizon - count + 1 + step % count;
+        // ... forward pass ...
+        const float p = 1.0f / (1.0f + expf(-z));
+        if (infer) return p;
+        const float update = (step < count ? 0.028f : 0.014f) * (p - labels[row]);
+        // ... backward pass ...
+    }
+    return -1;
+}
+```
+
+On the GPU, `MODEL_FN` becomes `__device__` and a five-line kernel gives each date its own thread. On the
+CPU, it becomes `static` and the thread pool below does the same job.
+
+```cpp title="src/kernel.cu"
+extern "C" __global__ void rolling_mlp(const float* samples, const float* labels, int n,
+                                       int first, int count, int horizon, float* scores) {
+    int i = first + int(blockIdx.x * blockDim.x + threadIdx.x);
+    if (i < n) scores[i] = predict_window(samples, labels, i, count, horizon);
+}
+```
+
+The kernel is compiled while the program runs, for whichever GPU it finds. If there isn't one, the bot
+says so and uses the CPU. Both builds turn off fused multiply-add, an optimization that rounds slightly
+differently on each processor. Over the full backtest, the largest difference between a CPU score and a
+GPU score is **0.00000009**, and every account value is identical.
+
+The test I trust most overwrites the future. It replaces all the data after a given day with zeros, runs
+the model again and requires every earlier prediction to come out exactly the same:
+
+```cpp title="tests/tests.cpp"
+std::fill(y.begin() + 401 - horizon, y.end(), 0);
+for (auto it = x.begin() + 401; it != x.end(); ++it)
+    it->fill(0);
+auto changed = cpu_predict(x, y, 2);
+EXPECT(std::equal(scores.begin(), scores.begin() + 401, changed.begin()));
+EXPECT(changed.back() != scores.back());
+```
+
+# Is the GPU worth it?
+
+Not yet. These are timings of the model alone on my laptop, a Ryzen 7 5800H with an RTX 3060:
+
+| Networks trained | 1 CPU thread | 8 CPU threads | GPU |
+|---:|---:|---:|---:|
+| 4,000 | 0.05&nbsp;s | 0.01&nbsp;s | 0.18&nbsp;s |
+| 20,000 | 0.25&nbsp;s | 0.04&nbsp;s | 0.16&nbsp;s |
+| 100,000 | 1.28&nbsp;s | 0.17&nbsp;s | 0.17&nbsp;s |
+| 500,000 | 6.23&nbsp;s | 0.86&nbsp;s | 0.19&nbsp;s |
+
+The GPU takes between 0.16 and 0.19 seconds whatever it is given, and nearly all of that is start-up,
+mostly compiling the kernel. Two markets need about 6,400 networks, so eight CPU threads win easily. The
+two are level at around 100,000. At half a million, which is what a few hundred stocks would need, the GPU
+is **4.6 times** faster than eight threads and **33 times** faster than one.
+
+# Threads without surprises
+
+Strategies, downloads, file loading and training on the CPU all share one small helper. Workers take the
+next index from an atomic counter, and each writes only to its own slot, so the results need no lock:
+
+```cpp title="include/trade/parallel.hpp (shortened)"
+// next, cancel, error and mutex are declared above
+{
+    std::vector<std::jthread> pool;
+    for (std::size_t n = 0; n < std::min<std::size_t>(workers, count); ++n) {
+        pool.emplace_back([&] {
+            try {
+                while (!cancel.stop_requested()) {
+                    const auto i = next.fetch_add(1, std::memory_order_relaxed);
+                    if (i >= count) break;
+                    work(i);
+                }
+            } catch (...) {
+                std::lock_guard lock(mutex);
+                if (!error) error = std::current_exception();
+                cancel.request_stop();
+            }
+        });
+    }
+}   // every jthread joins here
+if (error) std::rethrow_exception(error);
+```
+
+The inner braces do the important work. `std::jthread` joins in its destructor, so by the closing brace
+every worker has finished, even if one of them threw. The first error stops the others and is rethrown to
+the caller. Relaxed ordering is enough for the counter because it only hands out numbers, and the join is
+what makes the results visible. The tests check that one thread and four threads give identical output.
+
+# A paper account that checks its own history
+
+`trading-bot paper` keeps a running simulated account in SQLite. Each day stores a SHA-256 hash of that
+day's prices, news, positions and orders together with the hash of the day before. On the next run the
+engine replays the whole history and compares:
+
+```cpp title="src/journal.cpp (shortened)"
+hash = digest(hash + payload + std::format("|{}|{}|{}|{}|{}|{}|{}|{}", date, p.equity, p.cash,
+              p.status, p.positions[0], p.positions[1], p.next[0], p.next[1]));
+if (fresh) {
+    session.insert(date, hash, /* ... */);
+} else if (existing.column(0) != date || existing.column(1) != hash) {
+    throw std::runtime_error("Paper history changed on " + date +
+                             ". Review the feed or use a separate journal.");
+}
+```
+
+If a data provider quietly corrects an old price, or I change a rule, the run stops and names the day. A
+record of past decisions is only worth keeping if it can't change quietly. New days are added in one
+transaction, so a crash leaves the old account intact.
+
+`trading-bot watch` does this on a loop. It checks the price files every 30 seconds and adds a day only
+when the data is complete and recent. Otherwise it reports the reason, such as Bitcoin prices that are out
+of date. A second thread raises an alarm if a check hangs, and putting a file named `PAUSE` in the folder stops
+everything.
+
+# News and options
+
+**News** can only make the bot more careful. Headlines are normalized and hashed, so the same story from
+two sources counts once in a seven-day window. Words such as "trading halt" or "bankruptcy" block new
+purchases through the next day. A headline can never trigger a purchase.
+
+**Options** are kept apart from the main account. Buying one contract at \$0.10 a share costs \$10, which is
+the entire loss allowance in a single trade, and all of it can be lost. The options command replays a file
+of quotes with strict rules: at most \$1 per position, no crossed or expired quotes, and every contract
+must be sold before it expires.
+
+# Running it
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+
+./build/trading-bot demo                                     # generated prices, no download
+./build/trading-bot fetch-fred --data data/fred              # public S&P 500 and Bitcoin history
+./build/trading-bot backtest --data data/fred --stress       # every strategy, plus stress runs
+./build/trading-bot backtest --data data/fred --backend cuda # require the GPU
+./build/trading-bot paper --data data/fred --out paper       # extend the simulated account
+./build/trading-bot watch --data data/fred --out paper       # keep it up to date
+```
+
+Every run writes CSV files of the daily values, yearly results and trades, plus an HTML report with a chart
+for each strategy.
+
+# What the numbers leave out
+
+- The free price history has one price per day, so falls within a day are invisible. It also leaves out
+  S&P 500 dividends, which makes holding the index look worse than it was.
+- Cash earns nothing in the simulation, and taxes are ignored.
+- I have looked at all of this history, so it can't serve as an unseen test. Only new days can do that, and
+  that is the purpose of the paper account.
+
+# Where it stands
+
+I set the goal, the loss limit and the choice of C++ and CUDA. The code is written with OpenAI's Codex from
+that brief, and it is still changing. The results and timings on this page come from running the engine on
+my laptop on December 16, 2026.
+
+Next are daily prices with real opening prices, highs and lows, then a longer stretch on the paper account.
+If a strategy can't beat a plain mix of index fund and cash at the same level of risk, I'd rather find out
+here.
+
+*This is a software project and not financial advice. All results are hypothetical.*

@@ -1,0 +1,125 @@
+Rochester, NY (Open to Relocation) | +1 (904) 497-0999 | md1649@g.rit.edu
+MANVITH REDDY DAYAM linkedin.com/in/manvith-reddy-dayam-380581242
+|
+| manvith.space
+github.com/ukn0wdawae
+
+SUMMARY
+Software & Systems Engineer (M.S. CS, RIT, Dec 2026) building in C++, Python, and TypeScript across autonomous ROS 2 robotics, full-stack
+Next.js/PostgreSQL apps, 3D WebGL engines, and vision-guided automation—seeking Software, Systems, or Robotics/AI Engineering roles.
+
+TECHNICAL SKILLS
+Languages
+
+C++, C, Python, TypeScript, JavaScript, Java, SQL, Cypher, Bash, Haskell
+
+Systems & Networking
+
+C++ Concurrency, CUDA, WebAssembly, Linux, Docker, CMake, TCP/IP, HTTP/TLS, WebSockets, MQTT, Git
+
+Databases & Distributed
+
+PostgreSQL, Neo4j, SQLite, Prisma, Apache Kafka, PySpark, Query Optimization, Indexing, ACID, WAL Recovery
+
+Web & Full-Stack
+
+React, Next.js, Node.js, FastAPI, Flask, TanStack Query, Pusher, NextAuth, JWT, Zod, Tailwind CSS, Astro, Vite, Playwright
+
+ML, Robotics & 3D
+
+PyTorch, TensorFlow, scikit-learn, OpenCV, NumPy, Pandas, XGBoost, Reinforcement Learning, ROS 2, Three.js, WebGL
+
+CS Fundamentals
+
+Data Structures & Algorithms, Graph Theory, Compilers, Distributed Systems, Operating Systems, Cryptography
+
+EXPERIENCE
+
+Simpore Inc.
+
+Jan 2025 – Sep 2025
+
+Software & Electro-Mechanical Engineer Co-Op
+Rochester, NY
+• Cut 100-unit micro-assembly time from 15 hours to 5 minutes (180x speedup) by retrofitting a pick-and-place machine with automated
+adhesive dispensing, G-code motion control, and OpenCV sub-pixel part alignment. [Video]
+• Eliminated manual cleanroom gauge checks and in-person valve trips for production engineers by building a C/C++ ESP32 hub streaming
+continuous temperature, tank-pressure, and lab telemetry over MQTT to a Raspberry Pi / Home Assistant server with remote valve actuation.
+• Isolated housing-tolerance defects that drove a precision-part supplier upgrade across 100-unit / 5-min runs by automating inline vision
+boundary detection on uneven plastic housings and 4-stage pre-/post-cure image logging.
+• Reduced ISO quality-document approval turnaround by 60% by building an audit-ready state-machine workflow with role-based permissions and
+live WebSocket status updates.
+PERSONAL PROJECTS
+
+Autonomous Off-Road UGV — Coquí Frog Survey
+
+[GitHub]
+
+[Portfolio]
+
+2026
+
+[Report PDF]
+
+Automates nighttime wildlife surveys of thumb-sized coquí tree frogs—allowing a 6-wheel rover to explore unmapped forest terrain without GPS,
+locate calling frogs hidden in bushes and up trees in 3D by ear, drive to a clear viewpoint to photograph each frog, and return home.
+• Cut GPS-denied drift over 143 m from 4.69 m to 0.41 m and localized frog calls in 3D to 0.14 m best-run error by fusing wheel/IMU odometry
+with 3D LiDAR tree-trunk matching and a 5-microphone frequency-domain acoustic pipeline.
+• Achieved 24/24 completed forest navigation trials and 293 passing automated tests across randomized 3D hill and forest worlds in a
+containerized Linux/Docker ROS 2 & Gazebo harness with a 10 Hz safety monitor.
+
+Vasavi Diagnostics — Clinical Lab, Billing & Patient Portal
+
+[Live Demo]
+
+[GitHub]
+
+[Portfolio]
+
+2026
+
+Role-based pathology lab & patient portal (Patient, Lab Admin, Owner) on Next.js, React 19, TypeScript & PostgreSQL 17—unifying 377-test /
+448-biomarker reporting, longitudinal trends, capacity-locked visit booking, integer-paise billing, and multilingual vector PDFs.
+• Benchmarked 3.8–10.0 ms p50 (<21 ms p95) reads across 1M synthetic patients (800 reads on 8 workers in 779 ms) in PostgreSQL 17 while
+preventing double-payments and slot overbooking via row-locked ACID transactions, optimistic versioning, and idempotent retries.
+• Isolated patient data across 3 roles via scrypt staff passwords, SMS OTP + access-code patient login, DB rate throttling, and 30-day AES-256 AWS
+S3 soft-delete recovery (SKIP LOCKED worker), plus a pdf-lib / fontkit Indic-script PDF engine, tested by Playwright E2E & integration tests.
+
+Suspended Engineering Anatomy — Interactive 3D Wire-Hung Gallery
+
+[Live Demo]
+
+[GitHub]
+
+2026
+
+Interactive 3D web gallery inspired by Paul Veroude’s View Suspended—hanging 206 procedurally modeled parts across 6 machines (superbike,
+2026 F1 car, hybrid drivetrain, NVIDIA GB200 AI rack, heat pump, Mini LED TV) on tensioned ceiling wires to explore how each system works.
+• Computed balanced single- and dual-wire suspension anchors along true 3D part ridges (rather than bounding boxes) by sampling world-space
+mesh and InstancedMesh vertices in a shared Three.js / WebGL 2 PBR studio engine.
+• Cut idle GPU load via on-demand dirty-flag rendering while delivering smooth cubic-eased assembly transitions, raycast part picking, and
+subsystem search across a zero-CAD Vite web app and C++20 / Emscripten WebGL 2 prototype.
+
+EDUCATION
+
+Rochester Institute of Technology (RIT) — Master of Science in Computer Science
+
+Jan 2024 – Dec 2026 · Rochester, NY
+
+Coursework: Database System Implementation, Distributed Systems, Compiler Construction, Computation Theory, Cryptography, Algorithms,
+Computer Vision
+Academic Highlights: Optimized relationship-heavy product recommendations over 540K retail transactions via Neo4j/Cypher index-anchored
+graph traversal vs. 4-way SQL self-joins with query-plan profiling and ACID/WAL recovery analysis; built a 47-class PyTorch/OpenCV handwriting OCR
+pipeline and pure Haskell functional geometry models.
+
+Shiv Nadar University — Bachelor of Science in Mechanical Engineering
+
+Aug 2019 – May 2023 · Greater Noida, India
+
+Coursework: Mechatronics & Control Systems, Engineering Mathematics, Computational Fluid Dynamics, Finite Element Analysis
+
+INTERESTS & READING
+Interests: LeetCode (300+ problems in C++), reinforcement learning & efficient AI/ML for real-world robotics (Lucky Engine); reading C++
+Concurrency in Action, OSTEP, Computer Networking, Principles of Database Management, Understanding Cryptography, and LearnCpp.com.
+
+

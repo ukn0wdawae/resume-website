@@ -39,6 +39,20 @@ whether it is required) and, optionally, a screenshot. The model replies with st
  ]}
 ```
 
+That reply answers a page described like this:
+
+```text title="what the model sees (example)"
+[12] input type=text "First name" value="Jane" required
+[14] input type=email "Email" required
+[41] input role=combobox "Are you authorized to work here?" collapsed required
+[57] input type=file "Resume" required
+[63] button "Submit application" (offscreen)
+```
+
+Numbers instead of CSS selectors keep the model honest. It can only act on something that was really on the
+page, and an id that doesn't exist is an error it gets to read on the next step. Some pages have hundreds of
+elements, so when the list is too long, form fields are kept first, then whatever is on screen.
+
 The action set is small and explicit: `click`, `fill`, `choose`, `type`, `select`, `check`,
 `upload`, `press`, `scroll`, `goto`, `switch_tab` and `done`. Most of the engineering went into
 what happens around the model:
@@ -51,8 +65,80 @@ what happens around the model:
 - **Loop detection.** It fingerprints the page and each action. If the page doesn't change, or the
   same action repeats `loop_limit` times, the job is abandoned with a reason instead of burning
   tokens.
+- **Invalid JSON.** A reply that doesn't parse goes back with a note saying so, up to four tries in all.
 - **Tabs and email codes.** It follows new tabs and can read a verification code from an open
   Gmail tab.
+
+# Don't let the model check its own work
+
+A language model will happily report that a form is complete when it isn't. So the important checks are
+ordinary code that reads the page. This one runs on every reply, before anything is clicked:
+
+```python title="jobagent/agent.py (shortened)"
+def _batch_form_actions(actions, snap):
+    """Keep every empty-field action in order. Drop fills of fields that already
+    have a value, and Next while required fields are empty."""
+    field_kinds = {"fill", "type", "select", "check", "upload", "choose"}
+    pending = bool(unfilled_required(snap))
+    out, dropped = [], []
+    for a in actions:
+        kind, el = a.get("type"), _el(snap, a.get("id"))
+        label = (el or {}).get("label") or str(a.get("id"))
+        if kind == "click" and NEXTISH.search(label) and pending:
+            dropped.append(label[:80])      # "Next" and "Submit" have to wait
+            continue
+        if kind in field_kinds and el and _real_value(el) and not _is_option(el):
+            continue                        # already answered, leave it alone
+        out.append(a)
+    return out, dropped
+```
+
+If the model asks to press Submit while a required field is empty, the click is dropped and the next prompt
+lists exactly which fields are missing.
+
+`_real_value` is stricter than it sounds. A dropdown showing "Select..." has text in it but no answer, and
+one whose list is still open hasn't been committed yet.
+
+Knowing when to give up is the other half. Each step is recorded as a pair, what the model did and a hash of
+what the page looked like, and the loop guard counts how many of the latest records are the same:
+
+```python title="jobagent/agent.py (shortened)"
+def _trailing(records, pred):
+    n = 0
+    for r in reversed(records):
+        if not pred(r):
+            break
+        n += 1
+    return n
+
+def _fingerprint(snap):
+    """Changes when the URL, text, field values or scroll position change."""
+    return hashlib.md5((snap.url + snap.text + snap.describe_elements()).encode()).hexdigest()
+
+# in the main loop
+unchanged = _trailing(records, lambda r: r[1] == fp)
+if unchanged >= limit:
+    return self._abandon(f"page did not change during the last {unchanged} steps",
+                         step, page, history)
+```
+
+One step before the limit, the model is warned that its recent actions had no effect and told to try
+something different.
+
+# Passwords never reach the model
+
+The model decides where a password goes, but it never sees one. It writes a placeholder, and the browser
+layer swaps in the real value just before typing:
+
+```python title="jobagent/browser.py"
+def _secret(self, value: str) -> str:
+    for k, v in self.secrets.items():
+        value = value.replace("{{" + k + "}}", v)
+    return value
+```
+
+Password fields come back in the next snapshot as `(filled - hidden)`, so the value doesn't leak through
+the page either.
 
 # Guard rails
 
@@ -67,6 +153,13 @@ what happens around the model:
 
 Every job ends with a status (`applied`, `skipped`, `failed`, `need_human`, `dry_run`, ...), a
 reason, the full step log and a final screenshot on the dashboard.
+
+# Testing without spending tokens
+
+The smoke test runs the whole loop against a local fake application form, with a scripted stand-in for the
+model. The form is awkward on purpose: invisible radio buttons, a hidden file input behind a button and a
+text box inside an iframe. Its own JavaScript shows "Thank you for applying!" only if every answer is right.
+There is no API key, no network and no real employer involved.
 
 # Two model back ends
 

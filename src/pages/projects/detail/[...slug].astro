@@ -4,7 +4,7 @@ import Container from '@/components/Container.astro'
 import PostNavigation from '@/components/PostNavigation.astro'
 import TableOfContents from '@/components/TableOfContents.astro'
 import { badgeVariants } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import Layout from '@/layouts/Layout.astro'
 import { classifyProjectDomain } from '@/lib/world-data'
 import { formatDate } from '@/lib/utils'
@@ -90,6 +90,67 @@ const domain = classifyProjectDomain(post.slug, post.data.tags ?? [])
           </div>
         )
       }
+
+      {
+        (post.data.demo || post.data.url || post.data.report) && (
+          <div class="mt-6 flex flex-wrap gap-3">
+            {post.data.demo && (
+              <a
+                href={post.data.demo}
+                target="_blank"
+                rel="noopener"
+                class={buttonVariants({ variant: 'projects' })}
+              >
+                <Icon name="lucide:external-link" class="mr-2 size-4" />
+                Live demo
+              </a>
+            )}
+            {post.data.url && post.data.url !== post.data.demo && (
+              <a
+                href={post.data.url}
+                target="_blank"
+                rel="noopener"
+                class={buttonVariants({
+                  variant: post.data.demo || post.data.report ? 'outline' : 'projects',
+                })}
+              >
+                <Icon
+                  name={
+                    post.data.url.includes('github.com')
+                      ? 'lucide:github'
+                      : 'lucide:external-link'
+                  }
+                  class="mr-2 size-4"
+                />
+                {post.data.url.includes('github.com') ? 'GitHub' : 'Live demo'}
+              </a>
+            )}
+            {post.data.report && (
+              <>
+                <a
+                  href={post.data.report.href}
+                  target="_blank"
+                  rel="noopener"
+                  class={buttonVariants({
+                    variant: post.data.demo ? 'outline' : 'projects',
+                  })}
+                >
+                  <Icon name="lucide:file-text" class="mr-2 size-4" />
+                  View report
+                </a>
+                <a
+                  href={post.data.report.href}
+                  download={post.data.report.filename}
+                  class={buttonVariants({ variant: 'outline' })}
+                >
+                  <Icon name="lucide:download" class="mr-2 size-4" />
+                  Download PDF
+                </a>
+              </>
+            )}
+          </div>
+        )
+      }
     </section>
 
     {
@@ -120,7 +181,7 @@ const domain = classifyProjectDomain(post.slug, post.data.tags ?? [])
             </div>
           </div>
 
-          {headings.length > 0 && <TableOfContents headings={headings} />}
+          {headings.length > 0 && <TableOfContents headings={headings} sidebar />}
         </div>
       </aside>
 

@@ -1,56 +1,107 @@
 ---
 title: 'Language Sentiment Analysis'
-description: 'Sentiment Analysis of text'
+description: 'A small web app that labels text as positive, negative or neutral: a React page, a Flask API and a spaCy word counter you can read in a minute.'
 date: 2021-04-30
 tags: [ 'computer-science-projects', 'python-projects', 'machine-learning/ai-projects', 'full-stack-projects']
 image: '../../academics/rit-python/cs.jpg'
+url: 'https://github.com/ukn0wdawae/text-sentiment-analyzer'
 linkOpen: true
 ---
-live: https://sentiment-analysis-czsk.vercel.app/
 
-code : https://github.com/ukn0wdawae/sentiment-analysis
+Type a review and the app tells you whether it reads as positive, negative or neutral. Upload a JSON file
+of reviews and it draws a chart of the totals.
 
-## Simple text sentiment analyzer
+[Try it live](https://sentiment-analysis-czsk.vercel.app/) or
+[read the code](https://github.com/ukn0wdawae/text-sentiment-analyzer).
 
-```python title="text sentiment analyzer" showLineNumbers
-    import spacy
-import logging
+# How it fits together
 
-logging.basicConfig(level=logging.DEBUG)
+```text title="Request path"
+React page (Vercel)  ──POST /analyze──►  Flask API (Docker, Fly.io)  ──►  spaCy  ──►  {"sentiment": "positive"}
+```
 
+| Part | What it does |
+|:---|:---|
+| React, Tailwind and Recharts | The text box, the file upload and the chart |
+| Flask with CORS | Two endpoints: one for a single text, one for a file |
+| spaCy `en_core_web_sm` | Splits the text into words and finds the base form of each |
+| Docker on Fly.io | Runs the API and shuts it down when nobody is using it |
+
+The server sleeps when idle, so the first request after a quiet spell can take a few seconds.
+
+# The analyzer
+
+There is no trained sentiment model here. The program counts words from two short lists and compares the
+totals:
+
+```python title="backend/app/sentiment_analysis.py (shortened)" showLineNumbers
 nlp = spacy.load('en_core_web_sm')
-
-# Example sentiment word lists
-positive_words = set(["good", "great", "excellent", "amazing", "wonderful", "best", "fantastic", "positive", "love", "like", "happy", "joy", "awesome"])
-negative_words = set(["bad", "terrible", "awful", "worst", "hate", "dislike", "sad", "angry", "negative", "horrible", "poor"])
+positive_words = set(["good", "great", "excellent", "amazing", "wonderful", "best", "fantastic",
+                      "positive", "love", "like", "happy", "joy", "awesome"])
+negative_words = set(["bad", "terrible", "awful", "worst", "hate", "dislike", "sad", "angry",
+                      "negative", "horrible", "poor"])
 
 def analyze_sentiment(text):
-    try:
-        doc = nlp(text)
-        logging.debug(f"Processed doc: {doc}")
+    doc = nlp(text)
+    pos_count = 0
+    neg_count = 0
+    for token in doc:
+        if token.lemma_.lower() in positive_words:
+            pos_count += 1
+        elif token.lemma_.lower() in negative_words:
+            neg_count += 1
+    if pos_count > neg_count:
+        return 'positive'
+    elif neg_count > pos_count:
+        return 'negative'
+    else:
+        return 'neutral'
+```
 
-        # Count positive and negative words
-        pos_count = 0
-        neg_count = 0
+spaCy's job is the **lemma**, the dictionary form of a word. "Loved", "loves" and "loving" all become
+"love", so the list needs only one entry for them.
 
-        for token in doc:
-            if token.lemma_.lower() in positive_words:
-                pos_count += 1
-            elif token.lemma_.lower() in negative_words:
-                neg_count += 1
+# The API
 
-        logging.debug(f"Positive count: {pos_count}, Negative count: {neg_count}")
+`/analyze` takes one text and checks that it is there before doing any work:
 
-        if pos_count > neg_count:
-            return 'positive'
-        elif neg_count > pos_count:
-            return 'negative'
-        else:
-            return 'neutral'
-    except Exception as e:
-        logging.error(f"Error in analyze_sentiment: {e}")
-        raise e
-  ```
+```python title="backend/app/routes.py (shortened)"
+@main.route('/analyze', methods=['POST'])
+def analyze():
+    data = request.get_json()
+    if not data or 'review' not in data:
+        return jsonify({'error': 'No review text provided'}), 400
+    return jsonify({'sentiment': analyze_sentiment(data['review'])})
+```
 
+`/analyze-file` takes a `.json` file holding a list of texts and returns a label for each one. You can call
+either from a terminal:
 
+```bash
+curl -X POST https://backend-sentiment-analyzer.fly.dev/analyze \
+  -H 'Content-Type: application/json' \
+  -d '{"review": "I loved the screen but hated the keyboard"}'
+# {"sentiment": "neutral"}
+```
 
+# Where counting words breaks down
+
+The method is easy to explain, and so are its mistakes. These are real answers from the live app:
+
+| Text | Answer | Why |
+|:---|:---|:---|
+| I love this phone, the camera is great | positive | Two positive words |
+| The battery is terrible and the screen is awful | negative | Two negative words |
+| I loved the screen but hated the keyboard | neutral | One of each |
+| This is not good | **positive** | It sees "good" and ignores "not" |
+| It looks like a brick | **positive** | "Like" is on the list, whatever it means here |
+
+The lists hold 24 words between them, so most real sentences come back neutral.
+
+# What I would change
+
+1. **Handle "not".** spaCy already marks negation, so flipping the count for a negated word is a small fix.
+2. **Use the part of speech.** Counting "like" only when it is a verb removes the brick problem.
+3. **Replace the lists with a trained classifier**, and keep this version as the baseline it has to beat.
+4. **Show neutral results in the chart.** It counts only positive and negative today, so neutral reviews
+   go missing.

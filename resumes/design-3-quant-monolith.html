@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Manvith Reddy Dayam - Software &amp; Systems Engineer Resume</title>
+  <style>
+    /* Pure static TrueType (.ttf) fonts -> 100% CID TrueType in PDF, zero Type 3 descender clipping */
+    @font-face {
+      font-family: 'ResumeSans';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSans-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ResumeSans';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSans-Italic.ttf') format('truetype');
+      font-weight: 400;
+      font-style: italic;
+    }
+    @font-face {
+      font-family: 'ResumeSans';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSans-SemiBold.ttf') format('truetype');
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ResumeSans';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSans-SemiBoldItalic.ttf') format('truetype');
+      font-weight: 600;
+      font-style: italic;
+    }
+    @font-face {
+      font-family: 'ResumeSans';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSans-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ResumeSans';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSans-ExtraBold.ttf') format('truetype');
+      font-weight: 800;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ResumeLato';
+      src: url('file:///usr/share/fonts/truetype/lato/Lato-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ResumeLato';
+      src: url('file:///usr/share/fonts/truetype/lato/Lato-Semibold.ttf') format('truetype');
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ResumeLato';
+      src: url('file:///usr/share/fonts/truetype/lato/Lato-SemiboldItalic.ttf') format('truetype');
+      font-weight: 600;
+      font-style: italic;
+    }
+    @font-face {
+      font-family: 'ResumeLato';
+      src: url('file:///usr/share/fonts/truetype/lato/Lato-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ResumeLato';
+      src: url('file:///usr/share/fonts/truetype/lato/Lato-Heavy.ttf') format('truetype');
+      font-weight: 800;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ResumeMono';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSansMono-Medium.ttf') format('truetype');
+      font-weight: 500;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ResumeMono';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSansMono-SemiBold.ttf') format('truetype');
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ResumeMono';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSansMono-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+    }
+
+    :root {
+      --obsidian: #0b1120;
+      --ink: #0f172a;
+      --body: #1e293b;
+      --muted: #475569;
+      --emerald: #0f766e;
+      --emerald-bright: #2dd4bf;
+      --emerald-soft: #f0fdfa;
+      --emerald-border: #99f6e4;
+      --line: #e2e8f0;
+    }
+
+    @page {
+      size: letter;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    html, body {
+      width: 8.5in;
+      background: #ffffff;
+      color: var(--body);
+      font-family: 'ResumeLato', 'ResumeSans', sans-serif;
+      font-size: 8pt;
+      line-height: 1.28;
+      font-kerning: normal;
+    }
+
+    .page {
+      width: 8.5in;
+    }
+
+    a {
+      color: var(--emerald);
+      text-decoration: none;
+    }
+
+    /* Full-Bleed Quant Monolith Banner */
+    header {
+      background: var(--obsidian);
+      color: #f8fafc;
+      padding: 0.17in 0.42in 0.16in 0.42in;
+      border-bottom: 3px solid #14b8a6;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    header h1 {
+      font-family: 'ResumeSans', sans-serif;
+      font-size: 18pt;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.12;
+      white-space: nowrap;
+    }
+
+    .header-contact {
+      text-align: right;
+      font-size: 7.45pt;
+      line-height: 1.48;
+      color: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .contact-line {
+      white-space: nowrap;
+    }
+
+    .header-contact a {
+      color: #f1f5f9;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .mono-handle {
+      font-family: 'ResumeMono', monospace;
+      font-size: 7.1pt;
+      font-weight: 600;
+      color: #5eead4 !important;
+    }
+
+    .pipe {
+      color: #64748b;
+      margin: 0 3.5px;
+    }
+
+    /* Main Content Container */
+    .content {
+      padding: 0.15in 0.42in 0.18in 0.42in;
+    }
+
+    section {
+      margin-bottom: 8.2px;
+    }
+
+    section:last-child {
+      margin-bottom: 0;
+    }
+
+    h2 {
+      font-family: 'ResumeMono', monospace;
+      font-size: 7.9pt;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--obsidian);
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5.2px;
+    }
+
+    h2::after {
+      content: '';
+      flex: 1;
+      height: 1.25px;
+      background: linear-gradient(90deg, #0f766e 0%, #cbd5e1 45%, #e2e8f0 100%);
+    }
+
+    /* Modular CS Domain Strips */
+    .skill-strips {
+      display: flex;
+      flex-direction: column;
+      gap: 1.6px;
+    }
+
+    .strip {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      align-items: baseline;
+      column-gap: 8px;
+      padding: 2.1px 7.5px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--emerald);
+      border-radius: 3px;
+    }
+
+    .strip-label {
+      font-family: 'ResumeSans', sans-serif;
+      font-size: 7.7pt;
+      font-weight: 700;
+      color: var(--obsidian);
+      line-height: 1.25;
+    }
+
+    .strip-val {
+      font-size: 7.92pt;
+      line-height: 1.29;
+      color: var(--body);
+    }
+
+    .summary-strip {
+      padding: 4.5px 8.5px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--emerald);
+      border-radius: 3px;
+      font-size: 8pt;
+      line-height: 1.32;
+      color: var(--body);
+    }
+
+    /* Experience & Projects */
+    .card-entry {
+      margin-bottom: 6.8px;
+    }
+
+    .card-entry:last-child {
+      margin-bottom: 0;
+    }
+
+    .head-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .title-main {
+      font-family: 'ResumeSans', sans-serif;
+      font-size: 8.65pt;
+      font-weight: 700;
+      color: var(--obsidian);
+      line-height: 1.3;
+    }
+
+    .title-focus {
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 8.1pt;
+    }
+
+    .date-chip {
+      font-family: 'ResumeMono', monospace;
+      font-size: 7.2pt;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--obsidian);
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      padding: 1px 5.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sub-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 1px;
+      margin-bottom: 2px;
+    }
+
+    .role-text {
+      font-size: 8.15pt;
+      font-weight: 700;
+      color: var(--emerald);
+      line-height: 1.3;
+    }
+
+    .loc-text {
+      font-family: 'ResumeMono', monospace;
+      font-size: 7.35pt;
+      color: var(--muted);
+    }
+
+    .chip-link {
+      display: inline-block;
+      font-family: 'ResumeMono', monospace;
+      font-size: 6.75pt;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      border-radius: 2.5px;
+      padding: 1px 4.5px;
+      margin-left: 2.5px;
+      white-space: nowrap;
+    }
+
+    .project-idea {
+      font-size: 7.96pt;
+      line-height: 1.3;
+      color: var(--body);
+      margin-top: 1px;
+      margin-bottom: 1.5px;
+    }
+
+    ul.bullets {
+      list-style: none;
+      margin-top: 1px;
+    }
+
+    ul.bullets li {
+      position: relative;
+      padding-left: 10px;
+      margin-bottom: 1.5px;
+      font-size: 7.96pt;
+      line-height: 1.3;
+      color: var(--body);
+    }
+
+    ul.bullets li:last-child {
+      margin-bottom: 0;
+    }
+
+    ul.bullets li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--emerald);
+      font-size: 7.5pt;
+    }
+
+    strong {
+      font-weight: 700;
+      color: var(--obsidian);
+    }
+
+    code {
+      font-family: 'ResumeMono', monospace;
+      font-size: 7.4pt;
+    }
+
+    /* Education */
+    .edu-row {
+      margin-bottom: 3.8px;
+    }
+
+    .edu-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .edu-courses {
+      font-size: 7.88pt;
+      line-height: 1.28;
+      color: var(--body);
+      margin-top: 1px;
+    }
+
+    /* Books & Hobbies Footer Panel */
+    .books-panel {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-top: 2px solid var(--obsidian);
+      border-radius: 3px;
+      padding: 4.5px 8px;
+      font-size: 7.92pt;
+      line-height: 1.28;
+    }
+
+    .books-row {
+      margin-bottom: 2px;
+    }
+
+    .books-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .books-row em {
+      font-style: italic;
+      color: var(--obsidian);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div>
+        <h1>MANVITH REDDY DAYAM</h1>
+      </div>
+      <div class="header-contact">
+        <div class="contact-line">
+          Rochester, NY (Open to Relocation)<span class="pipe">|</span><a href="tel:+19044970999">+1 (904) 497-0999</a><span class="pipe">|</span><a href="mailto:md1649@g.rit.edu">md1649@g.rit.edu</a>
+        </div>
+        <div class="contact-line">
+          <a href="https://www.linkedin.com/in/manvith-reddy-dayam-380581242/">linkedin.com/in/manvith-reddy-dayam-380581242</a><span class="pipe">|</span><a class="mono-handle" href="https://github.com/ukn0wdawae">github.com/ukn0wdawae</a><span class="pipe">|</span><a href="https://manvith.space">manvith.space</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <section aria-label="Summary">
+        <h2>Summary</h2>
+        <p class="summary-strip">Software &amp; Systems Engineer (<strong>M.S. CS, RIT, Dec 2026</strong>) building in <strong>C++</strong>, <strong>Python</strong>, and <strong>TypeScript</strong> across autonomous <strong>ROS 2</strong> robotics, full-stack <strong>Next.js/PostgreSQL</strong> apps, <strong>3D WebGL</strong> engines, and vision-guided automation&mdash;seeking <strong>Software, Systems, or Robotics/AI Engineering</strong> roles.</p>
+      </section>
+
+      <section aria-label="Technical Skills">
+        <h2>Technical Skills</h2>
+        <div class="skill-strips">
+          <div class="strip">
+            <span class="strip-label">Languages</span>
+            <span class="strip-val"><strong>C++</strong>, C, <strong>Python</strong>, <strong>TypeScript</strong>, <strong>JavaScript</strong>, Java, SQL, Cypher, Bash, Haskell</span>
+          </div>
+          <div class="strip">
+            <span class="strip-label">Systems &amp; Networking</span>
+            <span class="strip-val">C++ Concurrency, CUDA, WebAssembly, Linux, Docker, CMake, TCP/IP, HTTP/TLS, WebSockets, MQTT, Git</span>
+          </div>
+          <div class="strip">
+            <span class="strip-label">Databases &amp; Distributed</span>
+            <span class="strip-val">PostgreSQL, Neo4j, SQLite, Prisma, Apache Kafka, PySpark, Query Optimization, Indexing, ACID, WAL Recovery</span>
+          </div>
+          <div class="strip">
+            <span class="strip-label">Web &amp; Full-Stack</span>
+            <span class="strip-val">React, Next.js, Node.js, FastAPI, Flask, TanStack Query, Pusher, NextAuth, JWT, Zod, Tailwind CSS, Astro, Vite, Playwright</span>
+          </div>
+          <div class="strip">
+            <span class="strip-label">ML, Robotics &amp; 3D</span>
+            <span class="strip-val">PyTorch, TensorFlow, scikit-learn, OpenCV, NumPy, Pandas, XGBoost, Reinforcement Learning, ROS 2, Three.js, WebGL</span>
+          </div>
+          <div class="strip">
+            <span class="strip-label">CS Fundamentals</span>
+            <span class="strip-val">Data Structures &amp; Algorithms, Graph Theory, Compilers, Distributed Systems, Operating Systems, Cryptography</span>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Experience">
+        <h2>Experience</h2>
+        <article class="card-entry">
+          <div class="head-bar">
+            <h3 class="title-main">Simpore Inc.</h3>
+            <span class="date-chip">Jan 2025 &ndash; Sep 2025</span>
+          </div>
+          <div class="sub-bar">
+            <span class="role-text">Software &amp; Electro-Mechanical Engineer Co-Op</span>
+            <span class="loc-text">Rochester, NY</span>
+          </div>
+          <ul class="bullets">
+            <li>Cut 100-unit micro-assembly time from <strong>15 hours to 5 minutes (180x speedup)</strong> by retrofitting a pick-and-place machine with automated adhesive dispensing, G-code motion control, and OpenCV sub-pixel part alignment. <a class="chip-link" href="https://drive.google.com/file/d/1ypGSyUZ2vdjjp7ATB40Nd39CvwgWSLiX/view">[Video]</a></li>
+            <li>Eliminated manual cleanroom gauge checks and in-person valve trips for <strong>production engineers</strong> by building a <strong>C/C++ ESP32</strong> hub streaming continuous temperature, tank-pressure, and lab telemetry over <strong>MQTT</strong> to a <strong>Raspberry Pi / Home Assistant</strong> server with remote valve actuation.</li>
+            <li>Isolated housing-tolerance defects that drove a precision-part supplier upgrade across <strong>100-unit / 5-min</strong> runs by automating inline vision boundary detection on uneven plastic housings and <strong>4-stage</strong> pre-/post-cure image logging.</li>
+            <li>Reduced ISO quality-document approval turnaround by <strong>60%</strong> by building an audit-ready state-machine workflow with role-based permissions and live WebSocket status updates.</li>
+          </ul>
+        </article>
+      </section>
+
+      <section aria-label="Personal Projects">
+        <h2>Personal Projects</h2>
+
+        <article class="card-entry">
+          <div class="head-bar">
+            <h3 class="title-main">Autonomous Off-Road UGV &mdash; Coqu&iacute; Frog Survey <a class="chip-link" href="https://github.com/ukn0wdawae/ugv_ws">[GitHub]</a> <a class="chip-link" href="https://manvith.space/projects/detail/autonomous-ugv-coqui-survey">[Portfolio]</a> <a class="chip-link" href="https://manvith.space/reports/coqui-survey-report.pdf">[Report PDF]</a></h3>
+            <span class="date-chip">2026</span>
+          </div>
+          <p class="project-idea">Automates nighttime wildlife surveys of thumb-sized coqu&iacute; tree frogs&mdash;allowing a 6-wheel rover to explore unmapped forest terrain <strong>without GPS</strong>, locate calling frogs hidden in bushes and up trees in 3D by ear, drive to a clear viewpoint to photograph each frog, and return home.</p>
+          <ul class="bullets">
+            <li>Cut GPS-denied drift over 143 m from <strong>4.69 m to 0.41 m</strong> and localized frog calls in 3D to <strong>0.14 m</strong> best-run error by fusing wheel/IMU odometry with 3D LiDAR tree-trunk matching and a 5-microphone frequency-domain acoustic pipeline.</li>
+            <li>Achieved <strong>24/24</strong> completed forest navigation trials and <strong>293 passing automated tests</strong> across randomized 3D hill and forest worlds in a containerized Linux/Docker <strong>ROS 2 &amp; Gazebo</strong> harness with a <strong>10 Hz</strong> safety monitor.</li>
+          </ul>
+        </article>
+
+        <article class="card-entry">
+          <div class="head-bar">
+            <h3 class="title-main">Vasavi Diagnostics &mdash; Clinical Lab, Billing &amp; Patient Portal <a class="chip-link" href="https://vasavi-portal-demo.vercel.app/">[Live Demo]</a> <a class="chip-link" href="https://github.com/ukn0wdawae/vasavi-admin-new">[GitHub]</a> <a class="chip-link" href="https://manvith.space/projects/detail/vasavi-diagnostics">[Portfolio]</a></h3>
+            <span class="date-chip">2026</span>
+          </div>
+          <p class="project-idea">Role-based pathology lab &amp; patient portal (<strong>Patient, Lab Admin, Owner</strong>) on <strong>Next.js, React 19, TypeScript &amp; PostgreSQL 17</strong>&mdash;unifying <strong>377-test / 448-biomarker</strong> reporting, longitudinal trends, capacity-locked visit booking, integer-paise billing, and multilingual vector PDFs.</p>
+          <ul class="bullets">
+            <li>Benchmarked <strong>3.8&ndash;10.0 ms p50 (&lt;21 ms p95)</strong> reads across <strong>1M synthetic patients</strong> (<strong>800 reads on 8 workers in 779 ms</strong>) in PostgreSQL 17 while preventing double-payments and slot overbooking via <strong>row-locked ACID transactions</strong>, optimistic versioning, and idempotent retries.</li>
+            <li>Isolated patient data across 3 roles via <strong>scrypt</strong> staff passwords, <strong>SMS OTP + access-code</strong> patient login, DB rate throttling, and 30-day <strong>AES-256 AWS S3</strong> soft-delete recovery (<code>SKIP LOCKED</code> worker), plus a <strong>pdf-lib / fontkit</strong> Indic-script PDF engine, tested by <strong>Playwright E2E &amp; integration</strong> tests.</li>
+          </ul>
+        </article>
+
+        <article class="card-entry">
+          <div class="head-bar">
+            <h3 class="title-main">Suspended Engineering Anatomy &mdash; Interactive 3D Wire-Hung Gallery <a class="chip-link" href="https://ukn0wdawae.github.io/suspended-anatomy/">[Live Demo]</a> <a class="chip-link" href="https://github.com/ukn0wdawae/suspended-anatomy">[GitHub]</a></h3>
+            <span class="date-chip">2026</span>
+          </div>
+          <p class="project-idea">Interactive 3D web gallery inspired by Paul Veroude&rsquo;s <em>View Suspended</em>&mdash;hanging <strong>206 procedurally modeled parts</strong> across <strong>6 machines</strong> (superbike, 2026 F1 car, hybrid drivetrain, NVIDIA GB200 AI rack, heat pump, Mini LED TV) on tensioned ceiling wires to explore how each system works.</p>
+          <ul class="bullets">
+            <li>Computed balanced single- and dual-wire suspension anchors along true 3D part ridges (rather than bounding boxes) by sampling world-space mesh and InstancedMesh vertices in a shared <strong>Three.js / WebGL 2</strong> PBR studio engine.</li>
+            <li>Cut idle GPU load via on-demand dirty-flag rendering while delivering smooth cubic-eased assembly transitions, raycast part picking, and subsystem search across a zero-CAD <strong>Vite</strong> web app and <strong>C++20 / Emscripten WebGL 2</strong> prototype.</li>
+          </ul>
+        </article>
+      </section>
+
+      <section aria-label="Education">
+        <h2>Education</h2>
+        <div class="edu-row">
+          <div class="head-bar">
+            <div><strong class="title-main">Rochester Institute of Technology (RIT)</strong> <span class="title-focus">&mdash; Master of Science in Computer Science</span></div>
+            <span class="date-chip">Jan 2024 &ndash; Dec 2026 &middot; Rochester, NY</span>
+          </div>
+          <p class="edu-courses"><strong>Coursework:</strong> Database System Implementation, Distributed Systems, Compiler Construction, Computation Theory, Cryptography, Algorithms, Computer Vision</p>
+          <p class="edu-courses"><strong>Academic Highlights:</strong> Optimized relationship-heavy product recommendations over <strong>540K retail transactions</strong> via <strong>Neo4j/Cypher</strong> index-anchored graph traversal vs. 4-way SQL self-joins with query-plan profiling and ACID/WAL recovery analysis; built a 47-class <strong>PyTorch/OpenCV</strong> handwriting OCR pipeline and pure <strong>Haskell</strong> functional geometry models.</p>
+        </div>
+        <div class="edu-row">
+          <div class="head-bar">
+            <div><strong class="title-main">Shiv Nadar University</strong> <span class="title-focus">&mdash; Bachelor of Science in Mechanical Engineering</span></div>
+            <span class="date-chip">Aug 2019 &ndash; May 2023 &middot; Greater Noida, India</span>
+          </div>
+          <p class="edu-courses"><strong>Coursework:</strong> Mechatronics &amp; Control Systems, Engineering Mathematics, Computational Fluid Dynamics, Finite Element Analysis</p>
+        </div>
+      </section>
+
+      <section aria-label="Interests and Reading">
+        <h2>Interests &amp; Reading</h2>
+        <div class="books-panel">
+          <div class="books-row"><strong>Interests:</strong> <strong>LeetCode</strong> (<strong>300+ problems</strong> in C++), reinforcement learning &amp; efficient AI/ML for real-world robotics (<strong>Lucky Engine</strong>); reading <em>C++ Concurrency in Action</em>, <em>OSTEP</em>, <em>Computer Networking</em>, <em>Principles of Database Management</em>, <a href="https://www.cryptography-textbook.com/"><em>Understanding Cryptography</em></a>, and <a href="https://www.learncpp.com"><em>LearnCpp.com</em></a>.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

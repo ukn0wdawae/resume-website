@@ -202,26 +202,35 @@ export async function getWorldData(): Promise<WorldData> {
       name: 'Vasavi Diagnostics',
       shortLabel: 'Vasavi Lab',
       blurb:
-        'Production Next.js & Prisma platform running a pathology diagnostics lab — reports, markers & vector PDFs.',
+        'Role-based Next.js & PostgreSQL 17 lab and patient portal — 377-test reporting, trends, booking, billing & vector PDFs.',
       href: findProjectHref('vasavi-diagnostics'),
       accent: 'violet',
     },
     {
-      slug: 'news-classifier-kafka',
-      name: 'News Classifier on Kafka',
-      shortLabel: 'Kafka ML',
+      slug: 'suspended-anatomy',
+      name: 'Suspended Engineering Anatomy',
+      shortLabel: '3D Anatomy',
       blurb:
-        'Real-time Apache Kafka + PySpark streaming ML pipeline classifying multi-source news feeds.',
+        'Interactive Three.js & WebGL 2 gallery hanging 206 procedurally modeled parts across 6 machines on ceiling wires.',
+      href: findProjectHref('suspended-anatomy'),
+      accent: 'amber',
+    },
+    {
+      slug: 'news-classifier-kafka',
+      name: 'PulseLens on Kafka',
+      shortLabel: 'PulseLens',
+      blurb:
+        'Local-first Apache Kafka + ONNX DistilRoBERTa pipeline scoring news topics, headline framing, rival outlets & reactions.',
       href: findProjectHref('news-classifier-kafka'),
       accent: 'amber',
     },
     {
-      slug: 'spotify2youtube',
-      name: 'Spotify -> YouTube Sync',
-      shortLabel: 'Playlist Sync',
+      slug: 'openpnp-simpore',
+      name: 'OpenPnP Micro-Assembly',
+      shortLabel: 'OpenPnP Cell',
       blurb:
-        'Automated cloud synchronization engine keeping cross-platform playlists in sync.',
-      href: findProjectHref('spotify2youtube'),
+        'Vision-guided LumenPnP cell with automated UV adhesive dispensing (15 hr to 5 min per 100 units).',
+      href: findProjectHref('openpnp-simpore'),
       accent: 'emerald',
     },
   ]

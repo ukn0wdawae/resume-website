@@ -10,40 +10,155 @@ linkOpen: true
 
 # Idea
 
-Cloud storage asks you to trust the server. This project flips that: files are **encrypted on
-your machine before upload**, with a key the server never sees. You pick the server and the
-cipher, and you can still view your files from a phone or laptop.
+Cloud storage asks you to trust the server. This project flips that: files are **encrypted on your machine
+before upload**, and the key stays with you. You pick the server and the cipher, and you can still open your
+files from a phone or laptop.
+
+The code is on [GitHub](https://github.com/ukn0wdawae/Secure-Personal-cloud).
 
 # Pieces
 
-- **`spc` Linux client.** A command-line tool and background daemon (`spc observe`, `spc sync`,
-  `spc status`, with its own `man spc` page) that watches a chosen folder, encrypts changed files
-  and syncs them. An install script sets up its dependencies.
-- **Django server.** A REST API (Django REST Framework) for login tokens, file upload, download,
-  delete and an index of stored files. It also has a web UI to sign up and browse files.
-- **Browser decryption.** The web viewer uses CryptoJS to decrypt files **in the browser**, so
-  plain text only ever exists on your own device.
+- **`spc` Linux client.** A command-line tool (`spc observe`, `spc sync`, `spc status`, with its own
+  `man spc` page) that encrypts changed files in a chosen folder and syncs them. An install script sets up
+  its dependencies.
+- **Django server.** A REST API (Django REST Framework) for login tokens, file upload, download, delete and
+  an index of stored files. It also has a web UI to sign up and browse files.
+- **Browser decryption.** The web viewer uses CryptoJS to decrypt files **in the browser**, so the server
+  sends them out exactly as it stored them: encrypted.
+
+```text title="One sync"
+1. log in              get a login token
+2. take the lock       get a lock token, refreshed every 10 seconds
+3. compare             the server lists a path and checksum for every stored file
+4. delete, download    files come down encrypted, are checked, then decrypted locally
+5. upload              changed files are encrypted in a temporary folder, then sent
+6. release the lock
+```
 
 # Encryption
 
 The user picks a scheme when setting up:
 
-- **AES-256** in CTR mode with a random 256-bit key and 128-bit IV,
-- **Triple DES** with a 192-bit key,
-- **RC4**.
+| Scheme | Key | Initialization vector |
+|:---|:---|:---|
+| AES-256 in CTR mode | 256 bits | 128 bits |
+| Triple DES in CFB mode | 192 bits | 64 bits |
+| RC4 | 128 bits | none |
 
-Keys are generated from `os.urandom` and kept either in a key file or shown once for the user to
-type on each sync. `spc en_de_update` switches to a new scheme.
+Keys come from `os.urandom`, the operating system's secure random source. They are kept in a key file, or
+shown once for the user to type on each sync.
 
-# Syncing safely
+```python title="linux_client/encryption.py (shortened)"
+def generate_key(encryption_schema, key_file=None):
+    if encryption_schema == AES:
+        keylength = 32
+        ivlength = 16
+    elif encryption_schema == TripleDES:
+        keylength = 24
+        ivlength = 8
+    else:
+        keylength = 16
 
-- **MD5 checksums** decide what changed, so only those files are uploaded.
-- **`spc status`** compares the cloud index with the local folder and lists files that are only
-  in the cloud, only local, or modified. `spc sync` leaves both sides identical.
-- A **server-side lock** with a heartbeat thread stops two clients from syncing the same account
-  at once.
+    randomKeyHex = binascii.b2a_hex(os.urandom(keylength))
+    if encryption_schema == AES or encryption_schema == TripleDES:
+        randomIVHex = binascii.b2a_hex(os.urandom(ivlength))
+```
+
+The encryption itself is done by OpenSSL. Its output is base64 text, which the browser viewer can load as it
+is:
+
+```bash title="what the client runs for each AES file"
+openssl enc -aes-256-ctr -in "$file" -out "$encrypted" -base64 -nosalt -K "$KEY" -iv "$IV"
+```
+
+In the browser, the same key and the same mode reverse it. The key is read from a field on the page and
+used there:
+
+```js title="static/src/aesdecrypt.js"
+function aesdecryption(enmsg) {
+    var key = CryptoJS.enc.Hex.parse(document.getElementById("key").value);
+    var iv = CryptoJS.enc.Hex.parse(document.getElementById("iv").value);
+
+    var decrypted = CryptoJS.AES.decrypt(
+        enmsg,
+        key,
+        {
+            iv: iv,
+            mode:CryptoJS.mode.CTR,
+            padding: CryptoJS.pad.NoPadding
+        });
+
+    return decrypted.toString(CryptoJS.enc.Base64);
+}
+```
+
+`spc en_de_update` changes the scheme. It takes the lock, downloads and decrypts everything with the old key,
+then encrypts and uploads it again with the new one.
+
+# Deciding what changed
+
+The server stores two checksums for each file: one of the encrypted copy, to catch a damaged transfer, and
+one of the original, to tell whether the file has changed. The client compares the second one with the
+local folder, so it can list changes without downloading anything:
+
+```python title="linux_client/conflicts.py (shortened)"
+for x in cloud_dict.keys():
+    if local_dict.get(x) is None:
+        only_cloud.append(x)
+    elif local_dict[x] != cloud_dict[x]:
+        modified.append(x)
+    else:
+        unmodified.append(x)
+
+for x in local_dict.keys():
+    if cloud_dict.get(x) is None:
+        only_local.append(x)
+```
+
+`spc status` prints those lists. `spc sync` asks what to do with each group, then makes both sides
+identical.
+
+# One sync at a time
+
+Two laptops syncing the same account at once could delete each other's files. So before it changes
+anything, the client takes a lock on the account, and the server refuses uploads, downloads and deletes
+that don't carry the right lock token.
+
+A lock that lasts forever would be a problem too, if the laptop holding it lost power. This one expires
+after a minute, and a small background thread keeps it alive while a sync is running:
+
+```python title="linux_client/lockThread.py (shortened)"
+def run(self):
+    client = requests.Session()
+    header = {'Authorization': 'Token ' + self.AuthKey.json().get('key', '0'), }
+    urlPatch = self.server_url + '/api/lock_tokens/' + self.token
+    while not self.kill.is_set():
+        r = client.patch(urlPatch, headers=header)
+        r.raise_for_status()
+        time.sleep(self.update_time)        # 10 seconds
+```
+
+On upload, the server checks the lock first, saves the file, then computes the checksum again itself. If
+it doesn't match, the server deletes the file and answers `406`, and the client offers to retry.
+
+# What I would do differently now
+
+I built this in 2018. Reading it again, the structure holds up and the cryptography is what I would
+replace:
+
+- **A new nonce for every file.** One key and IV are reused for all files. In CTR mode that is a real
+  weakness: someone holding two encrypted files can cancel the key out and compare the originals.
+- **Authenticated encryption.** AES-GCM or ChaCha20-Poly1305 also detects tampering. CTR alone doesn't, and
+  an MD5 checksum sent by the uploader isn't a substitute.
+- **Only modern ciphers.** RC4 and Triple DES were there to offer a choice. Today they should not be one.
+- **No plain checksum of the original.** It tells the server when two users store the same file. A keyed
+  hash would detect changes without giving that away.
+- **A library instead of shell commands.** Calling `openssl` through a shell puts file names and the key on
+  a command line.
+- **The background daemon.** It was written before encryption was added and never caught up, so `spc sync` is
+  the only command that should move files.
 
 # Stack
 
-Python 3, Django and Django REST Framework, OpenSSL, CryptoJS in the browser, and Bash for
-install. Built in 2018.
+Python 3, Django and Django REST Framework, OpenSSL, CryptoJS in the browser, and Bash for install. Built in
+2018.

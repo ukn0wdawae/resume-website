@@ -67,8 +67,37 @@ LIMIT $limit
 **Frequently bought together**: start from one product, step to every order that contains it, and
 count the other products in those orders.
 
-Both are a few lines of Cypher. The same queries in SQL would need a chain of joins on the
-order-lines table.
+Both are a few lines of Cypher. For comparison, this is how the first one looks in SQL, against a
+`purchases` table with one row per customer and product:
+
+```sql title="the same question in SQL, for comparison"
+WITH peers AS (
+    SELECT theirs.customer_id, COUNT(*) AS overlap
+    FROM purchases AS mine
+    JOIN purchases AS theirs
+      ON theirs.stock_code = mine.stock_code
+     AND theirs.customer_id <> mine.customer_id
+    WHERE mine.customer_id = :customer_id
+    GROUP BY theirs.customer_id
+)
+SELECT p.stock_code, SUM(peers.overlap) AS score, COUNT(*) AS supporting_customers
+FROM peers
+JOIN purchases AS p ON p.customer_id = peers.customer_id
+WHERE NOT EXISTS (
+    SELECT 1 FROM purchases AS own
+    WHERE own.customer_id = :customer_id AND own.stock_code = p.stock_code
+)
+GROUP BY p.stock_code
+ORDER BY score DESC, supporting_customers DESC
+LIMIT :limit;
+```
+
+It gives the same ranking, but the same table appears four times, and each appearance has to be matched up
+through an index. The Cypher version draws the path once and the database walks it.
+
+The score itself is simple. If two customers share five products, everything else the second one bought
+gets five points. A product backed by many similar customers rises to the top, and `supportingCustomers`
+shows how many people are behind it, so a high score that comes from a single customer is easy to spot.
 
 # The application
 
@@ -82,8 +111,8 @@ what is bought with it, all without retyping IDs.
 The term paper walks through Neo4j's internals against a relational system:
 
 - **Storage:** fixed-size node and relationship records, so a record's location is computed rather
-  than looked up. Each node's relationships form a doubly linked list. Very dense nodes (a best-
-  selling product) get grouped relationship storage.
+  than looked up. Each node's relationships form a doubly linked list. Very dense nodes (a
+  best-selling product) get grouped relationship storage.
 - **Query processing:** Cypher is parsed and rewritten, then a cost-based planner picks the anchor
   node, the direction of traversal and where to filter. `EXPLAIN` and `PROFILE` show the plan and
   the actual database hits.

@@ -64,6 +64,26 @@ export const HIGHLIGHT_SLUGS: {
     note: 'ROS 2 rover that explores a forest without GPS, locates calling coquí frogs in 3D with a 5-mic array, and photographs them.',
   },
   {
+    slug: 'vasavi-diagnostics',
+    badge: 'Live Demo',
+    note: 'Role-based Next.js & PostgreSQL 17 pathology lab and patient portal for 377-test reporting, trends, visit booking, paise billing, and Indic-script vector PDFs.',
+  },
+  {
+    slug: 'suspended-anatomy',
+    badge: '3D WebGL Gallery',
+    note: 'Interactive Three.js & WebGL 2 gallery hanging 206 procedurally modeled parts across 6 machines on mesh-sampled ceiling wires.',
+  },
+  {
+    slug: 'news-classifier-kafka',
+    badge: 'Streaming AI',
+    note: 'Local-first Apache Kafka and int8 ONNX DistilRoBERTa pipeline analyzing news topics, headline framing, rival-outlet leans, and reactions.',
+  },
+  {
+    slug: 'openpnp-simpore',
+    badge: 'Manufacturing Automation',
+    note: 'Retrofitted LumenPnP & OpenPnP micro-assembly cell with UV adhesive dispensing that cut 100-unit assembly from 15 hours to 5 minutes.',
+  },
+  {
     slug: 'pdf-generation',
     badge: 'Featured Article',
     note: 'Store JSON payloads and render dynamic PDFs on demand in Next.js with @react-pdf/renderer.',
@@ -74,14 +94,9 @@ export const HIGHLIGHT_SLUGS: {
     note: 'A practical architecture guide to pairing modern React & Vite with any backend without Next.js lock-in.',
   },
   {
-    slug: 'vasavi-diagnostics',
-    badge: 'Production System',
-    note: 'Full-stack Next.js & Prisma medical lab platform handling live diagnostic reports, billing, and patient records.',
-  },
-  {
-    slug: 'news-classifier-kafka',
-    badge: 'Streaming AI',
-    note: 'Real-time Apache Kafka streaming pipeline paired with ML classification and a React dashboard.',
+    slug: 'trading-bot-cpp',
+    badge: 'In Progress',
+    note: 'C++20 and CUDA research engine that tests trading strategies on $100 under a strict 10% loss limit, in simulation only.',
   },
   {
     slug: 'spotify2youtube',

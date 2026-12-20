@@ -1,0 +1,138 @@
+---
+title: 'Suspended Engineering Anatomy: 3D Wire-Hung Gallery'
+description: 'Interactive Three.js & WebGL 2 gallery hanging 206 procedurally modeled parts across 6 machines on mesh-sampled ceiling wires.'
+date: 2026-12-20
+tags: [ 'computer-science-projects', 'mechanical-engineering-projects', 'typescript/javascript-projects', 'cpp-projects', 'CAD' ]
+image: './cover.png'
+demo: 'https://ukn0wdawae.github.io/suspended-anatomy/'
+url: 'https://github.com/ukn0wdawae/suspended-anatomy'
+linkOpen: true
+homepage: true
+highlight: true
+---
+
+import Figure from '@/components/Figure.astro'
+import f1Img from './f1.png'
+import bikeImg from './bike.png'
+import blackwellImg from './blackwell.png'
+import priusImg from './prius.png'
+
+[Live Interactive Gallery](https://ukn0wdawae.github.io/suspended-anatomy/) · [GitHub Repository](https://github.com/ukn0wdawae/suspended-anatomy)
+
+# Idea
+
+In 2005, the Dutch artist Paul Veroude exhibited *View Suspended*, hanging every component of a Formula 1
+car from ceiling wires so a visitor could walk around an entire machine pulled apart in mid-air while
+still seeing how every subsystem lined up.
+
+**Suspended Engineering Anatomy** brings that museum format to the browser—without external `.glb` downloads
+or CAD asset files. Every nut, rotor, cooling manifold, planetary carrier, and aerodynamic surface across
+**six machines (206 named parts in total)** is generated procedurally in code from published dimensions,
+lit in a shared **Three.js / WebGL 2** physically based studio, and suspended on tensioned vertical wires
+from an overhead black ceiling disc.
+
+| Machine | Reference System | Named Parts |
+|:---|:---|---:|
+| **Superbike** | Litre-class sports motorcycle (Yamaha YZF-R1: crossplane crank to dual front discs) | **50** |
+| **Formula 1 Car** | 2026-rules Grand Prix car (hybrid power unit, floor tunnels & active wings) | **46** |
+| **Hybrid Hatchback** | Five-seat power-split hybrid (Toyota Prius: planetary transaxle, MG1/MG2 & HV pack) | **41** |
+| **Liquid-Cooled AI Rack** | Datacenter accelerator rack (NVIDIA GB200 NVL72: compute trays, NVLink spine & manifolds) | **24** |
+| **Split Heat Pump** | Inverter air conditioner (indoor evaporator, outdoor condenser & refrigerant loop) | **25** |
+| **Mini LED Television** | 65-inch display stack peeled apart from backlight zones to polarizer layers | **20** |
+
+<Figure src={f1Img} alt="2026-rules Formula 1 car suspended on tensioned wires from an overhead black ceiling disc, showing monocoque, hybrid V6 power unit, floor, wings and wheel assemblies" chart>
+  The 46-part 2026 Formula 1 car in its wire-suspended layout: monocoque, V6 turbo-hybrid power unit,
+  radiators, ground-effect floor, suspension corners, and active front and rear wings hanging in alignment.
+</Figure>
+
+# Mesh-Sampled Wire Suspension
+
+Attaching vertical ceiling wires to the top corners of an axis-aligned bounding box looks wrong immediately:
+curved fairings, swept wings, exhaust headers, and U-shaped subframes have empty air at their bounding-box
+corners, leaving wires floating in space beside the part.
+
+Instead, `prototype/engine/hang.js` samples up to **480 world-space vertices** across every `Mesh` and
+`InstancedMesh` inside a component, determines the part's dominant horizontal span (`x` vs. `z`), and
+solves for either a **single central wire** (narrow parts $\le 0.26\,\text{m}$) or **two balanced wires**
+at $\pm 29\%$ of the part's span—picking the actual surface vertex that maximizes height $y$ while staying
+close to each suspension line:
+
+```javascript title="prototype/engine/hang.js"
+export function sampleSurface(obj, THREE) {
+  const samples = [], matrix = new THREE.Matrix4(), point = new THREE.Vector3();
+  obj.traverse(m => {
+    if (!m.isMesh) return;
+    const vertices = m.geometry.attributes.position;
+    const count = m.isInstancedMesh ? m.count : 1;
+    const step = Math.max(1, Math.floor(vertices.count * count / 480));
+    for (let i = 0; i < count; i++) {
+      if (m.isInstancedMesh) {
+        m.getMatrixAt(i, matrix);
+        matrix.premultiply(m.matrixWorld);
+      } else matrix.copy(m.matrixWorld);
+      for (let j = 0; j < vertices.count; j += step) {
+        point.fromBufferAttribute(vertices, j).applyMatrix4(matrix);
+        samples.push(point.clone());
+      }
+    }
+  });
+  return samples;
+}
+
+export function hangPoints(samples, center, size) {
+  const axis = size.x >= size.z ? 'x' : 'z';
+  const width = size[axis];
+  return (width > 0.26 ? [-0.29, 0.29] : [0]).map(k => {
+    let best = center, min = Infinity;
+    for (const p of samples) {
+      const error = Math.abs(p[axis] - center[axis] - k * width) * 1.85 - p.y;
+      if (error < min) { min = error; best = p; }
+    }
+    return best.clone().sub(center);
+  });
+}
+```
+
+As the viewer scrubs or animates `explode` between `0` (assembled stance on the studio floor) and `1`
+(full wire-hung exhibition), each component's position interpolates along a cubic ease-in-out curve while
+the single batched `THREE.LineSegments` buffer updates every wire endpoint between its sampled ridge anchor
+and the overhead ceiling disc.
+
+<Figure src={bikeImg} alt="Yamaha YZF-R1 superbike suspended on ceiling wires into 50 parts including blue fairings, twin-spar frame, crossplane inline-four engine, upside-down forks and titanium exhaust" chart>
+  The 50-part litre-class superbike: twin-spar aluminum frame, crossplane inline-four cylinder block,
+  gold inverted forks, 4-into-2-into-1 exhaust headers, swingarm, chain drive, and bodywork.
+</Figure>
+
+# Shared PBR Studio & On-Demand Rendering
+
+Every machine shares a single engine (`prototype/engine/viewer.js`, `geo.js`, `materials.js`, `ui.js`)
+built around consistent metric conventions (`+y` up, floor at `y = 0`, front along `+x`):
+
+- **Gallery lighting & shadows:** ACES Filmic tone mapping, a baked `PMREMGenerator` `RoomEnvironment`
+  reflection probe (`environmentIntensity = 1.1`) so brushed aluminum, copper busbars, carbon weave, and
+  anodized forks read accurately on a bright white gallery floor, a `2048 × 2048` PCF soft directional shadow
+  map (`shadowMap.autoUpdate = false`, refreshed only when geometry moves), and canvas-generated radial
+  contact shadows.
+- **Dirty-flag demand rendering:** Unlike continuous game loops that peg laptop GPUs at 60 FPS while the
+  visitor reads a part description, the viewer tracks `this.dirty` across orbit damping, camera flights,
+  hover highlights, and suspension transitions—dropping to **zero GPU frames per second at rest**.
+- **Inspection workflow:** Raycast part picking (ignoring drag gestures $> 6\,\text{px}$), a searchable
+  subsystem hierarchy, subsystem isolation (`?only=...`), URL-addressable camera presets (`hero`, `hang`,
+  `frontleft`, `under`), and `prefers-reduced-motion` compliance.
+
+<Figure src={blackwellImg} alt="NVIDIA GB200 NVL72 liquid-cooled AI rack suspended on ceiling wires showing compute trays, copper NVLink backplane spine, coolant manifolds and rack frame" chart>
+  The 24-part liquid-cooled AI rack (inspired by NVIDIA GB200 NVL72): compute and switch trays, blind-mate
+  copper NVLink backplane spine, cold-plate supply/return manifolds, and power shelves.
+</Figure>
+
+<Figure src={priusImg} alt="Hybrid hatchback suspended on ceiling wires into 41 parts showing Atkinson-cycle engine, planetary power-split transaxle, inverter, high-voltage battery pack and chassis" chart>
+  The 41-part hybrid hatchback: Atkinson-cycle engine, dual-motor planetary power-split transaxle, power
+  control inverter, under-seat high-voltage battery pack, and unibody shell.
+</Figure>
+
+# Companion C++20 / Emscripten WebGL 2 Prototype
+
+Alongside the shipped Vite / Three.js multi-page catalogue (`prototype/`), the repository includes a
+low-level **C++20 → WebAssembly → OpenGL ES 3.0 / WebGL 2** engine track (`src/`, `build.sh`, `ROADMAP.md`)
+targeting `em++` and raw `emscripten/html5.h` canvas/input callbacks without SDL or GLFW—built to explore
+custom matrix math, VAO/VBO scene graphs, and ray picking directly against WebGL 2 from C++.

@@ -1,287 +1,191 @@
 ---
-title: 'Vasavi Diagnostics Admin'
-description: 'Internal admin panel for a diagnostics lab: report entry, viewing, and PDF generation'
-date: 2025-08-28
-tags: [ 'computer-science-projects', 'web-development-projects' ]
+title: 'Vasavi Diagnostics: Clinical Lab & Patient Portal'
+description: 'Role-based pathology lab and patient portal in Next.js and PostgreSQL 17 for 377-test reporting, trends, visit booking, paise billing, and vector PDFs.'
+date: 2026-12-20
+tags: [ 'computer-science-projects', 'web-development-projects', 'full-stack-projects', 'databases' ]
 image: './vasavi.png'
+demo: 'https://vasavi-portal-demo.vercel.app/'
+url: 'https://github.com/ukn0wdawae/vasavi-admin-new'
 linkOpen: true
 homepage: true
+highlight: true
 ---
------------------------------------------------------------------------------------------------
-# Task
-Vasavi Diagnostics is a pathology lab that produces test reports by hand. The task was to build an
-internal admin panel that lab staff can use to (1) enter patient details and marker values for a
-diagnostic test, (2) browse and search previously entered reports, and (3) generate a printable PDF
-that matches the letterhead the lab already uses, so the output is indistinguishable from what patients
-receive today.
-The scope is deliberately narrow: this is a staff-facing tool behind a login, not a patient portal.
-There is no public sign-up, no billing, and no appointment booking.
-# Stack
-- **Next.js 15** (App Router, React 19, Turbopack for dev and build)
-- **TypeScript** throughout
-- **Tailwind CSS v4** with **shadcn/ui** primitives built on Radix (dialog, popover, select, command, dropdown)
-- **Prisma 6** ORM against **PostgreSQL**
-- **NextAuth v4** with a credentials provider, enforced globally through middleware
-- **Puppeteer** for server-side HTML to PDF rendering
-- `react-hook-form` and `zod` are installed for validation as the forms are wired to the database
-# Application Structure
-```text title="project layout" caption="" showLineNumbers
-app/
-  layout.tsx                    # root layout, mounts the Navbar on every page
-  page.tsx                      # "New Report" — the data entry form
-  reports/page.tsx              # searchable list of reports
-  reports/[id]/page.tsx         # single report detail view
-  api/auth/[...nextauth]/       # NextAuth route handler + provider options
-  api/generate-pdf/route.ts     # Puppeteer PDF endpoint
-components/
-  Navbar.tsx                    # server component, reads the session
-  medical-reports-form.tsx      # the report entry form
-  ReportsPDF.tsx                # React version of the printable layout
-  ui/                           # shadcn primitives
-lib/
-  prisma.ts                     # singleton Prisma client
-prisma/
-  schema.prisma                 # data model
-  migrations/                   # initial migration
-middleware.ts                   # auth gate for the whole app
+
+import Figure from '@/components/Figure.astro'
+import patientPortal from './patient-portal.png'
+import labPatientFile from './lab-patient-file.png'
+import ownerOverview from './owner-overview.png'
+
+# In short
+
+Vasavi Diagnostics is a pathology laboratory in Hyderabad. This project started in 2025 as an internal
+Next.js and Prisma staff prototype for keying in test panels and printing reports (kept intact at the
+repository root), and grew in 2026 into a standalone, role-isolated **clinical lab, billing, and patient
+portal** under `portal/` with its own PostgreSQL 17 schema, concurrency controls, and multilingual vector
+PDF engine.
+
+A public synthetic-data demo runs at [vasavi-portal-demo.vercel.app](https://vasavi-portal-demo.vercel.app/),
+and the source code is on [GitHub](https://github.com/ukn0wdawae/vasavi-admin-new). On the public demo,
+each browser receives its own isolated eight-hour PostgreSQL workspace populated with fictional records and
+a role switcher at the top right so you can test **Patient**, **Lab admin**, and **Owner** workflows side
+by side without affecting anyone else.
+
+| | |
+|:---|:---|
+| Stack | Next.js 16, React 19, TypeScript, PostgreSQL 17 (`pg`), Zod, `pdf-lib` + `fontkit`, `sharp`, AWS S3 |
+| Roles | **Patient**, **Lab admin**, and **Owner**, enforced on the server per transaction |
+| Test catalog | **377 named tests** (343 priced) and **448 biomarkers** imported from the lab's legacy XML |
+| 1M-patient read benchmark | **800 pooled reads across 8 workers in 779 ms** (3.76–10.04 ms p50, 7.70–20.76 ms p95) |
+| Verification | 39 unit tests, 15 embedded-PostgreSQL HTTP integration tests, and 11 Playwright E2E browser specs |
+| Deployment split | Synthetic demo on Vercel (Singapore); private lab mode containerized for AWS Mumbai (`ap-south-1`) |
+
+# Three roles, three boundaries
+
+Every request resolves the caller's session digest against PostgreSQL (`FOR SHARE` on the account row and
+workspace expiry check) before executing any action. The same codebase serves two strictly separated
+installation modes—`demo` and `lab`—checked against a singleton `installation` table inside every database
+transaction, with Vercel deployments failing closed if configured for `lab` mode.
+
+<Figure src={patientPortal} alt="Patient view in Vasavi Diagnostics portal showing Serum Cholesterol trend chart and published report list">
+  **Patient view.** Patients see only their own published reports, compare longitudinal biomarker readings
+  against the report's reference interval, download A4 report PDFs, and book multi-test lab visits. Drafts,
+  deleted reports, and billing ledgers are never exposed to patient sessions.
+</Figure>
+
+- **Patients** authenticate in private lab mode using a staff-issued 24-character hex access code paired
+  with a fresh 6-digit SMS one-time passcode (`Twilio Verify`, 5-minute TTL, 5-attempt cap, DB rate
+  throttling). Two family members sharing one Indian mobile number each hold a distinct access code, so
+  accounts never collide. Longitudinal trend charts track each biomarker by permanent template ID + unit
+  across visits (surviving marker renames) and shade out-of-range readings from soft coral just past the
+  limit to muted brick red at half a reference-span away.
+
+<Figure src={labPatientFile} alt="Lab admin view of a single patient file showing unbilled orders, receipt balances, and payment recording">
+  **Lab admin view.** Opening a patient's record brings together contact details, referring doctor,
+  unbilled test orders, issued receipts, and exact balance due—while logging an audit entry on every access.
+</Figure>
+
+- **Lab admins** register patients, search by name prefix or normalized `+91` mobile number, filter for
+  patients with money owing, order unbilled tests for walk-in work performed before payment, issue
+  single-patient receipts with discounts and partial payments (`Cash`, `UPI`, `Card`), enter results from
+  test templates, attach scan previews, and manage appointment slot limits.
+
+<Figure src={ownerOverview} alt="Owner overview showing minimal-PHI receipt activity feed and per-staff delete permission toggles">
+  **Owner view.** The 30-second receipt activity feed displays only timestamp, name, age, and sex—omitting
+  clinical findings and rupee totals—while letting the owner grant or revoke 30-day soft-delete and receipt
+  cancellation privileges per technician.
+</Figure>
+
+- **Owners** have full lab-admin capabilities plus an operational overview that deliberately withholds
+  clinical result text until a report screen is opened, alongside fine-grained control over which staff
+  accounts hold `can_delete` privileges for deleting/restoring reports and cancelling receipts.
+
+# Importing 377 tests without trusting the legacy XML
+
+The lab's existing catalog lived in a 381-row legacy XML export with inconsistent units, prose notes, and
+occasional self-contradictory reference forms. Rather than hand-coding five sample panels, `scripts/catalog.py`
+parses and validates the export into a portable catalog of **377 named tests** and **448 biomarkers** across
+182 structured templates:
+
+- **Zero clinical data leakage during import.** The parser extracts marker names, units, section headings,
+  reference intervals, method footers, and signatory titles—and fails outright if any parsed numeric bound
+  does not appear verbatim on that test's original form. Every imported test starts marked `"Not checked"`,
+  and 19 tests where the old form contradicted itself carry explicit review questions in the UI until staff
+  confirm them.
+- **Copy-on-write lab overrides.** Imported tests live in `catalog` (`lab IS NULL`), while edits made by a
+  lab live in `test_template(lab, test)`. A stable SQL function `lab_tests(space uuid)` merges the two, so
+  re-running the catalog importer never overwrites a lab's local pricing or marker customizations.
+- **Immutable report snapshots.** Saving a report copies the template's active reference intervals, closing
+  text, and signatory onto the `report` row (`version = version + 1`). Editing a test template months later
+  never rewrites an already-issued clinical report.
+- **Rich reference-range algebra.** Each marker supports two-sided ranges, single-sided limits (`<=`, `<`,
+  `>=`, `>`), non-overlapping named clinical bands (e.g., *Desirable / Borderline / High*), narrative text,
+  and analyzer detection bounds such as `<0.5` or `>24` (flagged only when the inequality settles the limit
+  unambiguously). When a marker varies by sex or age, the form auto-selects a reference group only when
+  exactly one option matches—treating sex-only splits as adult ranges so staff explicitly choose for anyone
+  under 18.
+
+# Concurrency-safe paise billing and slot booking
+
+Pathology desks routinely take partial payments, order urgent tests before billing, or have two reception
+tabs open at once. Instead of an ORM abstraction, billing and scheduling run inside explicit `pg`
+transactions with `SET LOCAL statement_timeout = '10s'` (applied per transaction so pooled serverless
+connections such as Neon cannot drop the timeout):
+
+```sql title="scripts/schema.sql (billing invariants)"
+ALTER TABLE receipt ADD CONSTRAINT receipt_amounts
+  CHECK (discount BETWEEN 0 AND subtotal AND total = subtotal - discount AND paid BETWEEN 0 AND total);
+
+ALTER TABLE receipt ADD CONSTRAINT receipt_owner UNIQUE (lab, id, patient);
+
+-- Enforces one patient per receipt in PostgreSQL as well as in the API.
+ALTER TABLE line_item ADD CONSTRAINT line_item_owner
+  FOREIGN KEY (lab, receipt, patient) REFERENCES receipt (lab, id, patient);
 ```
-Three routes make up the whole surface area: `/` for creating a report, `/reports` for finding one, and
-`/reports/[id]` for reading it and downloading the PDF. The navbar is a server component that calls
-`getServerSession` directly, so the signed-in user's name is rendered on the server without a client
-round trip.
-# Data Model
-The schema is designed around the fact that a lab test is a *template* and a result is an *instance* of
-that template. Rather than storing a report as a blob of JSON, tests and markers are normalized so that
-adding a new test panel is a data change, not a code change.
-```prisma title="prisma/schema.prisma" caption="" showLineNumbers
-model User {
-  id          String       @id @default(cuid())
-  name        String
-  email       String?      @unique
-  phone       String?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  testResults TestResult[]
-}
-model AdminUser {
-  id             String       @id @default(cuid())
-  name           String
-  email          String       @unique
-  password       String
-  lastLoginAt    DateTime?
-  enteredResults TestResult[]   // every result this technician keyed in
-}
-model TestType {
-  id          String       @id @default(cuid())
-  name        String       @unique   // e.g. "Complete Blood Count"
-  description String?
-  testResults TestResult[]
-}
-model TestResult {
-  id              String   @id @default(cuid())
-  userId          String
-  user            User     @relation(fields: [userId], references: [id])
-  testTypeId      String
-  testType        TestType @relation(fields: [testTypeId], references: [id])
-  performedAt     DateTime @default(now())
-  markerResults   MarkerResult[]
-  labTechnicianId String?
-  labTechnician   AdminUser? @relation(fields: [labTechnicianId], references: [id])
-}
-model MarkerType {
-  id            String @id @default(cuid())
-  name          String @unique   // e.g. "Hemoglobin"
-  unit          String           // e.g. "g/dL"
-  markerResults MarkerResult[]
-}
-model MarkerResult {
-  id           String     @id @default(cuid())
-  value        String
-  testResultId String
-  testResult   TestResult @relation(fields: [testResultId], references: [id])
-  markerTypeId String
-  markerType   MarkerType @relation(fields: [markerTypeId], references: [id])
-}
-```
-**Design decisions worth noting:**
-- **Patients (`User`) and staff (`AdminUser`) are separate tables.** A patient never logs in, so giving
-  them a password column would be dead weight and a liability. Staff credentials live only on `AdminUser`.
-- **`MarkerResult.value` is a `String`, not a `Float`.** Lab values are not always numbers — results come
-  back as `"< 0.1"`, `"Not Detected"`, or `"Trace"`. Storing the raw string keeps the record faithful and
-  pushes parsing to the presentation layer where the context is known.
-- **`labTechnician` is nullable and links back to `AdminUser`,** giving a basic audit trail of who entered
-  each result without a full audit-log table.
-- **Units live on `MarkerType`, not on `MarkerResult`.** The unit is a property of the measurement itself,
-  so it cannot drift between two records of the same marker.
-The Prisma client is instantiated as a module-level singleton, cached on `globalThis` in development so
-hot reloads do not exhaust the connection pool.
-```typescript title="lib/prisma.ts" caption="" showLineNumbers
-import { PrismaClient } from "@prisma/client";
-declare global {
-  var prisma: PrismaClient | undefined;
-}
-export const prisma = globalThis.prisma || new PrismaClient();
-if (process.env.NODE_ENV !== "production") {
-  globalThis.prisma = prisma;
-}
-```
-# Report Entry Form
-The entry form is driven by a test-type catalogue. Picking a panel from a searchable combobox reveals
-exactly the markers that belong to it, each input pre-labelled with its unit and reference range so the
-technician does not have to remember them.
-```tsx title="components/medical-reports-form.tsx" caption="" showLineNumbers
-interface TestMarker {
-  name: string
-  unit: string
-  normalRange: string
-}
-interface TestType {
-  id: string
-  name: string
-  markers: TestMarker[]
-}
-const testTypes: TestType[] = [
-  {
-    id: "blood-chemistry",
-    name: "Blood Chemistry Panel",
-    markers: [
-      { name: "Glucose", unit: "mg/dL", normalRange: "70-100" },
-      { name: "Cholesterol Total", unit: "mg/dL", normalRange: "<200" },
-      { name: "HDL Cholesterol", unit: "mg/dL", normalRange: ">40" },
-      { name: "LDL Cholesterol", unit: "mg/dL", normalRange: "<100" },
-      { name: "Triglycerides", unit: "mg/dL", normalRange: "<150" },
-    ],
-  },
-  // liver-function, kidney-function, thyroid-function, complete-blood-count ...
-]
-export function MedicalReportsForm() {
-  const [selectedTest, setSelectedTest] = useState<TestType | null>(null)
-  const [markerValues, setMarkerValues] = useState<Record<string, string>>({})
-  const handleTestSelection = (testId: string) => {
-    const test = testTypes.find((t) => t.id === testId)
-    setSelectedTest(test || null)
-    setMarkerValues({})          // stale values from the previous panel are dropped
-    setTestDropdownOpen(false)
-  }
-  const handleMarkerChange = (markerName: string, value: string) => {
-    setMarkerValues((prev) => ({ ...prev, [markerName]: value }))
-  }
-  // ...
-}
-```
-The marker section renders conditionally on `selectedTest`, so the form stays short until a panel is
-chosen. Switching panels clears `markerValues` outright — carrying a Glucose reading over into a Thyroid
-panel would be a silent data-integrity bug, so the reset is unconditional.
-Five panels are currently catalogued: Blood Chemistry, Liver Function, Kidney Function, Thyroid Function,
-and Complete Blood Count.
-# PDF Generation
-The lab's existing reports are printed on a scanned letterhead, and the digital version had to match it
-closely enough that patients would not notice a difference. Two approaches were tried.
-**Approach 1 — client-side capture.** `ReportsPDF.tsx` renders the report as a React component positioned
-off-screen (`absolute -left-[9999px]`) at exact A4 dimensions (`w-[210mm] h-[297mm]`), intended to be
-captured to canvas and exported. This keeps the layout in JSX where it is easy to edit, but screenshot-based
-capture produces raster output — the text is not selectable, fonts render inconsistently across browsers,
-and file sizes balloon.
-**Approach 2 — server-side Puppeteer (chosen).** A route handler builds the report HTML as a string,
-inlines the letterhead as a base64 data URI, and has headless Chromium print it to A4. The output is real
-vector PDF with selectable text, and it renders identically regardless of the client's browser.
-```typescript title="app/api/generate-pdf/route.ts" caption="" showLineNumbers
-export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url)
-  const id = searchParams.get("id")
-  if (!id) return new NextResponse("Report ID is required", { status: 400 })
-  const report = mockDetailedReports[id]
-  if (!report) return new NextResponse("Report not found", { status: 404 })
-  // The letterhead is inlined so Chromium never has to resolve a network URL,
-  // which would race with the PDF snapshot.
-  const imagePath = path.resolve(process.cwd(), "public", "vasavi-diagnostics-header.png")
-  const headerImageBase64 = `data:image/png;base64,${fs.readFileSync(imagePath, "base64")}`
-  const html = getReportHTML(report, headerImageBase64)
-  let browser
-  try {
-    browser = await puppeteer.launch({ headless: true })
-    const page = await browser.newPage()
-    await page.setContent(html, { waitUntil: "networkidle0" })
-    const pdfBuffer = await page.pdf({
-      format: "A4",
-      printBackground: true,
-      margin: { top: "20px", right: "20px", bottom: "20px", left: "20px" },
-    })
-    await browser.close()
-    return new NextResponse(new ReadableStream({
-      start(controller) {
-        controller.enqueue(pdfBuffer)
-        controller.close()
-      }
-    }), {
-      headers: {
-        "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="report-${report.id}.pdf"`,
-      },
-    })
-  } catch (error) {
-    console.error("Failed to generate PDF:", error)
-    if (browser) await browser.close()
-    return new NextResponse("Failed to generate PDF", { status: 500 })
-  }
-}
-```
-**Details that mattered:**
-- **The header image is base64-inlined rather than referenced by URL.** Chromium loading it over the
-  network introduces a race against the PDF snapshot, and on a deployed instance the route may not be able
-  to reach its own public assets at all.
-- **`waitUntil: "networkidle0"`** ensures layout has settled before the page is printed.
-- **The browser is closed in both the success and error paths.** A leaked Chromium process on a serverless
-  host is an out-of-memory failure a few requests later.
-- **The response streams the buffer** and sets `Content-Disposition: attachment`, so the download is
-  triggered by a plain link (`<Link href={/api/generate-pdf?id=...} target="_blank">`) rather than
-  client-side blob juggling.
-The stock `puppeteer` package bundles a full Chromium binary, which exceeds the bundle limits on most
-serverless platforms. Migrating to `@sparticuz/chromium` with `puppeteer-core` is the deployment fix, and
-is in progress.
-# Authentication
-Auth is handled with NextAuth's credentials provider, and the gate is applied at the edge rather than
-per-page:
-```typescript title="middleware.ts" caption="" showLineNumbers
-// Without a defined matcher, this one line applies next-auth
-// to the entire project
-export { default } from "next-auth/middleware"
-// To scope it to specific routes instead:
-// export const config = { matcher: ["/extra", "/dashboard"] }
-```
-Protecting everything by default and opting routes *out* is the safer posture for an internal tool — a new
-page added later is protected automatically, whereas an allow-list would leave it exposed until someone
-remembers to update the matcher.
-The credentials provider currently validates against a hardcoded user object. Replacing that check with a
-lookup against `AdminUser` plus a bcrypt comparison, and stamping `lastLoginAt`, is the remaining work
-before this is production-usable.
-# Current State
-The UI is complete and the data model is migrated, but the pages still read from in-memory mock data
-rather than from Postgres. What works end to end today:
-- Login gate across the entire app
-- Report entry form with panel-driven marker fields
-- Report list with live client-side search across patient name, report ID, test type, and doctor
-- Report detail view with per-marker normal/high/low status badges
-- One-click PDF download rendering the real letterhead
-What is stubbed:
-- Report list and detail pages read from `mockReports` / `mockDetailedReports` constants
-- The PDF route looks up the same mock map instead of querying by ID
-- Form submission logs to the console instead of writing a `TestResult`
-- The credentials provider compares against a hardcoded user
-The gap is deliberate — the interface and the print output were built first, since those are what the lab
-staff actually judged the tool on. The Prisma layer is designed against the finished UI rather than the
-other way around.
-# Future
-- **Wire the pages to Prisma.** Replace the mock maps with `TestResult` queries that include `user`,
-  `testType`, and `markerResults` with their `markerType` relations.
-- **Real admin authentication** — `AdminUser` lookup, bcrypt password hashing, `lastLoginAt` tracking.
-- **Move `@sparticuz/chromium` into the PDF route** so the endpoint runs within serverless bundle limits.
-- **Derive normal/high/low status from the database** rather than storing it alongside the value. Reference
-  ranges belong on `MarkerType` (ideally varying by age and sex), with status computed at render time.
-- **Server-side search and pagination** on `/reports`. Filtering the full list in the browser is fine for
-  four rows and untenable for four thousand.
-- **Move the test catalogue into the database.** `testTypes` is currently a constant in the form component,
-  which means adding a panel requires a deploy — the `TestType` and `MarkerType` tables already exist to
-  hold it.
-- **Zod validation on submission** using the `react-hook-form` and `zod` dependencies already installed.
-- **Patient history view** — every report for a given `User`, with markers trended over time.
+
+- **Integer-paise ledger.** Every price, rupee/percentage discount, payment, and balance is computed and
+  stored in whole integer paise (capped at ₹1 crore per receipt so sums stay inside 32-bit integers without
+  floating-point drift). Cancelling a receipt requires delete access and a recorded reason; the cancelled
+  receipt and its payments remain on the audit record showing the refund owed, while its tests return to
+  *Not billed* so they can be re-billed cleanly.
+- **Idempotent retries & optimistic locks.** Line-item UUIDs are derived deterministically from
+  `SHA-256(requestId + ':' + testId)`. Retrying a timed-out order, receipt, or payment request returns the
+  already-created record instead of duplicating charges, while `SELECT ... FOR UPDATE` plus version checks
+  on `receipt` reject concurrent double-payments with `409 Conflict`.
+- **Capacity-locked multi-test visits.** Patients can book up to 5 tests in a single visit within
+  staff-configured Hyderabad (`Asia/Kolkata`) opening hours, slot lengths, lead times, daily caps, per-test
+  caps, and single-date or single-slot overrides. Reservations and schedule edits acquire
+  `FOR NO KEY UPDATE` on the `workspace` row before checking `READ COMMITTED` slot occupancy, preventing
+  simultaneous bookings from exceeding lab or per-test capacity.
+
+# Multilingual vector PDFs, S3 recovery, and zero-PHI local AI
+
+- **Custom TrueType vector PDF engine (`lib/pdf.ts`).** Headless Chromium bundles are heavy for serverless
+  deployments and fragile across cold starts. Instead, reports and receipts are rendered directly to A4
+  vector PDFs in Node using `pdf-lib` and `@pdf-lib/fontkit`. Because fontkit's WOFF subsetter drops
+  composite glyphs in Indic fonts, the engine reconstructs raw TrueType (`sfnt`) tables and checksums in
+  memory from `@fontsource` Noto Sans subsets (**Latin, Devanagari / ₹, Telugu, Arabic, Greek, Cyrillic**),
+  applies shaped OpenType glyph advances and vowel-sign offsets (`xOffset`, `yOffset`), and wraps runs in
+  PDF `/ActualText` marked-content spans so copied text remains intact. Draft, cancelled, and synthetic-demo
+  documents automatically carry margin and banner watermarks.
+- **Sanitized scan previews & 30-day AES-256 S3 recovery.** Uploaded JPEG/PNG scan previews (capped at
+  3 MiB and 16 megapixels) are decoded and re-encoded to clean PNG via `sharp`, stripping EXIF metadata and
+  trailing bytes. Deleting a report clears clinical results, notes, and image bytes in the live table and
+  queues a 720-hour (30-day) recovery archive drained to private **SSE-S3 (`AES256`)** object storage by a
+  `FOR UPDATE SKIP LOCKED` maintenance worker; restoring within 30 days reinstates the exact versioned
+  snapshot, after which the worker permanently purges both the S3 object and report row.
+- **Optional loopback Qwen 2.5 ranking (`lib/insights.ts`).** Patient summaries compare the latest and prior
+  published readings per `(testId, markerId, unit)`. When enabled on a private lab server, a loopback-only
+  Ollama model (`qwen2.5:3b-instruct-q4_K_M`, cloud disabled) ranks up to 3 highlights from at most 12
+  anonymous `[ordinal_id, range_status, change_direction]` tuples—no patient names, dates, numbers, notes,
+  or marker labels ever enter the prompt. Any timeout, malformed reply, or selection that would hide an
+  outside-range finding falls back immediately to deterministic rules, and only the server's own calculated
+  sentences are ever displayed.
+
+# 1,000,000-patient PostgreSQL 17 benchmark
+
+`scripts/scale.ts` spins up an isolated temporary PostgreSQL 17.12 cluster (`64 MB` shared buffers, `2 MB`
+work memory, 0 parallel query workers), bulk-loads **1,000,000 synthetic patients**, 1,000,000 patient
+accounts, 1,000,000 receipts (1,000 unpaid), 1,000,000 line items, and 1,000,000 published reports (~1,915 MB
+excluding WAL) in 44.7 s, runs `ANALYZE`, verifies `EXPLAIN ANALYZE` index scans across all 8 query patterns
+(`search_patients`, `patient_timeline`, `receipt_lab_number_key`, `owner_feed`, `due_receipts`,
+`patient_receipts`, `unbilled_items`, `staff_timeline`), and executes **800 concurrent operations** across 8
+pooled workers using the portal's real transaction and read functions.
+
+All 800 operations and ownership/privacy assertions completed in **779 ms** on a Ryzen 7 5800H laptop:
+
+| Query path | p50 (ms) | p95 (ms) | Max (ms) |
+|:---|---:|---:|---:|
+| Receipt number lookup | 3.76 | 7.93 | 15.57 |
+| Patient name-prefix report search | 4.04 | 8.21 | 15.11 |
+| Patient list with live balances | 3.84 | 7.70 | 35.99 |
+| Owner dashboard (minimal-PHI feed) | 6.96 | 14.27 | 42.08 |
+| Receipts due + lab outstanding totals | 7.87 | 15.69 | 47.70 |
+| Single patient file (profile + balances + receipts) | 8.03 | 13.88 | 42.29 |
+| Lab admin dashboard | 8.45 | 17.11 | 47.42 |
+| Patient dashboard (reports + booking slots) | 10.04 | 20.76 | 35.05 |
+
+Because `due_receipts` is a partial index (`WHERE cancelled IS NULL AND paid < total`), computing the lab's
+total outstanding receivables scales with the number of open unpaid receipts rather than total historical
+patients. As documented in `portal/SCALE.md`, this local smoke test validates index selection and pooled
+read latency on warm local storage; full staging load testing over network TLS with concurrent writers,
+repeat visit histories, and scan uploads is part of the pre-production launch runbook (`portal/LAUNCH.md`).
