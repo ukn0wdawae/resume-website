@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Handwritten character recognition accuracy</title>
+  <desc id="desc">Accuracy on 97,308 EMNIST ByMerge test characters. Logistic regression 67.01%, multilayer perceptron 85.48%, residual CNN 88.20%.</desc>
+  <rect width="1200" height="630" fill="#f6f5f1"/>
+  <g font-family="Arial, sans-serif" fill="#152732">
+    <text x="64" y="77" font-size="22" letter-spacing="3" fill="#176450">HANDWRITING OCR   /   EMNIST BYMERGE</text>
+    <text x="64" y="154" font-size="55" font-weight="bold">Recognizing 97,308 characters</text>
+    <text x="64" y="206" font-size="26">Classification accuracy across 47 letter and digit classes</text>
+    <g stroke="#d0d9db" stroke-width="2">
+      <path d="M359 272V520M524 272V520M689 272V520M854 272V520M1019 272V520"/>
+    </g>
+    <g font-size="26">
+      <text x="64" y="325" font-weight="bold">Residual CNN</text>
+      <text x="64" y="410">Multilayer perceptron</text>
+      <text x="64" y="495">Logistic regression</text>
+    </g>
+    <rect x="359" y="293" width="582.12" height="44" fill="#08755f"/>
+    <rect x="359" y="378" width="564.17" height="44" fill="#668697"/>
+    <rect x="359" y="463" width="442.27" height="44" fill="#668697"/>
+    <g text-anchor="end" font-size="27" font-weight="bold">
+      <text x="1137" y="325" fill="#08755f">88.20%</text><text x="1137" y="410">85.48%</text><text x="1137" y="495">67.01%</text>
+    </g>
+    <g text-anchor="middle" font-size="21" fill="#49626d">
+      <text x="359" y="559">0%</text><text x="524" y="559">25%</text><text x="689" y="559">50%</text><text x="854" y="559">75%</text><text x="1019" y="559">100%</text>
+    </g>
+  </g>
+</svg>

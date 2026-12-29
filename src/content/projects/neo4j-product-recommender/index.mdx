@@ -1,6 +1,6 @@
 ---
-title: 'Graph Product Recommender on Neo4j'
-description: 'Recommends products by walking a Neo4j graph of real retail orders, plus a study of how Neo4j stores, plans and protects data compared with an RDBMS.'
+title: 'Product Recommendations with Neo4j'
+description: 'Built a graph of 540,000 retail transaction lines to recommend products from shared purchases and customers with similar buying habits.'
 date: 2026-11-13
 tags: [ 'computer-science-projects', 'python-projects', 'databases' ]
 image: './cover.jpg'
@@ -8,123 +8,24 @@ linkOpen: true
 homepage: true
 ---
 
-A team project for CSCI-621 (Foundations of Database System Implementation) at RIT, built with
-three classmates. We studied one database system in depth, **Neo4j**, a native graph database, in a
-term paper, and built a product recommender for an online store to show its features in use.
+## Retail graph recommender
 
-# Why a graph
+With a team of four, I built a Neo4j product recommender and studied its storage, query planning and transaction behavior alongside a relational database. The application uses the UCI Online Retail dataset, which contains about 540,000 transaction lines from a UK retailer in 2010–2011.
 
-"Customers who bought this also bought..." is a question about relationships. In a relational
-database it becomes several self-joins on a large purchases table, and those get slower as the
-data grows. In Neo4j each relationship is a direct pointer to the next record, so the query walks
-only the part of the graph it touches.
+## Graph schema and repeatable imports
 
-# The data and the graph
+The model represents customers, orders and products as nodes. `PLACED` connects customers to orders, and `CONTAINS` links orders to products with quantity and price details. A summarized `PURCHASED` relationship stores per-customer product totals and purchase history to support recommendation queries.
 
-The data is the **UCI Online Retail** dataset: about 540,000 real transaction lines from a UK
-online shop, 2010–2011. It is modelled as:
+The import pipeline uses pandas to remove cancelled invoices, returns, missing customers and invalid prices. It rejects invoices whose rows disagree on customer, country or time. Invoices are loaded in managed write transactions of 500, keeping batches bounded and atomic. SHA-256 invoice fingerprints make repeat imports idempotent and flag changed source records. Unique constraints protect customer, order and product identifiers from duplicate creation.
 
-```text title="graph model"
-(Customer)-[:PLACED]->(Order)-[:CONTAINS]->(Product)
-(Customer)-[:PURCHASED]->(Product)
-```
+## Similar-customer and co-purchase ranking
 
-`CONTAINS` holds the quantity, unit price and line total. `PURCHASED` is a per-customer summary
-(total quantity, total spent, number of orders, first and last purchase), so recommendation
-queries don't have to re-add every order line.
+The recommender provides two paths. Similar-customer suggestions find shoppers with overlapping purchase histories, score products those peers bought and exclude products already purchased by the target customer. Co-purchase suggestions start from a product and rank other products found in the same orders.
 
-# Importing it safely
+The command line supports setup, import, data inspection and recommendations. An interactive mode lets users select a customer, browse products and history, and inspect recommendations without repeatedly entering IDs.
 
-- **Cleaning.** pandas drops cancelled invoices, returns, missing customers and non-positive
-  prices, and rejects invoices whose rows disagree on customer, country or time.
-- **Batched transactions.** Invoices are written in batches of 500, each one **managed write
-  transaction**, so a batch either commits completely or not at all and stays small enough for
-  Neo4j's in-memory transaction state.
-- **Safe re-runs.** Each invoice carries a SHA-256 fingerprint of its contents. Re-running the
-  import skips invoices that are already there, and refuses to overwrite one whose data has
-  changed.
-- **Constraints.** Unique constraints on customer, order and product IDs keep `MERGE` from creating
-  duplicates and give each query an indexed starting node.
+## Query planning and database trade-offs
 
-# The recommendations
+I traced Cypher through parsing and cost-based planning, using `EXPLAIN` and `PROFILE` to inspect plans and database hits. The comparison highlights Neo4j's direct relationship traversal for connected queries and relational systems' strengths in tabular reporting, aggregation and isolation guarantees.
 
-**Customers like you** (collaborative filtering): find customers who bought the same products,
-weight them by how much they overlap, and rank what they bought that you haven't.
-
-```cypher title="collaborative filtering"
-MATCH (me:Customer {customerId: $customer_id})-[:PURCHASED]->(shared:Product)
-      <-[:PURCHASED]-(peer:Customer)
-WHERE peer <> me
-WITH me, peer, count(DISTINCT shared) AS overlap
-MATCH (peer)-[:PURCHASED]->(candidate:Product)
-WHERE NOT EXISTS { MATCH (me)-[:PURCHASED]->(candidate) }
-RETURN candidate.stockCode, candidate.description,
-       sum(overlap) AS score, count(DISTINCT peer) AS supportingCustomers
-ORDER BY score DESC, supportingCustomers DESC
-LIMIT $limit
-```
-
-**Frequently bought together**: start from one product, step to every order that contains it, and
-count the other products in those orders.
-
-Both are a few lines of Cypher. For comparison, this is how the first one looks in SQL, against a
-`purchases` table with one row per customer and product:
-
-```sql title="the same question in SQL, for comparison"
-WITH peers AS (
-    SELECT theirs.customer_id, COUNT(*) AS overlap
-    FROM purchases AS mine
-    JOIN purchases AS theirs
-      ON theirs.stock_code = mine.stock_code
-     AND theirs.customer_id <> mine.customer_id
-    WHERE mine.customer_id = :customer_id
-    GROUP BY theirs.customer_id
-)
-SELECT p.stock_code, SUM(peers.overlap) AS score, COUNT(*) AS supporting_customers
-FROM peers
-JOIN purchases AS p ON p.customer_id = peers.customer_id
-WHERE NOT EXISTS (
-    SELECT 1 FROM purchases AS own
-    WHERE own.customer_id = :customer_id AND own.stock_code = p.stock_code
-)
-GROUP BY p.stock_code
-ORDER BY score DESC, supporting_customers DESC
-LIMIT :limit;
-```
-
-It gives the same ranking, but the same table appears four times, and each appearance has to be matched up
-through an index. The Cypher version draws the path once and the database walks it.
-
-The score itself is simple. If two customers share five products, everything else the second one bought
-gets five points. A product backed by many similar customers rises to the top, and `supportingCustomers`
-shows how many people are behind it, so a high score that comes from a single customer is easy to spot.
-
-# The application
-
-A Python command line (`check`, `setup`, `import`, `customers`, `products`, `history`,
-`recommend`, `together`) plus an **interactive mode**. There you pick a customer, browse and search
-products, see their purchase history and personal recommendations, then pick any product to see
-what is bought with it, all without retyping IDs.
-
-# What we compared
-
-The term paper walks through Neo4j's internals against a relational system:
-
-- **Storage:** fixed-size node and relationship records, so a record's location is computed rather
-  than looked up. Each node's relationships form a doubly linked list. Very dense nodes (a
-  best-selling product) get grouped relationship storage.
-- **Query processing:** Cypher is parsed and rewritten, then a cost-based planner picks the anchor
-  node, the direction of traversal and where to filter. `EXPLAIN` and `PROFILE` show the plan and
-  the actual database hits.
-- **Transactions:** full ACID. But Neo4j uses lock-based concurrency at read-committed, with no
-  snapshot isolation. That is fine for recommendations, but a weaker guarantee than PostgreSQL's
-  MVCC for long analytical reads.
-- **Recovery:** a write-ahead log with checkpoints. After a crash it replays committed work only,
-  where ARIES-style recovery also has to undo unfinished transactions.
-
-Our conclusion: Neo4j is a strong fit when the questions are about relationships. Relational
-systems still win for tabular reporting, heavy aggregation and strict isolation.
-
-# Stack
-
-Python 3.10+, the official Neo4j driver (Neo4j 5), pandas and openpyxl for cleaning, and Cypher.
+The implementation uses Python, Neo4j 5, the official driver, pandas and openpyxl.

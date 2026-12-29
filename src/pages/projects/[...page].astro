@@ -29,7 +29,7 @@ export async function getStaticPaths({
 
 const postsByYear = page.data.reduce(
   (acc: Record<string, CollectionEntry<'projects'>[]>, post: CollectionEntry<'projects'>) => {
-    const year = post.data.date.getFullYear().toString()
+    const year = post.data.date.getUTCFullYear().toString()
     ;(acc[year] ??= []).push(post)
     return acc
   },

@@ -56,6 +56,11 @@ test.describe('3D home', () => {
     const profile = page.locator('#about .ar-box-bio')
     await expect(profile).toHaveAttribute('data-on', '1')
     await expect(profile.locator('.ar-box-card')).toBeInViewport({ ratio: 0.98 })
+    const scan = page.locator('#about')
+    await expect(scan.locator('.ar-box-list li')).toHaveCount(5)
+    await expect(scan).not.toContainText(/Kafka|ROS\s*2/i)
+    await expect(scan).toContainText('B.E. in Mechanical Engineering')
+    await expect(page.locator('a[download][href="/resume.pdf"]')).toHaveCount(2)
 
     await sections.getByRole('button', { name: 'Projects' }).click()
     await expect(sections.getByRole('button', { name: 'Projects' })).toHaveAttribute('aria-current', 'true', {

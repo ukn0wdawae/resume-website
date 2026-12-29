@@ -1,0 +1,69 @@
+---
+title: 'Handwriting Recognition in Photographs'
+description: 'An OpenCV and PyTorch pipeline recognized 88.2% of 97,308 handwritten characters and correctly located and read 235 of 261 characters in six full images.'
+date: 2025-08-20
+tags: [ 'computer-science-projects', 'python-projects', 'machine-learning/ai-projects' ]
+image: './benchmark.svg'
+url: 'https://github.com/ukn0wdawae/handwriting-ocr'
+linkOpen: true
+homepage: true
+---
+
+## Reading handwriting on paper and chalkboards
+
+I built a two-stage OCR pipeline to read a wide range of handwritten letters and digits.
+OpenCV finds individual characters under uneven lighting. A residual convolutional network
+trained in PyTorch then classifies each character into one of 47 EMNIST categories.
+
+The complete pipeline **located and correctly read 235 of 261 characters** across six
+annotated images. On the chalkboard example it recognized 85 of 90 characters, even with
+light strokes on a dark background.
+
+## Separating letters before classification
+
+A dot above an i can look like noise. Two adjacent letters can touch and appear to be a single
+character. I used the typical height and area of connected strokes on each page to decide when
+to join fragments or split them apart.
+
+1. **Correct uneven lighting.** Estimate the background and measure how far each pixel differs
+   from it in brightness and color. This handles dark ink and light chalk with the same detector.
+2. **Recover individual characters.** Reattach dots and broken strokes, then cut unusually wide
+   shapes along paths that cross as little ink as possible.
+3. **Normalize the input.** Adjust stroke thickness, preserve the character’s proportions and
+   center it in a 28 × 28 pixel image for the classifier.
+
+## Comparing classifiers on the same handwriting
+
+I trained three models on EMNIST Balanced and used its test split for checkpoint selection.
+For a separate evaluation, I removed 19,015 exact pixel matches from the ByMerge test set
+that also appeared in training or validation. This left **97,308 distinct character images**.
+
+| Classifier | Overall accuracy | Digits | Letters |
+|:---|---:|---:|---:|
+| Logistic regression | 67.01% | 73.08% | 59.59% |
+| Multilayer perceptron | 85.48% | 87.96% | 82.46% |
+| **Residual CNN** | **88.20%** | **91.04%** | **84.74%** |
+
+The CNN read **85,828 characters correctly**. Its most frequent error was reading the letter
+O as the digit zero. With each character isolated, the model cannot use the surrounding word
+or number to resolve that ambiguity.
+
+## Testing complete images
+
+I ran the detector on six project images without giving it the character positions. A prediction
+counted only if it matched both the annotated position and the label. The pipeline missed one
+character, assigned 25 wrong labels and produced one extra detection.
+
+| Image | Correctly located and read |
+|:---|---:|
+| Alphabet and digits | 35 of 36 |
+| Chalkboard | 85 of 90 |
+| Crazy Frederick | 37 of 47 |
+| Five boxing wizards | 29 of 31 |
+| Digits of pi | 12 of 16 |
+| Quick brown fox | 37 of 41 |
+
+The same CNN read 197 of 261 characters when given simple thresholded crops from the
+annotated boxes. The complete pipeline recognized 38 more characters on these examples.
+The comparison includes several preprocessing changes. It measures character recognition
+and localization on these six images, not transcription accuracy on continuous cursive text.

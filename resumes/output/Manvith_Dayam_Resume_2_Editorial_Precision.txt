@@ -14,7 +14,7 @@ Languages: C++, C, Python, TypeScript, JavaScript, Java, SQL, Cypher, Bash, Hask
 Systems & Networking: C++ Concurrency, CUDA, WebAssembly, Linux, Docker, CMake, TCP/IP, HTTP/TLS, WebSockets, MQTT, Git
 Databases & Distributed: PostgreSQL, Neo4j, SQLite, Prisma, Apache Kafka, PySpark, Query Optimization, Indexing, ACID, WAL Recovery
 Web & Full-Stack: React, Next.js, Node.js, FastAPI, Flask, TanStack Query, Pusher, NextAuth, JWT, Zod, Tailwind CSS, Astro, Vite, Playwright
-ML, Robotics & 3D: PyTorch, TensorFlow, scikit-learn, OpenCV, NumPy, Pandas, XGBoost, Reinforcement Learning, ROS 2, Three.js, WebGL
+ML, Robotics & 3D: PyTorch, TensorFlow, scikit-learn, OpenCV, NumPy, Pandas, XGBoost, ROS 2, Three.js, WebGL
 CS Fundamentals: Data Structures & Algorithms, Graph Theory, Compilers, Distributed Systems, Operating Systems, Cryptography
 
 EXPERIENCE
@@ -32,7 +32,7 @@ Software & Electro-Mechanical Engineer Co-Op                                    
 
 PERSONAL PROJECTS
 
-Autonomous Off-Road UGV — Coquí Frog Survey                [GitHub]     [Portfolio]    [Report PDF]                                          2026
+Autonomous Off-Road UGV — Coquí Frog Survey                [Portfolio]                                                                       2026
 Automates nighttime wildlife surveys of thumb-sized coquí tree frogs—allowing a 6-wheel rover to explore unmapped forest terrain without GPS,
 locate calling frogs hidden in bushes and up trees in 3D by ear, drive to a clear viewpoint to photograph each frog, and return home.
 ▪ Cut GPS-denied drift over 143 m from 4.69 m to 0.41 m and localized frog calls in 3D to 0.14 m best-run error by fusing wheel/IMU odometry
@@ -40,15 +40,15 @@ locate calling frogs hidden in bushes and up trees in 3D by ear, drive to a clea
 ▪ Achieved 24/24 completed forest navigation trials and 293 passing automated tests across randomized 3D hill and forest worlds in a
   containerized Linux/Docker ROS 2 & Gazebo harness with a 10 Hz safety monitor.
 
-Vasavi Diagnostics — Clinical Lab, Billing & Patient Portal           [Live Demo]     [GitHub]    [Portfolio]                                   2026
-Role-based pathology lab & patient portal (Patient, Lab Admin, Owner) on Next.js, React 19, TypeScript & PostgreSQL 17—unifying 377-test /
-448-biomarker reporting, longitudinal trends, capacity-locked visit booking, integer-paise billing, and multilingual vector PDFs.
-▪ Benchmarked 3.8–10.0 ms p50 (<21 ms p95) reads across 1M synthetic patients (800 reads on 8 workers in 779 ms) in PostgreSQL 17 while
-  preventing double-payments and slot overbooking via row-locked ACID transactions, optimistic versioning, and idempotent retries.
-▪ Isolated patient data across 3 roles via scrypt staff passwords, SMS OTP + access-code patient login, DB rate throttling, and 30-day AES-256 AWS
-  S3 soft-delete recovery (SKIP LOCKED worker), plus a pdf-lib / fontkit Indic-script PDF engine, tested by Playwright E2E & integration tests.
+Vasavi Diagnostics — Medical Lab Operations & Patient Results Portal                [Portfolio]                                                 2025
+Replaces paper reporting and manual billing for a medical diagnostic lab—letting patients book lab visits online, track blood-test trends over time,
+and download official PDF reports, while lab staff and owners enter results across 377 tests, bill visits, and track balances.
+▪ Sustained 3.8–10.0 ms p50 (<21 ms p95) reads across 1M synthetic patients on Next.js, TypeScript & PostgreSQL 17 while preventing double-
+  payments and appointment overbooking via row-locked ACID transactions, optimistic versioning, and idempotent retries.
+▪ Protected patient records across Patient, Lab Admin & Owner roles via SMS OTP + access-code login, scrypt auth, and 30-day AES-256 AWS S3
+  delete recovery, with custom pdf-lib / fontkit multilingual vector PDFs verified by Playwright E2E and integration tests.
 
-Suspended Engineering Anatomy — Interactive 3D Wire-Hung Gallery                 [Live Demo]    [GitHub]                                   2026
+Suspended Engineering Anatomy — Interactive 3D Wire-Hung Gallery                 [Portfolio]                                               2026
 Interactive 3D web gallery inspired by Paul Veroude’s View Suspended—hanging 206 procedurally modeled parts across 6 machines (superbike,
 2026 F1 car, hybrid drivetrain, NVIDIA GB200 AI rack, heat pump, Mini LED TV) on tensioned ceiling wires to explore how each system works.
 ▪ Computed balanced single- and dual-wire suspension anchors along true 3D part ridges (rather than bounding boxes) by sampling world-space
@@ -68,6 +68,7 @@ Shiv Nadar University — Bachelor of Science in Mechanical Engineering         
 Coursework: Mechatronics & Control Systems, Engineering Mathematics, Computational Fluid Dynamics, Finite Element Analysis
 
 INTERESTS & READING
-    Interests: LeetCode (300+ problems in C++), reinforcement learning & efficient AI/ML for real-world robotics (Lucky Engine); reading C++
-    Concurrency in Action, OSTEP, Computer Networking, Principles of Database Management, Understanding Cryptography, and LearnCpp.com.
+    Interests: LeetCode (300+ problems in C++), C++ systems programming, and efficient perception and control for robotics; reading C++ Concurrency
+    in Action, Operating Systems: Three Easy Pieces, Computer Networking, Principles of Database Management, Understanding Cryptography, and The
+    Linux Command Line.
 

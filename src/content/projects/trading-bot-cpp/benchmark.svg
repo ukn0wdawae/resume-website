@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Market simulator performance</title>
+  <desc id="desc">The single-threaded engine processed 13.8 million synthetic events per second. Event-to-decision latency was 0.53 microseconds at the 99th percentile.</desc>
+  <rect width="1200" height="630" fill="#111b26"/>
+  <g font-family="Arial, sans-serif" fill="#f5f7f4">
+    <text x="65" y="79" font-size="22" letter-spacing="3" fill="#8ce3c7">C++20   /   SYNTHETIC MARKET REPLAY</text>
+    <text x="65" y="164" font-size="60" font-weight="bold">Event processing at a glance</text>
+    <path d="M65 209H1135 M65 430H1135 M605 256V390" stroke="#3a5363" stroke-width="2"/>
+    <g font-size="83" font-weight="bold" fill="#8ce3c7">
+      <text x="65" y="333">13.8M</text>
+      <text x="665" y="333">0.53 µs</text>
+    </g>
+    <g font-size="26">
+      <text x="65" y="380">events per second on one thread</text>
+      <text x="665" y="380">p99 event-to-decision latency</text>
+    </g>
+    <g font-size="23" text-anchor="middle">
+      <g fill="#1b303e" stroke="#49626e"><rect x="65" y="470" width="260" height="70" rx="10"/><rect x="432" y="470" width="335" height="70" rx="10"/><rect x="875" y="470" width="260" height="70" rx="10"/></g>
+      <text x="195" y="514">Event queue</text><text x="600" y="514">Decision thread</text><text x="1005" y="514">SQLite writer</text>
+      <path d="M337 505h80l-12 -10m12 10-12 10M782 505h78l-12 -10m12 10-12 10" stroke="#8ce3c7" fill="none" stroke-width="3"/>
+    </g>
+    <text x="65" y="592" font-size="20" fill="#b4c7d4">AMD Ryzen 7 5800H   /   Network and disk time excluded from decision latency</text>
+  </g>
+</svg>

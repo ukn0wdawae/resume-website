@@ -1,0 +1,59 @@
+MANVITH REDDY DAYAM Rochester, NY (Open to Relocation) | +1 (904) 497-0999 | md1649@g.rit.edu
+linkedin.com/in/manvith-reddy-dayam-380581242 | github.com/ukn0wdawae | manvith.space
+SUMMARY
+Combined mechanical design, machine vision and process control to automate silicon die assembly at SiMPore. Developed part-specific
+dispensing recipes and used inline inspection data to distinguish tooling errors from supplier defects.
+TECHNICAL SKILLS
+Process Engineering OpenPnP, LumenPnP, pick-and-place automation, adhesive dispensing, UV curing, process development
+Quality Engineering Root cause analysis, statistical process control (SPC), design of experiments (DOE), lot traceability, ISO QMS
+Machine Vision OpenCV, fiducial registration, hand-eye calibration, distortion correction, subpixel edge detection
+Controls & Sensors G-code, stepper motors, servos, linear actuators, load cells, ESP32, Arduino Mega, Raspberry Pi, MQTT
+Design & Analysis CAD, fixture design, assembly modeling, Abaqus finite element analysis, ANSYS Fluent CFD, heat transfer
+Programming & Data Python, C++, C, SQL, NumPy, pandas, Grafana, Home Assistant, ROS 2, Gazebo, Linux, Git
+EXPERIENCE
+SiMPore Inc. Jan 2025 – Sep 2025
+Software & Electro-Mechanical Engineer Co-op Rochester, NY
+• Cut assembly time for 100 units from 15 hours to 5 minutes by retrofitting a LumenPnP pick-and-place machine to dispense UV adhesive, align
+silicon dies with machine vision and cure the bond on one gantry. [Portfolio]
+• Converted the nozzle rotation axis into a metered syringe drive. Tuned G-code for nozzle standoff, dispense volume and plunger retraction to
+control adhesive spread and prevent drips between placements.
+• Instrumented four inspection points around placement and curing. Correlated OpenCV measurements of socket edges with tool offsets and lot
+IDs to trace recurring misalignment to incoming housings, prompting a supplier change.
+• Developed ESP32 firmware in C/C++ to stream tank pressure and temperature over MQTT to a Raspberry Pi. Enabled production engineers to
+monitor gauges and actuate valves remotely, eliminating routine trips into the cleanroom.
+• Automated review routing, supervisor sign-off and revision tracking for standard operating procedures and engineering change notices, cutting
+document approval time by 60%. [Portfolio]
+PROJECTS
+Coquí Frog Survey UGV — Autonomous Navigation and 3D Acoustic Localization [Portfolio] 2026
+Modeled a six-wheel survey rover in ROS 2 and Gazebo. Integrated five-microphone beamforming and 3D triangulation with LiDAR navigation and
+pan-tilt camera control to locate calling frogs without GPS or a prior map.
+• Traced stalls to 4–9 cm curbs in terrain built for larger wheels. Rebuilt trail edges as ramps and corrected wheel and vegetation collisions, raising
+the pass rate on 24 scripted drives from 33% to 100%.
+• Compared two depth camera ranges on a 30 m off-road drive. Shortening the range from 6 m to 2 m reduced the share of clear terrain flagged
+as blocked from 5.0% to 2.1% while still detecting 92.6% of obstacles.
+• Fused SegFormer-B0 terrain labels with LiDAR to steer around water and mud. In paired simulations with six frogs per map, the rover located all
+24 frogs within 2 m and returned to base on all four maps, up from two using geometry alone.
+Automated Batch Mixer and Conveyor Control [Portfolio] 2021
+Designed an Arduino Mega prototype for a food production line that weighs ingredients, mixes batter and transfers filled molds into a timed
+steam chamber. Coordinated the mixer, conveyor and servo gate through a single controller.
+• Integrated a 5 kg load cell through an HX711 amplifier and stopped the mixer when the batch reached its target weight. Sent status messages
+over a serial connection to verify that the mixer stopped before tray transfer began.
+• Converted ultrasonic echo times into conveyor position estimates. Controlled the conveyor through an L298N driver to align each tray with the
+servo gate and reverse the belt after a 30-minute steam cycle.
+Hydrofoil Cavitation — Multiphase Flow Simulation [Portfolio] 2023
+Modeled vapor formation around a hydrofoil in ANSYS Fluent to quantify how pressure affects the extent of cavitation. Coupled a two-phase
+mixture model with the Zwart–Gerber–Belamri model for evaporation and condensation.
+• Compared simulated pressure coefficients along both hydrofoil surfaces with published data. Mapped the vapor fraction along the suction
+surface to track cavity growth as the inlet pressure changed.
+• Held the angle of attack at 12 degrees and varied the cavitation number from 2.3 to 0.28. The predicted cavity grew from 5 cm to 26 cm,
+extending past the trailing edge into the wake.
+Finite element analysis — Modeled a steel combination wrench in Abaqus using quadratic tetrahedral elements. Located peak von Mises stress
+where the curved neck meets the handle and maximum deflection at the jaw tip. [Portfolio]
+EDUCATION
+Rochester Institute of Technology (RIT) — Master of Science in Computer Science Jan 2024 – Dec 2026 · Rochester, NY
+Coursework — Computer Vision, Machine Learning, Distributed Systems, Algorithms, Database System Implementation
+Shiv Nadar University — Bachelor of Engineering in Mechanical Engineering Aug 2019 – May 2023 · Greater Noida, India
+HOBBIES & READING
+LeetCode (300+ problems solved in C++), C++ systems programming, and efficient perception and control for robotics.
+C++ Concurrency in Action, Operating Systems: Three Easy Pieces, Computer Networking, Principles of Database Management, Understanding
+Cryptography, and The Linux Command Line.

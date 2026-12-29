@@ -1,0 +1,59 @@
+MANVITH REDDY DAYAM Rochester, NY (Open to Relocation) | +1 (904) 497-0999 | md1649@g.rit.edu
+linkedin.com/in/manvith-reddy-dayam-380581242 | github.com/ukn0wdawae | manvith.space
+SUMMARY
+Developed C and C++ software for embedded sensing, motor control and concurrent event processing. Built an ESP32 hub for remote
+monitoring and valve control and integrated vision-guided motion with UV curing on a precision assembly line.
+TECHNICAL SKILLS
+Languages & Toolchain C, C++17, C++20, Python, Bash, Linux, GCC, CMake, CTest, Git
+Embedded Systems ESP32, Arduino Mega, Raspberry Pi, firmware, GPIO, serial communication, MQTT, sensor integration
+Motion Control Stepper motors, servos, DC motor drivers, linear actuators, load cells, ultrasonic ranging, G-code
+Systems Programming Multithreading, C++ atomics, memory ordering, lock-free queues, RAII, STL, preallocated buffers
+Robotics & DSP ROS 2, Nav2, Gazebo, OpenCV, LiDAR, IMU, Kalman filtering, beamforming, FFT
+Testing & Debugging AddressSanitizer, ThreadSanitizer, UBSan, pytest, regression testing, performance profiling
+EXPERIENCE
+SiMPore Inc. Jan 2025 – Sep 2025
+Software & Electro-Mechanical Engineer Co-op Rochester, NY
+• Developed ESP32 firmware in C/C++ to stream tank pressure and temperature over MQTT to a Raspberry Pi. Enabled production engineers to
+monitor gauges and actuate valves remotely, eliminating routine trips into the cleanroom.
+• Repurposed a nozzle rotation stepper as a linear syringe actuator. Wrote G-code macros for homing, priming, metered dispensing and plunger
+retraction to prevent drips, and tied UV curing to hardware safety interlocks.
+• Integrated OpenCV die alignment with the gantry motion sequence. Calibrated camera-to-tool offsets and corrected lens distortion to reduce
+assembly time for 100 units from 15 hours to 5 minutes. [Portfolio]
+• Reduced document approval time by 60% with a React and TypeScript interface for the quality management system. Routed revisions through
+reviewer and supervisor sign-off and tracked every decision by document version. [Portfolio]
+PROJECTS
+Coquí Frog Survey UGV — Autonomous Navigation and 3D Acoustic Localization [Portfolio] 2026
+Built a ROS 2 autonomy stack for a simulated six-wheel rover in Gazebo. Combined a five-microphone array, Nav2 path planning and pan-tilt
+camera control to locate and photograph calling frogs without GPS or a prior map.
+• Implemented slope and step detection in C++ for a rolling elevation grid and verified the output against a Python reference. Added a 10 Hz
+watchdog to stop motion on stale sensor data or rollover.
+• Traced a backlog in the ROS 2 sensor queue to slow elevation map updates. Optimized the mapper and moved pose processing to a separate
+thread, cutting the maximum age of obstacle data from 27 seconds to under 250 ms in follow-up tests.
+• Fused wheel encoder and IMU data in an extended Kalman filter and corrected drift by matching tree trunks across LiDAR scans. On the same
+143 m drive, peak position error fell from 4.69 m with wheel odometry alone to 0.41 m.
+• Implemented SRP-PHAT beamforming and MSAC triangulation to reject false locations caused by overlapping calls. Across 16 forest
+simulations, all 79 position estimates fell within 0.8 m of a known frog location.
+• Fused SegFormer-B0 terrain labels with LiDAR to steer around water and mud. In paired simulations with six frogs per map, the rover located all
+24 frogs within 2 m and returned to base on all four maps, up from two using geometry alone.
+C++20 Market Simulator — Concurrent Event Processing [Portfolio] 2026
+Designed a single-writer event loop for market simulation. Isolated network I/O and SQLite writes on dedicated threads so the decision loop runs
+without locks or heap allocation. Halted trading on failed ledger writes to preserve the audit trail.
+• Implemented bounded lock-free ring buffers with atomic producer and consumer indices on separate cache lines to avoid false sharing.
+Verified concurrency and memory safety with ThreadSanitizer, AddressSanitizer and UBSan.
+• Benchmarked the engine with synthetic market events on a Ryzen 7 5800H. One thread sustained 13.8 million events per second with 0.53 µs
+p99 latency from event to decision, measured separately from disk persistence.
+Automated Batch Mixer and Conveyor Control [Portfolio] 2021
+Designed an Arduino Mega prototype for a food production line that weighs ingredients, mixes batter and transfers filled molds into a timed
+steam chamber. Coordinated the mixer, conveyor and servo gate through a single controller.
+• Integrated a 5 kg load cell through an HX711 amplifier and stopped the mixer when the batch reached its target weight. Sent status messages
+over a serial connection to verify that the mixer stopped before tray transfer began.
+• Converted ultrasonic echo times into conveyor position estimates. Controlled the conveyor through an L298N driver to align each tray with the
+servo gate and reverse the belt after a 30-minute steam cycle.
+EDUCATION
+Rochester Institute of Technology (RIT) — Master of Science in Computer Science Jan 2024 – Dec 2026 · Rochester, NY
+Coursework — Compiler Construction, Distributed Systems, Algorithms, Computer Vision, Database System Implementation
+Shiv Nadar University — Bachelor of Engineering in Mechanical Engineering Aug 2019 – May 2023 · Greater Noida, India
+HOBBIES & READING
+LeetCode (300+ problems solved in C++), C++ systems programming, and efficient perception and control for robotics.
+C++ Concurrency in Action, Operating Systems: Three Easy Pieces, Computer Networking, Principles of Database Management, Understanding
+Cryptography, and The Linux Command Line.

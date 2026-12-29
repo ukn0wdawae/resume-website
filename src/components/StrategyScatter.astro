@@ -1,5 +1,5 @@
 ---
-// Return against worst drawdown for each simulated strategy, with the target region marked.
+// Return against worst drawdown for each simulated strategy.
 type Point = { name: string; drawdown: number; annual: number; dx?: number; dy?: number; end?: boolean }
 
 const unlimited: Point[] = [
@@ -38,7 +38,7 @@ const label = (p: Point) =>
     <svg
       viewBox="0 0 720 424"
       role="img"
-      aria-label="Scatter of annual return against worst drawdown. The target region, at least 50% a year with at most 10% drawdown, contains no strategy."
+      aria-label="Scatter of annual return against worst drawdown."
     >
       {[0, 20, 40, 60].map((v) => (
         <>
@@ -51,10 +51,6 @@ const label = (p: Point) =>
       ))}
       <text x={left} y={top - 8}>Return per year</text>
       <text x={right} y={bottom + 44} text-anchor="end">Worst drop from a peak</text>
-
-      <rect class="goal" x={x(0)} y={y(64)} width={x(10) - x(0)} height={y(50) - y(64)} />
-      <text class="strong" x={x(10) + 12} y={y(60) + 22}>The goal: 50% a year, at most a 10% drop</text>
-      <text x={x(10) + 12} y={y(60) + 41}>No strategy reached this corner</text>
 
       {unlimited.map((p) => (
         <g tabindex="0">

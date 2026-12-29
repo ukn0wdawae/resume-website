@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Manvith Reddy Dayam - Mechatronics &amp; Manufacturing Process Engineer Resume</title>
+  <style>
+    /* Pure static TrueType (.ttf) fonts -> 100% CID TrueType in PDF, zero Type 3 descender clipping */
+    @font-face {
+      font-family: 'ResumeSans';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSans-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ResumeSans';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSans-Italic.ttf') format('truetype');
+      font-weight: 400;
+      font-style: italic;
+    }
+    @font-face {
+      font-family: 'ResumeSans';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSans-Medium.ttf') format('truetype');
+      font-weight: 500;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ResumeSans';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSans-MediumItalic.ttf') format('truetype');
+      font-weight: 500;
+      font-style: italic;
+    }
+    @font-face {
+      font-family: 'ResumeSans';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSans-SemiBold.ttf') format('truetype');
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ResumeSans';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSans-SemiBoldItalic.ttf') format('truetype');
+      font-weight: 600;
+      font-style: italic;
+    }
+    @font-face {
+      font-family: 'ResumeSans';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSans-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ResumeSans';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSans-ExtraBold.ttf') format('truetype');
+      font-weight: 800;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ResumeMono';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSansMono-Medium.ttf') format('truetype');
+      font-weight: 500;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ResumeMono';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSansMono-SemiBold.ttf') format('truetype');
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'ResumeMono';
+      src: url('file:///usr/share/fonts/truetype/noto/NotoSansMono-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+    }
+
+    :root {
+      --ink: #0f172a;
+      --body: #1e293b;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --rule: #cbd5e1;
+      --rail: #dbeafe;
+      --surface: #f8fafc;
+    }
+
+    @page {
+      size: letter;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    html, body {
+      width: 8.5in;
+      background: #ffffff;
+      color: var(--body);
+      font-family: 'ResumeSans', sans-serif;
+      font-size: 7.95pt;
+      line-height: 1.3;
+      font-kerning: normal;
+    }
+
+    .page {
+      width: 8.5in;
+      padding: 0.36in 0.42in 0.24in 0.42in;
+      position: relative;
+    }
+
+    .page::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--ink) 0%, var(--ink) 34%, var(--accent) 34%, var(--accent) 100%);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* Masthead */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 7.5px;
+      border-bottom: 1.5px solid var(--ink);
+      margin-bottom: 9px;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 18pt;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.12;
+      white-space: nowrap;
+    }
+
+    .contact {
+      text-align: right;
+      font-size: 7.35pt;
+      line-height: 1.48;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .contact-line {
+      white-space: nowrap;
+    }
+
+    .contact a {
+      color: var(--ink);
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    /* Slashed-zero monospace handle so ukn0wdawae is unmistakable */
+    .mono-handle {
+      font-family: 'ResumeMono', monospace;
+      font-size: 7.05pt;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .sep {
+      color: #94a3b8;
+      margin: 0 3.5px;
+    }
+
+    /* Section Headings */
+    section {
+      margin-bottom: 9px;
+    }
+
+    section:last-child {
+      margin-bottom: 0;
+    }
+
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 8.1pt;
+      font-weight: 800;
+      letter-spacing: 0.035em;
+      text-transform: uppercase;
+      color: var(--ink);
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    h2::before {
+      content: '';
+      display: inline-block;
+      width: 3.5px;
+      height: 11px;
+      background: var(--accent);
+      border-radius: 1px;
+      flex-shrink: 0;
+    }
+
+    h2::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--rule);
+    }
+
+    /* Mechatronics & Manufacturing Skills Grid */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 144px 1fr;
+      row-gap: 3.2px;
+      column-gap: 8px;
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 5.5px 7.5px;
+    }
+
+    .skill-cat {
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 7.55pt;
+      line-height: 1.3;
+    }
+
+    .skill-items {
+      color: var(--body);
+      font-size: 7.52pt;
+      line-height: 1.3;
+    }
+
+    .summary-box {
+      font-size: 7.92pt;
+      line-height: 1.33;
+      color: var(--body);
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      padding: 5px 8.5px;
+    }
+
+    /* Experience & Project Entries */
+    .entry {
+      border-left: 1.5px solid var(--rail);
+      padding-left: 9px;
+      margin-bottom: 7px;
+    }
+
+    .entry:last-child {
+      margin-bottom: 0;
+    }
+
+    .entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .entry-title {
+      font-size: 8.65pt;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .entry-sub-inline {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 8.05pt;
+    }
+
+    .entry-date {
+      font-family: 'ResumeMono', monospace;
+      font-size: 7.35pt;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .entry-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 1px;
+      margin-bottom: 2px;
+    }
+
+    .entry-role {
+      font-size: 8.1pt;
+      font-weight: 600;
+      font-style: italic;
+      color: #334155;
+      line-height: 1.3;
+    }
+
+    .entry-loc {
+      font-size: 7.65pt;
+      color: var(--muted);
+    }
+
+    .badge-link {
+      display: inline-block;
+      font-family: 'ResumeMono', monospace;
+      font-size: 6.75pt;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 3px;
+      padding: 1px 4.5px;
+      margin-left: 2.5px;
+      white-space: nowrap;
+    }
+
+    .project-idea {
+      font-size: 7.9pt;
+      line-height: 1.3;
+      color: var(--body);
+      margin-top: 1px;
+      margin-bottom: 1.6px;
+    }
+
+    ul.bullets {
+      list-style: none;
+      margin-top: 1px;
+    }
+
+    ul.bullets li {
+      position: relative;
+      padding-left: 10px;
+      margin-bottom: 1.6px;
+      font-size: 7.9pt;
+      line-height: 1.3;
+      color: var(--body);
+    }
+
+    ul.bullets li:last-child {
+      margin-bottom: 0;
+    }
+
+    ul.bullets li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    strong {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    code {
+      font-family: 'ResumeMono', monospace;
+      font-size: 7.35pt;
+    }
+
+    /* Education */
+    .edu-item {
+      margin-bottom: 4px;
+    }
+
+    .edu-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .coursework {
+      font-size: 7.78pt;
+      line-height: 1.27;
+      color: var(--body);
+      margin-top: 1px;
+    }
+
+    /* Condensed Interests & Reading Card */
+    .books-card {
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      padding: 4.5px 8.5px;
+      font-size: 7.88pt;
+      line-height: 1.31;
+      color: var(--body);
+    }
+
+    .books-card em {
+      font-style: italic;
+      color: var(--ink);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="brand">
+        <h1>MANVITH REDDY DAYAM</h1>
+      </div>
+      <div class="contact">
+        <div class="contact-line">
+          Rochester, NY (Open to Relocation)<span class="sep">|</span><a href="tel:+19044970999">+1 (904) 497-0999</a><span class="sep">|</span><a href="mailto:md1649@g.rit.edu">md1649@g.rit.edu</a>
+        </div>
+        <div class="contact-line">
+          <a href="https://www.linkedin.com/in/manvith-reddy-dayam-380581242/">linkedin.com/in/manvith-reddy-dayam-380581242</a><span class="sep">|</span><a class="mono-handle" href="https://github.com/ukn0wdawae">github.com/ukn0wdawae</a><span class="sep">|</span><a href="https://manvith.space">manvith.space</a>
+        </div>
+      </div>
+    </header>
+
+    <section aria-label="Summary">
+      <h2>Summary</h2>
+      <p class="summary-box">Engineer with a <strong>B.S. in Mechanical Engineering</strong> and <strong>M.S. in CS (RIT, Dec 2026)</strong> who has built <strong>automated micro-assembly</strong>, <strong>machine-vision inspection</strong>, <strong>cleanroom sensor systems</strong>, and <strong>ROS 2 robots</strong> in <strong>C++/Python</strong>. Seeking <strong>Mechatronics</strong> or <strong>Manufacturing Process</strong> roles.</p>
+    </section>
+
+    <section aria-label="Technical Skills">
+      <h2>Technical Skills</h2>
+      <div class="skills-grid">
+        <div class="skill-cat">Manufacturing &amp; Process</div>
+        <div class="skill-items"><strong>OpenPnP / LumenPnP</strong>, <strong>G-Code Motion</strong>, UV Adhesive Dispensing, DoE Recipes, Inline Vision QA, <strong>SPC (Cp/Cpk)</strong>, <strong>ISO QMS</strong></div>
+
+        <div class="skill-cat">Mechatronics &amp; Controls</div>
+        <div class="skill-items"><strong>ESP32</strong>, <strong>Arduino</strong>, <strong>Raspberry Pi</strong>, Steppers, Servos, Linear Actuators, L298N, HX711 Load Cells, 3D LiDAR, IMU, <strong>MQTT</strong></div>
+
+        <div class="skill-cat">Robotics &amp; Machine Vision</div>
+        <div class="skill-items"><strong>ROS 2</strong>, Nav2, Gazebo, <strong>OpenCV</strong> (Sub-Pixel Alignment, Fiducials, Hand-Eye Calibration), Kalman Filter (EKF), Acoustic DSP</div>
+
+        <div class="skill-cat">CAD, FEA &amp; CFD</div>
+        <div class="skill-items"><strong>3D Solid &amp; Assembly Modeling</strong>, Fixture &amp; Linkage Design, <strong>SIMULIA Abaqus</strong> (FEA, C3D10), <strong>ANSYS Fluent</strong> (URANS CFD)</div>
+
+        <div class="skill-cat">Programming &amp; Data</div>
+        <div class="skill-items"><strong>C++</strong>, <strong>C</strong>, <strong>Python</strong>, TypeScript, SQL, Bash, CMake, NumPy, Pandas, PyTorch, Three.js / WebGL, Grafana, Home Assistant</div>
+
+        <div class="skill-cat">Systems &amp; Verification</div>
+        <div class="skill-items">Linux, Docker, Cleanroom Operations, Hardware-in-the-Loop Simulation, Automated Regression, PostgreSQL, Git</div>
+      </div>
+    </section>
+
+    <section aria-label="Experience">
+      <h2>Experience</h2>
+      <article class="entry">
+        <div class="entry-head">
+          <h3 class="entry-title">Simpore Inc.</h3>
+          <span class="entry-date">Jan 2025 &ndash; Sep 2025</span>
+        </div>
+        <div class="entry-meta">
+          <span class="entry-role">Electro-Mechanical Engineer Co-Op</span>
+          <span class="entry-loc">Rochester, NY</span>
+        </div>
+        <ul class="bullets">
+          <li>Cut 100-unit micro-assembly time from <strong>15 hours to 5 minutes (180x speedup)</strong> by retrofitting a <strong>LumenPnP / OpenPnP</strong> spare stepper into a linear UV-adhesive syringe dispenser with <strong>G-code</strong> macros and <strong>OpenCV</strong> sub-pixel alignment. <a class="badge-link" href="https://drive.google.com/file/d/1ypGSyUZ2vdjjp7ATB40Nd39CvwgWSLiX/view">[Video]</a> <a class="badge-link" href="https://manvith.space/projects/detail/openpnp-simpore">[Portfolio]</a></li>
+          <li>Isolated molded plastic housing-tolerance defects that drove an upstream <strong>precision-supplier upgrade</strong> across <strong>100-unit / 5-min</strong> runs by calibrating hand-eye TCP offsets and flat-field optics, automating inline vision boundary inspection, and archiving <strong>4-stage</strong> pre-/post-cure QA logs.</li>
+          <li>Eliminated manual cleanroom gauge checks and gowning trips for <strong>production engineers</strong> by building a <strong>C/C++ ESP32</strong> sensor hub streaming continuous temperature, tank-pressure, and lab telemetry over <strong>MQTT</strong> to a <strong>Raspberry Pi / Home Assistant</strong> stack with remote valve actuation.</li>
+          <li>Accelerated <strong>ISO-certified QMS</strong> approval turnaround by <strong>60%</strong> across <strong>SOPs, ECNs, and MOCs</strong> by building an audit-traceable revision and supervisor sign-off workflow with role-based permissions and live status notifications. <a class="badge-link" href="https://manvith.space/projects/detail/qms-document-control">[Portfolio]</a></li>
+        </ul>
+      </article>
+    </section>
+
+    <section aria-label="Engineering Projects">
+      <h2>Engineering Projects</h2>
+
+      <article class="entry">
+        <div class="entry-head">
+          <h3 class="entry-title">Autonomous Off-Road UGV &mdash; 6-Wheel Rover, Sensor Fusion &amp; Acoustic Survey <a class="badge-link" href="https://manvith.space/projects/detail/autonomous-ugv-coqui-survey">[Portfolio]</a></h3>
+          <span class="entry-date">2026</span>
+        </div>
+        <p class="project-idea">Autonomous 6-wheel off-road rover (16-beam 3D LiDAR, RGB-D camera, IMU, wheel encoders, pan-tilt camera, 5-mic array) that explores unmapped terrain <strong>without GPS</strong>, localizes targets in 3D by sound, navigates rough slopes safely to capture photos, and returns home.</p>
+        <ul class="bullets">
+          <li>Cut GPS-denied localization drift over 143 m from <strong>4.69 m to 0.41 m</strong> and localized 3D acoustic sources to <strong>0.14 m</strong> best-run error by fusing wheel/IMU Kalman odometry with 3D LiDAR vertical-structure matching and a 5-microphone SRP-PHAT beamforming array.</li>
+          <li>Achieved <strong>24/24</strong> completed off-road navigation trials and <strong>293 passing automated tests</strong> in <strong>ROS 2 &amp; Gazebo</strong> by developing a 5 cm rolling elevation/traversability mapper, a curvature-based pitch-rate speed governor (6&deg;/s cap), and a <strong>10 Hz</strong> rollover/sensor safety watchdog.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head">
+          <h3 class="entry-title">Suspended Engineering Anatomy &mdash; 3D Mechanical &amp; Thermal Assembly Gallery <a class="badge-link" href="https://manvith.space/projects/detail/suspended-anatomy">[Portfolio]</a></h3>
+          <span class="entry-date">2026</span>
+        </div>
+        <p class="project-idea">Interactive 3D teardown gallery modeling <strong>206 mechanical and thermal-fluid components</strong> from published dimensions across <strong>6 machines</strong> (superbike drivetrain, 2026 F1 hybrid power unit, planetary hybrid transaxle, liquid-cooled AI rack manifolds, split heat pump, Mini LED stack).</p>
+        <ul class="bullets">
+          <li>Computed balanced single- and dual-wire suspension anchors along true 3D part ridges by sampling world-space surface vertices across every sub-assembly, rather than bounding-box corners, in a shared <strong>Three.js / WebGL 2</strong> PBR studio engine.</li>
+          <li>Eliminated idle GPU draw load via dirty-flag demand rendering while delivering cubic-eased assembled-to-exploded transitions, raycast component picking, and subsystem isolation across a zero-CAD web app and <strong>C++20 / Emscripten</strong> prototype.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head">
+          <h3 class="entry-title">Automated Batch Mixing, Conveyor &amp; Steaming Process Prototype <a class="badge-link" href="https://manvith.space/projects/detail/y-automatic-sweetdhokla-maker">[Portfolio]</a></h3>
+          <span class="entry-date">2021</span>
+        </div>
+        <p class="project-idea">End-to-end <strong>Arduino MEGA</strong> mechatronic batch-processing prototype automating gravimetric ingredient dosing, rotary paddle mixing, mold dispensing, indexed conveyor transport, and timed thermal steaming on a continuous multi-stage fixture.</p>
+        <ul class="bullets">
+          <li>Integrated a 5 kg <strong>HX711 load-cell</strong> gravimetric dosing loop, <strong>PA-14</strong> linear actuator &amp; <strong>MG995</strong> servo mold gates, and an <strong>L298N</strong> geared DC belt drive (1 m/s) with <strong>HC-SR04</strong> ultrasonic plate-position indexing across synchronized stations.</li>
+          <li>Sized rotary paddle-mixer volumetric displacement (RPM/blade geometry), conveyor belt roller kinematics, and 30-min thermal steaming power budgets from governing mass-flow and heat-transfer models to coordinate RTC-timed batch cycles.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section aria-label="Education">
+      <h2>Education</h2>
+      <div class="edu-item">
+        <div class="entry-head">
+          <div><strong class="entry-title">Rochester Institute of Technology (RIT)</strong> <span class="entry-sub-inline">&mdash; Master of Science in Computer Science</span></div>
+          <span class="entry-date">Jan 2024 &ndash; Dec 2026 &middot; Rochester, NY</span>
+        </div>
+        <p class="coursework"><strong>Coursework &amp; Vision Lab:</strong> Computer Vision (47-class <strong>PyTorch/OpenCV</strong> OCR pipeline), Machine Learning, Distributed Systems, Algorithms</p>
+      </div>
+      <div class="edu-item">
+        <div class="entry-head">
+          <div><strong class="entry-title">Shiv Nadar University</strong> <span class="entry-sub-inline">&mdash; Bachelor of Science in Mechanical Engineering</span></div>
+          <span class="entry-date">Aug 2019 &ndash; May 2023 &middot; Greater Noida, India</span>
+        </div>
+        <p class="coursework"><strong>Coursework:</strong> Manufacturing Processes, Mechatronics &amp; Control Systems, Engineering Mechanics, Engineering Drawing, Thermodynamics, CFD</p>
+        <p class="coursework"><strong>CAE Highlights:</strong> Simulated multiphase URANS cavitating flow (<strong>ANSYS Fluent</strong>, 100.6K-cell structured C-mesh, Realizable <em>k-&epsilon;</em> &amp; Zwart&ndash;Gerber&ndash;Belamri model) <a class="badge-link" href="https://manvith.space/projects/detail/z-cd-nozzle-simulation">[CFD]</a> and structural steel torque/stress distribution (<strong>SIMULIA Abaqus</strong>, 15.3K C3D10 quadratic tetrahedral elements) <a class="badge-link" href="https://manvith.space/projects/detail/z-modelling-fea-wrench">[FEA]</a>.</p>
+      </div>
+    </section>
+
+    <section aria-label="Interests and Reading">
+      <h2>Interests &amp; Technical Focus</h2>
+      <div class="books-card">
+        <strong>Focus:</strong> Efficient perception and control for robotics, vision-guided manufacturing cells, and C++ systems programming (<strong>300+ LeetCode problems</strong>); reading <em>C++ Concurrency in Action</em>, <em>Operating Systems: Three Easy Pieces</em>, and <em>The Linux Command Line</em>.
+      </div>
+    </section>
+  </main>
+</body>
+</html>

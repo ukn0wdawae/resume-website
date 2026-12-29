@@ -37,6 +37,7 @@ const ROLES: RoleBadge[] = [
 
 function formatNiceDate(date: Date): string {
   return Intl.DateTimeFormat('en-US', {
+    timeZone: 'UTC',
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -85,7 +86,7 @@ export async function getWorldData(): Promise<WorldData> {
         description: entry.data.description,
         dateISO: entry.data.date.toISOString(),
         dateFormatted: formatNiceDate(entry.data.date),
-        year: entry.data.date.getFullYear(),
+        year: entry.data.date.getUTCFullYear(),
         tags: entry.data.tags ?? [],
         imageSrc: await resolveThumb(entry.data.image),
         href: `/projects/detail/${entry.slug}`,
@@ -107,7 +108,7 @@ export async function getWorldData(): Promise<WorldData> {
       description: entry.data.description,
       dateISO: entry.data.date.toISOString(),
       dateFormatted: formatNiceDate(entry.data.date),
-      year: entry.data.date.getFullYear(),
+      year: entry.data.date.getUTCFullYear(),
       tags: entry.data.tags ?? [],
       imageSrc: await resolveThumb(entry.data.image),
       href: `/blog/detail/${entry.slug}`,
@@ -134,7 +135,7 @@ export async function getWorldData(): Promise<WorldData> {
         description: entry.data.description,
         dateISO: entry.data.date.toISOString(),
         dateFormatted: formatNiceDate(entry.data.date),
-        year: entry.data.date.getFullYear(),
+        year: entry.data.date.getUTCFullYear(),
         tags,
         imageSrc: await resolveThumb(entry.data.image),
         href: `/academics/detail/${entry.slug}`,
@@ -193,7 +194,7 @@ export async function getWorldData(): Promise<WorldData> {
       name: 'Coquí Survey Rover',
       shortLabel: 'Frog Rover',
       blurb:
-        'GPS-denied ROS 2 rover that hears frogs on a 5-mic array, finds them in 3D and photographs them.',
+        'A simulated ROS 2 rover uses five microphones to find frogs in 3D and combines LiDAR with SegFormer to navigate without GPS.',
       href: findProjectHref('autonomous-ugv-coqui-survey'),
       accent: 'emerald',
     },
@@ -202,7 +203,7 @@ export async function getWorldData(): Promise<WorldData> {
       name: 'Vasavi Diagnostics',
       shortLabel: 'Vasavi Lab',
       blurb:
-        'Role-based Next.js & PostgreSQL 17 lab and patient portal — 377-test reporting, trends, booking, billing & vector PDFs.',
+        'Patients can book visits and track results. Lab staff manage billing and reports for 377 diagnostic tests.',
       href: findProjectHref('vasavi-diagnostics'),
       accent: 'violet',
     },
@@ -211,16 +212,16 @@ export async function getWorldData(): Promise<WorldData> {
       name: 'Suspended Engineering Anatomy',
       shortLabel: '3D Anatomy',
       blurb:
-        'Interactive Three.js & WebGL 2 gallery hanging 206 procedurally modeled parts across 6 machines on ceiling wires.',
+        'Explore six machines in 3D and take apart 206 components to see how each assembly works.',
       href: findProjectHref('suspended-anatomy'),
       accent: 'amber',
     },
     {
       slug: 'news-classifier-kafka',
-      name: 'PulseLens on Kafka',
+      name: 'PulseLens',
       shortLabel: 'PulseLens',
       blurb:
-        'Local-first Apache Kafka + ONNX DistilRoBERTa pipeline scoring news topics, headline framing, rival outlets & reactions.',
+        'Compare coverage of a story across up to 20 publishers and inspect the sentences behind each prediction.',
       href: findProjectHref('news-classifier-kafka'),
       accent: 'amber',
     },
@@ -254,7 +255,7 @@ export async function getWorldData(): Promise<WorldData> {
       id: 'snu',
       institution: 'Shiv Nadar University',
       shortName: 'SNU',
-      degree: 'B.Tech in Mechanical Engineering',
+      degree: 'B.E. in Mechanical Engineering',
       location: 'Greater Noida, India',
       period: 'Undergraduate Studies',
       focus:
@@ -293,7 +294,7 @@ export async function getWorldData(): Promise<WorldData> {
       name: SITE.TITLE.trim(),
       monogram: 'MRD',
       badge: 'Software · ML · Mechatronics Engineer',
-      bio: 'I built a lab reporting platform, automated precision assembly and developed a rover that navigates without GPS.',
+      bio: 'I build software for labs and automate precision assembly. My latest project is a simulated rover that finds frogs by sound.',
       location: 'Rochester, NY · United States',
       coordinates: '43.0845° N · 77.6749° W',
       email: SITE.EMAIL,

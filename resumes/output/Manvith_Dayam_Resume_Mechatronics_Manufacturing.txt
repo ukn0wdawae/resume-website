@@ -1,0 +1,69 @@
+MANVITH REDDY DAYAM linkedin.com/in/manvith-reddy-dayam-380581242
+                                      Rochester, NY (Open to Relocation) | +1 (904) 497-0999 | md1649@g.rit.edu
+                                                                     |                          | manvith.space github.com/ukn0wdawae
+
+
+  SUMMARY
+
+  Engineer with a B.S. in Mechanical Engineering and M.S. in CS (RIT, Dec 2026) who has built automated micro-assembly, machine-vision
+  inspection, cleanroom sensor systems, and ROS 2 robots in C++/Python. Seeking Mechatronics or Manufacturing Process roles.
+
+  TECHNICAL SKILLS
+
+ Manufacturing & Process        OpenPnP / LumenPnP, G-Code Motion, UV Adhesive Dispensing, DoE Recipes, Inline Vision QA, SPC (Cp/Cpk), ISO QMS
+ Mechatronics & Controls        ESP32, Arduino, Raspberry Pi, Steppers, Servos, Linear Actuators, L298N, HX711 Load Cells, 3D LiDAR, IMU, MQTT
+ Robotics & Machine Vision      ROS 2, Nav2, Gazebo, OpenCV (Sub-Pixel Alignment, Fiducials, Hand-Eye Calibration), Kalman Filter (EKF), Acoustic DSP
+ CAD, FEA & CFD                 3D Solid & Assembly Modeling, Fixture & Linkage Design, SIMULIA Abaqus (FEA, C3D10), ANSYS Fluent (URANS CFD)
+ Programming & Data             C++, C, Python, TypeScript, SQL, Bash, CMake, NumPy, Pandas, PyTorch, Three.js / WebGL, Grafana, Home Assistant
+ Systems & Verification         Linux, Docker, Cleanroom Operations, Hardware-in-the-Loop Simulation, Automated Regression, PostgreSQL, Git
+
+  EXPERIENCE
+ Simpore Inc.                                                                                                                    Jan 2025 – Sep 2025
+ Electro-Mechanical Engineer Co-Op                                                                                                       Rochester, NY
+ • Cut 100-unit micro-assembly time from 15 hours to 5 minutes (180x speedup) by retrofitting a LumenPnP / OpenPnP spare stepper into a
+   linear UV-adhesive syringe dispenser with G-code macros and OpenCV sub-pixel alignment. [Video]            [Portfolio]
+ • Isolated molded plastic housing-tolerance defects that drove an upstream precision-supplier upgrade across 100-unit / 5-min runs by
+   calibrating hand-eye TCP offsets and flat-field optics, automating inline vision boundary inspection, and archiving 4-stage pre-/post-cure QA logs.
+ • Eliminated manual cleanroom gauge checks and gowning trips for production engineers by building a C/C++ ESP32 sensor hub streaming
+   continuous temperature, tank-pressure, and lab telemetry over MQTT to a Raspberry Pi / Home Assistant stack with remote valve actuation.
+ • Accelerated ISO-certified QMS approval turnaround by 60% across SOPs, ECNs, and MOCs by building an audit-traceable revision and
+   supervisor sign-off workflow with role-based permissions and live status notifications. [Portfolio]
+
+  ENGINEERING PROJECTS
+ Autonomous Off-Road UGV — 6-Wheel Rover, Sensor Fusion & Acoustic Survey                       [Portfolio]                                         2026
+ Autonomous 6-wheel off-road rover (16-beam 3D LiDAR, RGB-D camera, IMU, wheel encoders, pan-tilt camera, 5-mic array) that explores
+ unmapped terrain without GPS, localizes targets in 3D by sound, navigates rough slopes safely to capture photos, and returns home.
+ • Cut GPS-denied localization drift over 143 m from 4.69 m to 0.41 m and localized 3D acoustic sources to 0.14 m best-run error by fusing
+   wheel/IMU Kalman odometry with 3D LiDAR vertical-structure matching and a 5-microphone SRP-PHAT beamforming array.
+ • Achieved 24/24 completed off-road navigation trials and 293 passing automated tests in ROS 2 & Gazebo by developing a 5 cm rolling
+   elevation/traversability mapper, a curvature-based pitch-rate speed governor (6°/s cap), and a 10 Hz rollover/sensor safety watchdog.
+
+ Suspended Engineering Anatomy — 3D Mechanical & Thermal Assembly Gallery                         [Portfolio]                                       2026
+ Interactive 3D teardown gallery modeling 206 mechanical and thermal-fluid components from published dimensions across 6 machines
+ (superbike drivetrain, 2026 F1 hybrid power unit, planetary hybrid transaxle, liquid-cooled AI rack manifolds, split heat pump, Mini LED stack).
+ • Computed balanced single- and dual-wire suspension anchors along true 3D part ridges by sampling world-space surface vertices across every
+   sub-assembly, rather than bounding-box corners, in a shared Three.js / WebGL 2 PBR studio engine.
+ • Eliminated idle GPU draw load via dirty-flag demand rendering while delivering cubic-eased assembled-to-exploded transitions, raycast
+   component picking, and subsystem isolation across a zero-CAD web app and C++20 / Emscripten prototype.
+
+ Automated Batch Mixing, Conveyor & Steaming Process Prototype                    [Portfolio]                                                       2021
+ End-to-end Arduino MEGA mechatronic batch-processing prototype automating gravimetric ingredient dosing, rotary paddle mixing, mold
+ dispensing, indexed conveyor transport, and timed thermal steaming on a continuous multi-stage fixture.
+ • Integrated a 5 kg HX711 load-cell gravimetric dosing loop, PA-14 linear actuator & MG995 servo mold gates, and an L298N geared DC belt drive
+   (1 m/s) with HC-SR04 ultrasonic plate-position indexing across synchronized stations.
+ • Sized rotary paddle-mixer volumetric displacement (RPM/blade geometry), conveyor belt roller kinematics, and 30-min thermal steaming power
+   budgets from governing mass-flow and heat-transfer models to coordinate RTC-timed batch cycles.
+
+  EDUCATION
+Rochester Institute of Technology (RIT) — Master of Science in Computer Science                               Jan 2024 – Dec 2026 · Rochester, NY
+Coursework & Vision Lab: Computer Vision (47-class PyTorch/OpenCV OCR pipeline), Machine Learning, Distributed Systems, Algorithms
+Shiv Nadar University — Bachelor of Science in Mechanical Engineering                                Aug 2019 – May 2023 · Greater Noida, India
+Coursework: Manufacturing Processes, Mechatronics & Control Systems, Engineering Mechanics, Engineering Drawing, Thermodynamics, CFD
+CAE Highlights: Simulated multiphase URANS cavitating flow (ANSYS Fluent, 100.6K-cell structured C-mesh, Realizable k-ε & Zwart–Gerber–Belamri
+model) [CFD] and structural steel torque/stress distribution (SIMULIA Abaqus, 15.3K C3D10 quadratic tetrahedral elements) [FEA] .
+
+  INTERESTS & TECHNICAL FOCUS
+
+  Focus: Efficient perception and control for robotics, vision-guided manufacturing cells, and C++ systems programming (300+ LeetCode
+  problems); reading C++ Concurrency in Action, Operating Systems: Three Easy Pieces, and The Linux Command Line.
+

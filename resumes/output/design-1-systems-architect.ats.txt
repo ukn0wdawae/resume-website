@@ -27,7 +27,7 @@ React, Next.js, Node.js, FastAPI, Flask, TanStack Query, Pusher, NextAuth, JWT, 
 
 ML, Robotics & 3D
 
-PyTorch, TensorFlow, scikit-learn, OpenCV, NumPy, Pandas, XGBoost, Reinforcement Learning, ROS 2, Three.js, WebGL
+PyTorch, TensorFlow, scikit-learn, OpenCV, NumPy, Pandas, XGBoost, ROS 2, Three.js, WebGL
 
 CS Fundamentals
 
@@ -53,13 +53,9 @@ PERSONAL PROJECTS
 
 Autonomous Off-Road UGV — Coquí Frog Survey
 
-[GitHub]
-
-[Portfolio]
-
 2026
 
-[Report PDF]
+[Portfolio]
 
 Automates nighttime wildlife surveys of thumb-sized coquí tree frogs—allowing a 6-wheel rover to explore unmapped forest terrain without GPS,
 locate calling frogs hidden in bushes and up trees in 3D by ear, drive to a clear viewpoint to photograph each frog, and return home.
@@ -70,13 +66,9 @@ containerized Linux/Docker ROS 2 & Gazebo harness with a 10 Hz safety monitor.
 
 Vasavi Diagnostics — Medical Lab Operations & Patient Results Portal
 
-[Live Demo]
-
-[GitHub]
+2025
 
 [Portfolio]
-
-2026
 
 Replaces paper reporting and manual billing for a medical diagnostic lab—letting patients book lab visits online, track blood-test trends over time,
 and download official PDF reports, while lab staff and owners enter results across 377 tests, bill visits, and track balances.
@@ -86,11 +78,9 @@ delete recovery, with custom pdf-lib / fontkit multilingual vector PDFs verified
 
 Suspended Engineering Anatomy — Interactive 3D Wire-Hung Gallery
 
-[Live Demo]
-
-[GitHub]
-
 2026
+
+[Portfolio]
 
 Interactive 3D web gallery inspired by Paul Veroude’s View Suspended—hanging 206 procedurally modeled parts across 6 machines (superbike,
 2026 F1 car, hybrid drivetrain, NVIDIA GB200 AI rack, heat pump, Mini LED TV) on tensioned ceiling wires to explore how each system works.
@@ -118,7 +108,8 @@ Aug 2019 – May 2023 · Greater Noida, India
 Coursework: Mechatronics & Control Systems, Engineering Mathematics, Computational Fluid Dynamics, Finite Element Analysis
 
 INTERESTS & READING
-Interests: LeetCode (300+ problems in C++), reinforcement learning & efficient AI/ML for real-world robotics (Lucky Engine); reading C++
-Concurrency in Action, OSTEP, Computer Networking, Principles of Database Management, Understanding Cryptography, and LearnCpp.com.
+Interests: LeetCode (300+ problems in C++), C++ systems programming, and efficient perception and control for robotics; reading C++
+Concurrency in Action, Operating Systems: Three Easy Pieces, Computer Networking, Principles of Database Management, Understanding
+Cryptography, and The Linux Command Line.
 
 

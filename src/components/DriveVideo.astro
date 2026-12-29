@@ -1,0 +1,148 @@
+---
+interface Props {
+  href: string
+  title: string
+  class?: string
+}
+
+const { href, title, class: className } = Astro.props
+const idMatch = href.match(/\/file\/d\/([^/?#]+)/)
+const fileId = idMatch ? idMatch[1] : ''
+const previewBase = fileId
+  ? `https://drive.google.com/file/d/${fileId}/preview`
+  : href
+const autoplayUrl = `${previewBase}${previewBase.includes('?') ? '&' : '?'}autoplay=1&mute=1&enablejsapi=1`
+---
+
+<figure
+  class:list={['not-prose my-8', className]}
+  data-scroll-video
+  data-autoplay-src={autoplayUrl}
+  data-preview-src={previewBase}
+>
+  <div class="relative aspect-video w-full overflow-hidden rounded-xl border border-border/70 bg-neutral-950 shadow-lg">
+    <iframe
+      data-video-frame
+      title={title}
+      src="about:blank"
+      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+      allowfullscreen
+      loading="lazy"
+      class="h-full w-full border-0"
+    />
+    <noscript>
+      <iframe
+        title={title}
+        src={previewBase}
+        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+        allowfullscreen
+        class="absolute inset-0 h-full w-full border-0"
+      />
+    </noscript>
+  </div>
+  <figcaption class="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm leading-relaxed text-muted-foreground">
+    <div class="min-w-0 flex-1">
+      <slot />
+    </div>
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="shrink-0 font-mono text-xs text-red-900 underline-offset-4 hover:underline dark:text-red-400"
+    >
+      Open video in Google Drive &nearr;
+    </a>
+  </figcaption>
+</figure>
+
+<script>
+  function initScrollVideos() {
+    const figures = document.querySelectorAll<HTMLElement>('[data-scroll-video]')
+    if (!figures.length) return
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    for (const fig of figures) {
+      if (fig.dataset.bound === '1') continue
+      fig.dataset.bound = '1'
+
+      const frame = fig.querySelector<HTMLIFrameElement>('[data-video-frame]')
+      if (!frame) continue
+
+      const autoplaySrc = fig.dataset.autoplaySrc ?? ''
+      const previewSrc = fig.dataset.previewSrc ?? ''
+
+      if (reducedMotion) {
+        frame.src = previewSrc
+        continue
+      }
+
+      let hasScrolled = window.scrollY > 8
+      let isIntersecting = false
+      let loaded = false
+
+      const sendPlayerCommand = (func: 'playVideo' | 'pauseVideo') => {
+        try {
+          frame.contentWindow?.postMessage(
+            JSON.stringify({ event: 'command', func, args: [] }),
+            '*',
+          )
+        } catch {
+          // Cross-origin frame may ignore commands before player initialization
+        }
+      }
+
+      const activatePlayback = () => {
+        if (!isIntersecting) return
+        if (!hasScrolled) {
+          if (!loaded && frame.src === 'about:blank') {
+            frame.src = previewSrc
+          }
+          return
+        }
+        if (!loaded) {
+          loaded = true
+          frame.addEventListener(
+            'load',
+            () => {
+              if (isIntersecting) sendPlayerCommand('playVideo')
+            },
+            { once: true },
+          )
+          frame.src = autoplaySrc
+        } else {
+          sendPlayerCommand('playVideo')
+        }
+      }
+
+      const onFirstScroll = () => {
+        hasScrolled = true
+        window.removeEventListener('scroll', onFirstScroll)
+        activatePlayback()
+      }
+
+      if (!hasScrolled) {
+        window.addEventListener('scroll', onFirstScroll, { passive: true })
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            isIntersecting = entry.isIntersecting
+            if (entry.isIntersecting) {
+              activatePlayback()
+            } else if (loaded) {
+              sendPlayerCommand('pauseVideo')
+            }
+          }
+        },
+        { threshold: 0.35 },
+      )
+
+      observer.observe(fig)
+    }
+  }
+
+  initScrollVideos()
+  document.addEventListener('astro:page-load', initScrollVideos)
+</script>

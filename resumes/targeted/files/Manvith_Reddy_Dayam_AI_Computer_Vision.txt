@@ -1,0 +1,59 @@
+MANVITH REDDY DAYAM Rochester, NY (Open to Relocation) | +1 (904) 497-0999 | md1649@g.rit.edu
+linkedin.com/in/manvith-reddy-dayam-380581242 | github.com/ukn0wdawae | manvith.space
+SUMMARY
+Developed computer vision and sensor fusion systems for precision assembly and autonomous navigation. Automated silicon die alignment
+at SiMPore and trained terrain segmentation models that let a rover distinguish open water from solid ground.
+TECHNICAL SKILLS
+Languages & Libraries Python, C++, SQL, NumPy, SciPy, pandas, scikit-learn, Bash
+Deep Learning PyTorch, torchvision, TensorFlow, convolutional neural networks, vision transformers, transfer learning
+Computer Vision OpenCV, semantic segmentation, optical character recognition (OCR), camera calibration, pose estimation
+Inference & Deployment TensorRT, ONNX Runtime, CUDA, FP16 inference, INT8 quantization, FastAPI, Docker, Linux
+Robotics & Perception ROS 2, Nav2, Gazebo, LiDAR, RGB-D, sensor fusion, extended Kalman filters, point cloud processing
+Signal Processing Frequency-domain beamforming, FFT, direction of arrival estimation, 3D triangulation, outlier rejection
+EXPERIENCE
+SiMPore Inc. Jan 2025 – Sep 2025
+Software & Electro-Mechanical Engineer Co-op Rochester, NY
+• Cut assembly time for 100 units from 15 hours to 5 minutes by retrofitting a LumenPnP pick-and-place machine to dispense UV adhesive, align
+silicon dies with machine vision and cure the bond on one gantry. [Portfolio]
+• Developed an OpenCV pipeline to fit socket edges at subpixel resolution despite molding defects. Estimated die orientation with template
+matching and principal component analysis, then mapped camera coordinates to the placement head.
+• Isolated a supplier tolerance issue by comparing socket dimensions before placement with tool offsets and post-cure images. Linked the
+measurements to production lots, prompting a change in housing suppliers.
+• Reduced document approval time by 60% with a React and TypeScript interface for the quality management system. Routed revisions through
+reviewer and supervisor sign-off and tracked every decision by document version. [Portfolio]
+PROJECTS
+Coquí Frog Survey UGV — Autonomous Navigation and 3D Acoustic Localization [Portfolio] 2026
+Built a ROS 2 autonomy stack for a simulated six-wheel rover in Gazebo. Combined a five-microphone array, Nav2 path planning and pan-tilt
+camera control to locate and photograph calling frogs without GPS or a prior map.
+• Implemented SRP-PHAT beamforming and MSAC triangulation to reject false locations caused by overlapping calls. Across 16 forest
+simulations, all 79 position estimates fell within 0.8 m of a known frog location.
+• Fused wheel encoder and IMU data in an extended Kalman filter and corrected drift by matching tree trunks across LiDAR scans. On the same
+143 m drive, peak position error fell from 4.69 m with wheel odometry alone to 0.41 m.
+• Benchmarked SegFormer-B0 on 3,596 RUGD and RELLIS-3D images. On an RTX 3060 laptop GPU, TensorRT FP16 cut mean latency from 8.67 ms
+to 3.69 ms while retaining 75.41% mean IoU versus 75.42% in PyTorch FP32.
+• Fine-tuned SegFormer-B0 on 564 labeled Gazebo frames to distinguish water, mud and grass on level terrain. Deployed the model with TensorRT
+FP16, achieving 85.6% mean IoU and 4.82 ms p95 inference latency on 111 validation frames.
+• Projected terrain predictions onto a 5 cm LiDAR grid to steer Nav2 around water and mud. In paired trials with six frogs per map, the rover
+located all 24 frogs within 2 m and returned to base on all four maps, up from two using geometry alone.
+Handwriting OCR — Character Segmentation and Recognition [Portfolio] 2025
+Developed an OpenCV and PyTorch pipeline for handwritten text on paper and chalkboards. Split touching characters along low-ink paths,
+merged detached strokes and normalized stroke width to accommodate a wide range of handwriting styles.
+• Trained a residual CNN on EMNIST Balanced with affine augmentation. After removing training and validation matches from the ByMerge test
+set, the CNN classified 88.2% of 97,308 characters correctly, up from 85.5% for an MLP.
+• Scored the complete OCR pipeline against hand-labeled locations and text in six full images. It located and correctly classified 235 of 261
+characters, including 85 of 90 on a chalkboard.
+PulseLens — Streaming News Analysis [Portfolio] 2024
+Built a FastAPI and React application to compare how up to 20 publishers cover the same event. Matched related headlines across domains,
+displayed the sentences behind each prediction and collected reader corrections for retraining.
+• Fine-tuned DistilRoBERTa to distinguish critical, neutral and favorable coverage. On 725 held-out NewsMTSC sentences, the transformer raised
+classification accuracy from 59% to 79% over a TF-IDF logistic regression baseline.
+• Detected label leakage from headline capitalization in the clickbait dataset. Lowercased inputs during training and inference and retained 99.1%
+accuracy on 3,204 held-out headlines without relying on capitalization.
+EDUCATION
+Rochester Institute of Technology (RIT) — Master of Science in Computer Science Jan 2024 – Dec 2026 · Rochester, NY
+Coursework — Advanced Computer Vision, Machine Learning, Foundations of Artificial Intelligence, Algorithms, Distributed Systems
+Shiv Nadar University — Bachelor of Engineering in Mechanical Engineering Aug 2019 – May 2023 · Greater Noida, India
+HOBBIES & READING
+LeetCode (300+ problems solved in C++), C++ systems programming, and efficient perception and control for robotics.
+C++ Concurrency in Action, Operating Systems: Three Easy Pieces, Computer Networking, Principles of Database Management, Understanding
+Cryptography, and The Linux Command Line.

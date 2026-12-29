@@ -1,7 +1,7 @@
 ---
-title: 'Vasavi Diagnostics: Medical Lab & Patient Portal'
-description: 'Replaces paper reporting and manual billing for a diagnostic lab: patients book visits and track test trends while staff enter 377-test reports and bills.'
-date: 2026-12-20
+title: 'Vasavi Diagnostics — Lab and Patient Portal'
+description: 'A patient portal and laboratory dashboard for appointments, billing and reports across 377 tests and 448 biomarkers.'
+date: 2025-08-28
 tags: [ 'computer-science-projects', 'web-development-projects', 'full-stack-projects', 'databases' ]
 image: './vasavi.png'
 demo: 'https://vasavi-portal-demo.vercel.app/'
@@ -16,176 +16,47 @@ import patientPortal from './patient-portal.png'
 import labPatientFile from './lab-patient-file.png'
 import ownerOverview from './owner-overview.png'
 
-# In short
+## Diagnostic lab operations and patient access
 
-Vasavi Diagnostics is a pathology laboratory in Hyderabad. This project started in 2025 as an internal
-Next.js and Prisma staff prototype for keying in test panels and printing reports (kept intact at the
-repository root), and grew in 2026 into a standalone, role-isolated **clinical lab, billing, and patient
-portal** under `portal/` with its own PostgreSQL 17 schema, concurrency controls, and multilingual vector
-PDF engine.
-
-A public synthetic-data demo runs at [vasavi-portal-demo.vercel.app](https://vasavi-portal-demo.vercel.app/),
-and the source code is on [GitHub](https://github.com/ukn0wdawae/vasavi-admin-new). On the public demo,
-each browser receives its own isolated eight-hour PostgreSQL workspace populated with fictional records and
-a role switcher at the top right so you can test **Patient**, **Lab admin**, and **Owner** workflows side
-by side without affecting anyone else.
+Vasavi Diagnostics is a pathology laboratory in Hyderabad. The project grew from an internal staff prototype into a role-separated application for patient access, lab operations, and billing. The public demo uses synthetic records and supports Patient, Lab admin, and Owner workflows.
 
 | | |
-|:---|:---|
-| Stack | Next.js 16, React 19, TypeScript, PostgreSQL 17 (`pg`), Zod, `pdf-lib` + `fontkit`, `sharp`, AWS S3 |
-| Roles | **Patient**, **Lab admin**, and **Owner**, enforced on the server per transaction |
-| Test catalog | **377 named tests** (343 priced) and **448 biomarkers** imported from the lab's legacy XML |
-| 1M-patient read benchmark | **800 pooled reads across 8 workers in 779 ms** (3.76–10.04 ms p50, 7.70–20.76 ms p95) |
-| Verification | 39 unit tests, 15 embedded-PostgreSQL HTTP integration tests, and 11 Playwright E2E browser specs |
-| Deployment split | Synthetic demo on Vercel (Singapore); private lab mode containerized for AWS Mumbai (`ap-south-1`) |
+|:---|---:|
+| Stack | Next.js 16, React 19, TypeScript, PostgreSQL 17, Zod, `pdf-lib`, `fontkit`, `sharp`, AWS S3 |
+| Roles | Patient, Lab admin, Owner |
+| Imported catalog | 377 tests and 448 biomarkers |
+| Scale benchmark | 800 pooled reads across 8 workers in 779 ms against a million-patient synthetic dataset |
 
-# Three roles, three boundaries
+## Role-based workflows
 
-Every request resolves the caller's session digest against PostgreSQL (`FOR SHARE` on the account row and
-workspace expiry check) before executing any action. The same codebase serves two strictly separated
-installation modes—`demo` and `lab`—checked against a singleton `installation` table inside every database
-transaction, with Vercel deployments failing closed if configured for `lab` mode.
+Patients can book multi-test visits, review published reports, download report PDFs, and follow biomarker results over time. Lab administrators register patients, order tests, enter results from templates, issue receipts, record partial payments, and manage appointment capacity. Owners have lab-admin capabilities plus operational oversight and controls for selected staff permissions.
 
-<Figure src={patientPortal} alt="Patient view in Vasavi Diagnostics portal showing Serum Cholesterol trend chart and published report list">
-  **Patient view.** Patients see only their own published reports, compare longitudinal biomarker readings
-  against the report's reference interval, download A4 report PDFs, and book multi-test lab visits. Drafts,
-  deleted reports, and billing ledgers are never exposed to patient sessions.
+<Figure src={patientPortal} alt="Patient view showing a cholesterol trend chart and published reports">
+  **Patient portal.** Published reports and biomarker history are presented in a patient-scoped view.
 </Figure>
 
-- **Patients** authenticate in private lab mode using a staff-issued 24-character hex access code paired
-  with a fresh 6-digit SMS one-time passcode (`Twilio Verify`, 5-minute TTL, 5-attempt cap, DB rate
-  throttling). Two family members sharing one Indian mobile number each hold a distinct access code, so
-  accounts never collide. Longitudinal trend charts track each biomarker by permanent template ID + unit
-  across visits (surviving marker renames) and shade out-of-range readings from soft coral just past the
-  limit to muted brick red at half a reference-span away.
-
-<Figure src={labPatientFile} alt="Lab admin view of a single patient file showing unbilled orders, receipt balances, and payment recording">
-  **Lab admin view.** Opening a patient's record brings together contact details, referring doctor,
-  unbilled test orders, issued receipts, and exact balance due—while logging an audit entry on every access.
+<Figure src={labPatientFile} alt="Lab administrator view showing patient orders, receipts, balances, and payment recording">
+  **Lab administration.** A patient record brings together orders, receipts, and balances for daily desk work.
 </Figure>
 
-- **Lab admins** register patients, search by name prefix or normalized `+91` mobile number, filter for
-  patients with money owing, order unbilled tests for walk-in work performed before payment, issue
-  single-patient receipts with discounts and partial payments (`Cash`, `UPI`, `Card`), enter results from
-  test templates, attach scan previews, and manage appointment slot limits.
-
-<Figure src={ownerOverview} alt="Owner overview showing minimal-PHI receipt activity feed and per-staff delete permission toggles">
-  **Owner view.** The 30-second receipt activity feed displays only timestamp, name, age, and sex—omitting
-  clinical findings and rupee totals—while letting the owner grant or revoke 30-day soft-delete and receipt
-  cancellation privileges per technician.
+<Figure src={ownerOverview} alt="Owner overview with receipt activity and staff permission controls">
+  **Owner overview.** Operational activity and staff permissions are available without placing clinical findings in the main activity feed.
 </Figure>
 
-- **Owners** have full lab-admin capabilities plus an operational overview that deliberately withholds
-  clinical result text until a report screen is opened, alongside fine-grained control over which staff
-  accounts hold `can_delete` privileges for deleting/restoring reports and cancelling receipts.
+## Catalog and report integrity
 
-# Importing 377 tests without trusting the legacy XML
+A parser imports the lab's legacy XML catalog into structured test templates. It validates that parsed numeric reference limits appear on the corresponding source form and marks imported tests for staff review. The catalog contains **377 named tests and 448 biomarkers**. Lab-specific changes are stored separately from imported defaults, so re-running the import does not overwrite local prices or marker edits.
 
-The lab's existing catalog lived in a 381-row legacy XML export with inconsistent units, prose notes, and
-occasional self-contradictory reference forms. Rather than hand-coding five sample panels, `scripts/catalog.py`
-parses and validates the export into a portable catalog of **377 named tests** and **448 biomarkers** across
-182 structured templates:
+When a report is saved, it captures the active reference intervals, closing text, and signatory as a versioned snapshot. Later template changes therefore do not rewrite previously issued reports. The application supports two-sided and one-sided reference limits, named clinical bands, narrative ranges, and analyzer detection bounds.
 
-- **Zero clinical data leakage during import.** The parser extracts marker names, units, section headings,
-  reference intervals, method footers, and signatory titles—and fails outright if any parsed numeric bound
-  does not appear verbatim on that test's original form. Every imported test starts marked `"Not checked"`,
-  and 19 tests where the old form contradicted itself carry explicit review questions in the UI until staff
-  confirm them.
-- **Copy-on-write lab overrides.** Imported tests live in `catalog` (`lab IS NULL`), while edits made by a
-  lab live in `test_template(lab, test)`. A stable SQL function `lab_tests(space uuid)` merges the two, so
-  re-running the catalog importer never overwrites a lab's local pricing or marker customizations.
-- **Immutable report snapshots.** Saving a report copies the template's active reference intervals, closing
-  text, and signatory onto the `report` row (`version = version + 1`). Editing a test template months later
-  never rewrites an already-issued clinical report.
-- **Rich reference-range algebra.** Each marker supports two-sided ranges, single-sided limits (`<=`, `<`,
-  `>=`, `>`), non-overlapping named clinical bands (e.g., *Desirable / Borderline / High*), narrative text,
-  and analyzer detection bounds such as `<0.5` or `>24` (flagged only when the inequality settles the limit
-  unambiguously). When a marker varies by sex or age, the form auto-selects a reference group only when
-  exactly one option matches—treating sex-only splits as adult ranges so staff explicitly choose for anyone
-  under 18.
+## Transactions and privacy boundaries
 
-# Concurrency-safe paise billing and slot booking
+Billing uses integer paise for prices, discounts, payments, and balances. PostgreSQL constraints enforce receipt totals and patient ownership. Request identifiers make retries idempotent, while row locks and version checks prevent concurrent payment updates from silently overwriting one another. Appointment reservations lock workspace capacity before checking availability.
 
-Pathology desks routinely take partial payments, order urgent tests before billing, or have two reception
-tabs open at once. Instead of an ORM abstraction, billing and scheduling run inside explicit `pg`
-transactions with `SET LOCAL statement_timeout = '10s'` (applied per transaction so pooled serverless
-connections such as Neon cannot drop the timeout):
+Server-side session and workspace checks separate demo and private lab modes. The demo is populated with fictional records. Private lab patient sessions can use an access code and SMS verification. Scan previews are re-encoded to strip image metadata, and deleted report data can be recovered from encrypted private S3 storage during a 30-day window.
 
-```sql title="scripts/schema.sql (billing invariants)"
-ALTER TABLE receipt ADD CONSTRAINT receipt_amounts
-  CHECK (discount BETWEEN 0 AND subtotal AND total = subtotal - discount AND paid BETWEEN 0 AND total);
+## Report generation and performance
 
-ALTER TABLE receipt ADD CONSTRAINT receipt_owner UNIQUE (lab, id, patient);
+Reports and receipts are rendered as A4 vector PDFs in Node using `pdf-lib` and embedded TrueType fonts. Font shaping supports Latin, Devanagari, Telugu, Arabic, Greek, and Cyrillic text. This avoids a headless browser dependency for document generation.
 
--- Enforces one patient per receipt in PostgreSQL as well as in the API.
-ALTER TABLE line_item ADD CONSTRAINT line_item_owner
-  FOREIGN KEY (lab, receipt, patient) REFERENCES receipt (lab, id, patient);
-```
-
-- **Integer-paise ledger.** Every price, rupee/percentage discount, payment, and balance is computed and
-  stored in whole integer paise (capped at ₹1 crore per receipt so sums stay inside 32-bit integers without
-  floating-point drift). Cancelling a receipt requires delete access and a recorded reason; the cancelled
-  receipt and its payments remain on the audit record showing the refund owed, while its tests return to
-  *Not billed* so they can be re-billed cleanly.
-- **Idempotent retries & optimistic locks.** Line-item UUIDs are derived deterministically from
-  `SHA-256(requestId + ':' + testId)`. Retrying a timed-out order, receipt, or payment request returns the
-  already-created record instead of duplicating charges, while `SELECT ... FOR UPDATE` plus version checks
-  on `receipt` reject concurrent double-payments with `409 Conflict`.
-- **Capacity-locked multi-test visits.** Patients can book up to 5 tests in a single visit within
-  staff-configured Hyderabad (`Asia/Kolkata`) opening hours, slot lengths, lead times, daily caps, per-test
-  caps, and single-date or single-slot overrides. Reservations and schedule edits acquire
-  `FOR NO KEY UPDATE` on the `workspace` row before checking `READ COMMITTED` slot occupancy, preventing
-  simultaneous bookings from exceeding lab or per-test capacity.
-
-# Multilingual vector PDFs, S3 recovery, and zero-PHI local AI
-
-- **Custom TrueType vector PDF engine (`lib/pdf.ts`).** Headless Chromium bundles are heavy for serverless
-  deployments and fragile across cold starts. Instead, reports and receipts are rendered directly to A4
-  vector PDFs in Node using `pdf-lib` and `@pdf-lib/fontkit`. Because fontkit's WOFF subsetter drops
-  composite glyphs in Indic fonts, the engine reconstructs raw TrueType (`sfnt`) tables and checksums in
-  memory from `@fontsource` Noto Sans subsets (**Latin, Devanagari / ₹, Telugu, Arabic, Greek, Cyrillic**),
-  applies shaped OpenType glyph advances and vowel-sign offsets (`xOffset`, `yOffset`), and wraps runs in
-  PDF `/ActualText` marked-content spans so copied text remains intact. Draft, cancelled, and synthetic-demo
-  documents automatically carry margin and banner watermarks.
-- **Sanitized scan previews & 30-day AES-256 S3 recovery.** Uploaded JPEG/PNG scan previews (capped at
-  3 MiB and 16 megapixels) are decoded and re-encoded to clean PNG via `sharp`, stripping EXIF metadata and
-  trailing bytes. Deleting a report clears clinical results, notes, and image bytes in the live table and
-  queues a 720-hour (30-day) recovery archive drained to private **SSE-S3 (`AES256`)** object storage by a
-  `FOR UPDATE SKIP LOCKED` maintenance worker; restoring within 30 days reinstates the exact versioned
-  snapshot, after which the worker permanently purges both the S3 object and report row.
-- **Optional loopback Qwen 2.5 ranking (`lib/insights.ts`).** Patient summaries compare the latest and prior
-  published readings per `(testId, markerId, unit)`. When enabled on a private lab server, a loopback-only
-  Ollama model (`qwen2.5:3b-instruct-q4_K_M`, cloud disabled) ranks up to 3 highlights from at most 12
-  anonymous `[ordinal_id, range_status, change_direction]` tuples—no patient names, dates, numbers, notes,
-  or marker labels ever enter the prompt. Any timeout, malformed reply, or selection that would hide an
-  outside-range finding falls back immediately to deterministic rules, and only the server's own calculated
-  sentences are ever displayed.
-
-# 1,000,000-patient PostgreSQL 17 benchmark
-
-`scripts/scale.ts` spins up an isolated temporary PostgreSQL 17.12 cluster (`64 MB` shared buffers, `2 MB`
-work memory, 0 parallel query workers), bulk-loads **1,000,000 synthetic patients**, 1,000,000 patient
-accounts, 1,000,000 receipts (1,000 unpaid), 1,000,000 line items, and 1,000,000 published reports (~1,915 MB
-excluding WAL) in 44.7 s, runs `ANALYZE`, verifies `EXPLAIN ANALYZE` index scans across all 8 query patterns
-(`search_patients`, `patient_timeline`, `receipt_lab_number_key`, `owner_feed`, `due_receipts`,
-`patient_receipts`, `unbilled_items`, `staff_timeline`), and executes **800 concurrent operations** across 8
-pooled workers using the portal's real transaction and read functions.
-
-All 800 operations and ownership/privacy assertions completed in **779 ms** on a Ryzen 7 5800H laptop:
-
-| Query path | p50 (ms) | p95 (ms) | Max (ms) |
-|:---|---:|---:|---:|
-| Receipt number lookup | 3.76 | 7.93 | 15.57 |
-| Patient name-prefix report search | 4.04 | 8.21 | 15.11 |
-| Patient list with live balances | 3.84 | 7.70 | 35.99 |
-| Owner dashboard (minimal-PHI feed) | 6.96 | 14.27 | 42.08 |
-| Receipts due + lab outstanding totals | 7.87 | 15.69 | 47.70 |
-| Single patient file (profile + balances + receipts) | 8.03 | 13.88 | 42.29 |
-| Lab admin dashboard | 8.45 | 17.11 | 47.42 |
-| Patient dashboard (reports + booking slots) | 10.04 | 20.76 | 35.05 |
-
-Because `due_receipts` is a partial index (`WHERE cancelled IS NULL AND paid < total`), computing the lab's
-total outstanding receivables scales with the number of open unpaid receipts rather than total historical
-patients. As documented in `portal/SCALE.md`, this local smoke test validates index selection and pooled
-read latency on warm local storage; full staging load testing over network TLS with concurrent writers,
-repeat visit histories, and scan uploads is part of the pre-production launch runbook (`portal/LAUNCH.md`).
+I loaded one million synthetic patients into PostgreSQL 17 and checked query plans for eight common operations. A partial index let the billing dashboard total unpaid receipts without scanning settled accounts. On a Ryzen 7 5800H laptop with warm local storage, eight workers completed **800 reads in 779 ms**. Across all eight query types, 95% of reads finished in under 21 ms.

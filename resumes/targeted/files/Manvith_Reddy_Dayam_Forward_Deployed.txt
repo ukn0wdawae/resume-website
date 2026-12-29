@@ -1,0 +1,59 @@
+MANVITH REDDY DAYAM Rochester, NY (Open to Relocation) | +1 (904) 497-0999 | md1649@g.rit.edu
+linkedin.com/in/manvith-reddy-dayam-380581242 | github.com/ukn0wdawae | manvith.space
+SUMMARY
+Turned lab and manufacturing workflows into Python and TypeScript applications. Migrated a diagnostic lab’s legacy test catalog and cut
+approval time by 60% at SiMPore while keeping engineers in their existing Google Docs workflow.
+TECHNICAL SKILLS
+Languages Python, TypeScript, JavaScript, SQL, C++, Bash, Cypher, HTML, CSS
+Application Development React, Next.js, Node.js, FastAPI, Flask, REST APIs, tRPC, WebSockets, OAuth, role-based access control
+Data Integration PostgreSQL, SQLite, Neo4j, pandas, ETL, XML, data modeling, schema validation, legacy data migration
+Deployment & Operations Docker Compose, Linux, Git, Vercel, AWS S3, Grafana, MQTT, application logging
+Machine Learning PyTorch, OpenCV, ONNX Runtime, transformer fine-tuning, image segmentation, text classification
+Testing & Delivery Workflow automation, root cause analysis, technical documentation, pytest, Playwright, API integration testing
+EXPERIENCE
+SiMPore Inc. Jan 2025 – Sep 2025
+Software & Electro-Mechanical Engineer Co-op Rochester, NY
+• Translated the approval process for procedures and engineering changes into a React and TypeScript workflow. Routed rejected documents
+back to authors and exposed the full revision history for ISO quality reviews. [Portfolio]
+• Integrated Google Docs and Drive through OAuth so engineers could revise controlled documents in place. Batched reads and writes over HTTP
+with tRPC and sent live approval notifications over WebSockets.
+• Automated microscope-guided assembly with OpenCV and G-code. Converted a spare stepper axis into an adhesive dispenser and synchronized
+it with silicon die placement and UV curing, cutting assembly time for 100 units from 15 hours to 5 minutes. [Portfolio]
+• Instrumented four inspection points around placement and curing. Correlated OpenCV measurements of socket edges with tool offsets and lot
+IDs to trace recurring misalignment to incoming housings, prompting a supplier change.
+PROJECTS
+Vasavi Diagnostics — Lab Operations and Patient Portal [Portfolio] 2025
+Designed a Next.js, TypeScript and PostgreSQL application for a diagnostic lab in Hyderabad. Integrated appointment scheduling, test orders,
+partial payments and multilingual PDF reports with separate access for patients, technicians and owners.
+• Migrated legacy XML forms into a catalog of 377 tests and 448 biomarkers with a Python importer. Verified numeric limits against source text
+and flagged 19 contradictory forms for staff review before use.
+• Separated lab-specific prices and reference ranges from the imported catalog so staff edits survive repeat imports. Stored each report with its
+original reference ranges so later edits could never change an issued result.
+Coquí Frog Survey UGV — Autonomous Navigation and 3D Acoustic Localization [Portfolio] 2026
+Built a ROS 2 autonomy stack for a simulated six-wheel rover in Gazebo. Combined a five-microphone array, Nav2 path planning and pan-tilt
+camera control to locate and photograph calling frogs without GPS or a prior map.
+• Reproduced a rollover at a lake where the elevation map classified water as flat ground. Projected SegFormer-B0 labels onto the LiDAR grid to
+block water crossings. On the next survey the rover returned to within 28 cm of its start.
+• Implemented SRP-PHAT beamforming and MSAC triangulation to reject false locations caused by overlapping calls. Across 16 forest
+simulations, all 79 position estimates fell within 0.8 m of a known frog location.
+• Fused wheel encoder and IMU data in an extended Kalman filter and corrected drift by matching tree trunks across LiDAR scans. On the same
+143 m drive, peak position error fell from 4.69 m with wheel odometry alone to 0.41 m.
+• Automated paired trials in isolated ROS 2 environments and scored detections against hidden frog locations. With vision enabled, the rover
+located all 24 frogs within 2 m and returned safely on all four maps, up from two using geometry alone.
+PulseLens — Streaming News Analysis [Portfolio] 2024
+Built a FastAPI and React application to compare how up to 20 publishers cover the same event. Matched related headlines across domains,
+displayed the sentences behind each prediction and collected reader corrections for retraining.
+• Packaged the streaming pipeline with Docker Compose and built a local mode using SQLite. Developers can reproduce a disputed prediction on
+a laptop with the same inference code and no external message broker.
+• Built a retraining pipeline that gives reader corrections five times the weight of ordinary examples and reserves a quarter for validation. Blocked
+model updates that introduced more false positives on real headlines.
+Interactive engineering gallery — Generated 206 parts across six machines in Three.js and WebGL. Sampled mesh vertices in world coordinates to
+place suspension wires directly on curved components and balance each assembly in an exploded view. [Portfolio]
+EDUCATION
+Rochester Institute of Technology (RIT) — Master of Science in Computer Science Jan 2024 – Dec 2026 · Rochester, NY
+Coursework — Distributed Systems, Database System Implementation, Machine Learning, Algorithms, Computer Vision
+Shiv Nadar University — Bachelor of Engineering in Mechanical Engineering Aug 2019 – May 2023 · Greater Noida, India
+HOBBIES & READING
+LeetCode (300+ problems solved in C++), C++ systems programming, and efficient perception and control for robotics.
+C++ Concurrency in Action, Operating Systems: Three Easy Pieces, Computer Networking, Principles of Database Management, Understanding
+Cryptography, and The Linux Command Line.

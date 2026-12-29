@@ -1,53 +1,49 @@
 ---
-title: 'QMS Document Control and Approval Workflow'
-description: 'A React and tRPC app for a quality management system: create controlled documents, route them for approval, and get live notifications.'
+title: 'Quality Document Control at SiMPore'
+description: 'A React and TypeScript approval workflow cut document turnaround by 60% while keeping procedures and engineering changes in Google Workspace.'
 date: 2025-08-12
 tags: [ 'computer-science-projects', 'full-stack-projects', 'react', 'typescript/javascript-projects' ]
 image: './cover.jpg'
 linkOpen: true
 ---
 
-Built during my time at SiMPore. The code is private, so this page describes the design.
+## From draft to supervisor approval
 
-# Problem
+At SiMPore, engineers wrote procedures and engineering change notices in Google Docs.
+A document could pass through several reviewers before a supervisor approved it.
+I built the React and TypeScript front end for a quality management system that showed
+who owned each step and which revision was in effect. The workflow **reduced document
+approval time by 60%**.
 
-A quality management system (QMS) has to prove that every procedure, work instruction and form
-in use is the **approved** revision, who approved it, and when. Shared folders and email threads
-can't answer "which version was in effect last March, and who signed it off?"
+Google OAuth connects each record to its original document and Drive folder. Authors keep
+editing the same file while the application tracks the author, assigned approvers, revision
+status and decision history.
 
-# What I built
+## How a revision moves through review
 
-The front end of a document-control system that sits on top of Google Workspace:
+Consider a change to a standard operating procedure. The author updates the procedure in
+Google Docs and submits the revision. Each reviewer sees the document in a personal action
+queue. A reviewer can approve it or send it back for changes. Supervisor sign-off is a
+separate step, so the team can distinguish a reviewed draft from an approved procedure.
 
-- **Sign in with Google.** OAuth with Drive and Docs scopes, so documents stay as Google Docs that
-  people already know how to edit.
-- **Controlled document types.** SOPs, engineering change notices (ECN), management of change
-  (MOC), policies, manuals, guides and templates, each linked to its Google Doc and Drive folder,
-  with an author and a list of approvers. (The create-document form was still in progress.)
-- **Approval workflow.** Each document moves through explicit states: *Initial version in
-  progress → Waiting for approval → Waiting on supervisor → Approved*, with *Needs revision*,
-  *Revision in progress* and *Obsolete* for its later life. Approvers can approve or send a
-  document back, and there is a separate supervisor step.
-- **Approval timeline.** A timeline view of each document's approvals.
-- **Action required, approved, uncontrolled and search views.** Tables (TanStack Table) that show
-  each person what is waiting on them, what is in effect, and what still needs to be brought under
-  control.
-- **Subscriptions and live notifications.** Anyone can follow a document, or subscribe a colleague.
-  Status changes are pushed over a **WebSocket tRPC subscription**, so the notification bell
-  updates without a refresh.
+| Role | What the interface makes visible |
+|:---|:---|
+| Author | Who still needs to respond and which revisions need changes |
+| Reviewer | Documents awaiting a decision and a direct link to the relevant file |
+| Supervisor | Reviewed revisions awaiting final sign-off |
+| Quality team | Approval dates, prior decisions, obsolete versions and records awaiting document control |
 
-# Architecture
+I modeled the workflow as a **state machine**. A returned draft reopens the revision path.
+An approved procedure can enter another revision cycle or become obsolete. The approval
+timeline retains the decisions needed to reconstruct how the record reached its current state.
 
-- **React 18, TypeScript and Vite**, with Tailwind CSS, shadcn/ui on Radix primitives, and Framer
-  Motion.
-- **tRPC v11** with a split link: queries and mutations go over batched HTTP, subscriptions over a
-  WebSocket client. Types are shared end to end with the server, so a renamed field is a compile
-  error, not a production bug.
-- **TanStack Query** for caching and refetching after mutations; **React Router** for the routes.
-- Shipped as a **Docker** image.
+## Keeping review queues in sync
 
-# What I learned
+I used **TanStack Table** for searchable work queues and **TanStack Query** to refresh the
+affected views after an action. Shared tRPC types let TypeScript flag incompatible API changes
+during development.
 
-The hard part of a QMS isn't the forms. It is making the **state machine** strict enough to pass
-an audit while keeping it simple for people who just want to fix a typo in a procedure. That is why the
-UI always shows who a document is waiting on, and why.
+The client batches routine queries and updates over HTTP. A separate WebSocket subscription
+pushes status changes to people following a document. When a reviewer returns a procedure,
+the author can see the change without refreshing the page or searching through Drive folders.
+I packaged the application in Docker for deployment.

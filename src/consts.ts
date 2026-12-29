@@ -61,22 +61,22 @@ export const HIGHLIGHT_SLUGS: {
   {
     slug: 'autonomous-ugv-coqui-survey',
     badge: 'Graduate Research',
-    note: 'ROS 2 rover that explores a forest without GPS, locates calling coquí frogs in 3D with a 5-mic array, and photographs them.',
+    note: 'A ROS 2 rover locates coquí frogs by sound. With SegFormer terrain mapping, it found all 24 frogs and returned home in four simulated surveys.',
   },
   {
     slug: 'vasavi-diagnostics',
     badge: 'Live Demo',
-    note: 'Role-based Next.js & PostgreSQL 17 pathology lab and patient portal for 377-test reporting, trends, visit booking, paise billing, and Indic-script vector PDFs.',
+    note: 'A diagnostic lab portal brings appointment scheduling, billing and reports for 377 tests together. Patients can compare results over time.',
   },
   {
     slug: 'suspended-anatomy',
     badge: '3D WebGL Gallery',
-    note: 'Interactive Three.js & WebGL 2 gallery hanging 206 procedurally modeled parts across 6 machines on mesh-sampled ceiling wires.',
+    note: 'Explore six machines in 3D, separate 206 components and inspect how each part fits into its assembly.',
   },
   {
     slug: 'news-classifier-kafka',
     badge: 'Streaming AI',
-    note: 'Local-first Apache Kafka and int8 ONNX DistilRoBERTa pipeline analyzing news topics, headline framing, rival-outlet leans, and reactions.',
+    note: 'Compare coverage of the same event across up to 20 publishers. PulseLens highlights differences in tone and shows the sentences behind each prediction.',
   },
   {
     slug: 'openpnp-simpore',
@@ -95,13 +95,13 @@ export const HIGHLIGHT_SLUGS: {
   },
   {
     slug: 'trading-bot-cpp',
-    badge: 'In Progress',
-    note: 'C++20 and CUDA research engine that tests trading strategies on $100 under a strict 10% loss limit, in simulation only.',
+    badge: 'C++20 & CUDA',
+    note: 'A single engine thread processed 13.8 million synthetic market events per second with 0.53 µs p99 latency from event to decision.',
   },
   {
     slug: 'spotify2youtube',
     badge: 'Serverless Automation',
-    note: 'Automated cron synchronization engine keeping Spotify and YouTube playlists in sync across APIs.',
+    note: 'Scheduled playlist updates match YouTube tracks to Spotify and refresh existing playlists.',
   },
   {
     slug: 'functional-geometry',

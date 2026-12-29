@@ -1,68 +1,29 @@
 ---
-title: 'Vision-Guided Pick & Place Cell (OpenPnP)'
-description: 'Retrofitted LumenPnP micro-assembly cell with automated UV adhesive dispensing and sub-pixel OpenCV alignment (15 hr to 5 min per 100 units).'
-date: 2025-09-01
+title: 'Vision-Guided Silicon Die Assembly'
+description: 'Retrofitted a LumenPnP machine to align silicon dies, dispense adhesive and cure bonds, cutting assembly time for 100 units from 15 hours to 5 minutes.'
+date: 2025-05-30
 tags: [ 'computer-science-projects', 'full-stack-projects', 'mechanical-engineering-projects', 'mechatronics-projects', 'CAD' ]
 image: './lumenpnp.png'
+video: 'https://drive.google.com/file/d/1ypGSyUZ2vdjjp7ATB40Nd39CvwgWSLiX/view'
+videoCaption: 'The LumenPnP gantry aligns silicon dies, dispenses adhesive and cures the bond under ultraviolet light.'
 linkOpen: true
 homepage: true
 highlight: true
 ---
 
-[Watch Micro-Assembly Cell Video](https://drive.google.com/file/d/1ypGSyUZ2vdjjp7ATB40Nd39CvwgWSLiX/view)
+## Automated micro-assembly cell
 
-# Executive Summary
+Built during an engineering co-op at **SiMPore Inc.** in Rochester, New York, this project adapted a LumenPnP gantry and OpenPnP for vision-guided silicon-membrane assembly and UV-curable adhesive dispensing.
 
-Built during my engineering co-op at **SiMPore Inc.** in Rochester, NY.
+The cell reduced assembly time for **100 units from 15 hours of manual microscope work to 5 minutes**, a 180-fold increase in throughput. A spare nozzle-rotation stepper drove a syringe plunger, allowing the gantry to pick, align, dispense adhesive, place the part, and cure it in one coordinated sequence.
 
-This project implements a compact, vision-guided micro-assembly and UV adhesive-dispensing cell on top of
-**OpenPnP** (OpenCV-powered) and the **LumenPnP** hardware stack—cutting **100-unit silicon-membrane
-micro-assembly time from 15 hours of manual microscope work to 5 minutes (a 180× speedup)**.
+## Cell design
 
-By retrofitting one nozzle rotation stepper on the pick-and-place head to drive a linear syringe plunger
-for UV-curable adhesive, the platform executes a unified **pick → align → dispense → place → cure**
-recipe on a single gantry. Calibrated optics, flat-field lighting, and OpenCV sub-pixel boundary
-detection align fragile silicon dies into uneven molded plastic housings at micron repeatability, while
-a **4-stage image and telemetry logging pipeline** captures pre-place, post-place, pre-cure, and
-post-cure checkpoints—isolating upstream housing-tolerance defects that drove a precision-part supplier
-upgrade.
+- **Motion and dispensing:** Custom OpenPnP machine profiles and G-code macros coordinated the gantry, syringe stroke, dispense rate, prime and purge, and anti-drip retraction.
+- **Vision and calibration:** OpenCV pipelines handled fiducial registration, socket boundary detection, and silicon-die pose estimation. Camera calibration and hand-eye mapping aligned image coordinates with the tool center point.
+- **Process setup:** SKU-specific recipes controlled pick height, approach speed, placement dwell, adhesive volume, standoff path, and UV exposure.
+- **Inspection records:** Images and process metadata were captured before and after placement and curing to support review of placement and dispense results.
 
----
+## Results
 
-## System Architecture
-
-- **Motion platform:** LumenPnP gantry kinematics driven by custom OpenPnP machine profiles, feeders, and G-code macros.
-- **Volumetric dispenser retrofit:** Nozzle rotation stepper remapped to a linear syringe actuator with stroke, feed rate, and anti-drip retract controlled via G-code and UV curing triggered over machine IO.
-- **OpenCV vision stack:** Multi-stage OpenPnP vision pipelines for fiducial registration, sub-pixel socket boundary detection on uneven plastic housings, and silicon die pose estimation.
-- **Photometric & geometric calibration:** Camera intrinsics/extrinsics, lens distortion removal, hand–eye mapping to tool center point (TCP), and locked exposure/flat-field illumination.
-- **4-stage traceability & QA:** Automated raw and annotated image archiving at four process checkpoints per unit, paired with process metadata logging and anomaly flagging for misplacement or under/over-dispense.
-
----
-
-## Methodology
-
-### 1. Mechanical & Motion Retrofit
-
-- Coupled the UV-adhesive syringe plunger to the spare nozzle rotation stepper axis, characterizing backlash, compliance, and force–displacement behavior across adhesive viscosity and ambient shifts.
-- Mapped step/dir soft limits, homing routines, prime/purge sequences, volumetric dispense macros, and synchronized anti-drip retract moves in OpenPnP.
-- Integrated shielded UV-curing optics and hardware safety interlocks directly into the placement sequence.
-
-### 2. Sub-Pixel OpenCV Vision & Calibration
-
-- Registered global tray coordinates via fiducials with radial/tangential distortion correction and hand–eye calibration compensating for head runout and dispenser-tip parallax.
-- Built contour/edge segmentation and sub-pixel ellipse/boundary fitting pipelines capable of locating socket walls reliably even on molded plastic housings with flash and surface unevenness.
-- Estimated silicon chip orientation via template matching and PCA with outlier rejection, verifying micron-level placement repeatability before dispensing.
-
-### 3. Recipe Optimization & 4-Stage Inline Inspection
-
-- Tuned SKU-specific pick heights, approach velocities, placement dwell, nanoliter adhesive volume, standoff paths, and UV dose to balance capillary spread against wicking.
-- Archived raw and overlay-annotated images at **pre-place, post-place, pre-cure, and post-cure** checkpoints alongside placement offsets, dispense step counts, and lot IDs.
-- Analyzing the logged boundary-fit residuals across 100-unit / 5-minute production runs pinpointed systematic dimensional drift in incoming plastic housings, providing the quantitative evidence for a precision supplier upgrade.
-
----
-
-## Outcomes
-
-- **180× throughput gain:** Reduced 100-unit micro-assembly cycle time from **15 hours to 5 minutes** while eliminating manual tweezers/microscope fatigue.
-- **Supplier defect isolation:** 4-stage inline vision logging separated machine placement variance from molded housing tolerance defects across full 100-unit trays.
-- **Software-defined changeover:** New silicon geometries and housing SKUs deploy as parameter recipes and OpenCV pipeline profiles with minimal mechanical re-tooling.
+The automated sequence replaced manual tweezers and microscope work for the 100-unit run, cutting cycle time from 15 hours to 5 minutes. Checkpoint images helped distinguish placement variation from dimensional variation in incoming molded housings and informed a precision-part supplier upgrade.

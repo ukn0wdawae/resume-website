@@ -542,7 +542,7 @@ export function ArcadeHome({ profile, projects, counts, resume }: ArcadeHomeProp
             <span className="ar-box-line" aria-hidden="true" />
             <div className="ar-box-card">
               <p className="ar-box-label">
-                <Scramble text="Areas of expertise" />
+                <Scramble text="What I do" />
               </p>
               <ul className="ar-box-list">
                 {profile.skills.map((s) => (

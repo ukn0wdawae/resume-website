@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds all 3 C++ / CS-Principles resume designs into Tagged, 1-page Letter PDFs
+ * Builds the legacy HTML designs. targeted/build.py manages the site download.
  * using Headless Chrome, and runs strict automated quality gates:
  *  1. Strictly 1 page (`Pages: 1`) and `Tagged: yes`
  *  2. Zero `Type 3` PDF fonts (`pdffonts` must show 100% CID TrueType outlines so descenders never clip)
@@ -20,23 +20,46 @@ fs.mkdirSync(outDir, { recursive: true });
 fs.rmSync(previewDir, { recursive: true, force: true });
 fs.mkdirSync(previewDir, { recursive: true });
 
+const SOFTWARE_URIS = [
+  'https://github.com/ukn0wdawae',
+  'https://www.cryptography-textbook.com/',
+  'https://manvith.space/projects/detail/autonomous-ugv-coqui-survey',
+  'https://manvith.space/projects/detail/vasavi-diagnostics',
+  'https://manvith.space/projects/detail/suspended-anatomy',
+];
+
+const MECHATRONICS_URIS = [
+  'https://github.com/ukn0wdawae',
+  'https://drive.google.com/file/d/1ypGSyUZ2vdjjp7ATB40Nd39CvwgWSLiX/view',
+  'https://manvith.space/projects/detail/openpnp-simpore',
+  'https://manvith.space/projects/detail/autonomous-ugv-coqui-survey',
+  'https://manvith.space/projects/detail/suspended-anatomy',
+];
+
 const designs = [
   {
-    // The main resume: also published as the site's download (public/resume.pdf)
     id: 'design-1-systems-architect',
     html: path.join(__dirname, 'design-1-systems-architect.html'),
     pdf: path.join(outDir, 'resume.pdf'),
-    publish: path.join(__dirname, '..', 'public', 'resume.pdf'),
+    requiredUris: SOFTWARE_URIS,
   },
   {
     id: 'design-2-editorial-precision',
     html: path.join(__dirname, 'design-2-editorial-precision.html'),
     pdf: path.join(outDir, 'Manvith_Dayam_Resume_2_Editorial_Precision.pdf'),
+    requiredUris: SOFTWARE_URIS,
   },
   {
     id: 'design-3-quant-monolith',
     html: path.join(__dirname, 'design-3-quant-monolith.html'),
     pdf: path.join(outDir, 'Manvith_Dayam_Resume_3_Quant_Monolith.pdf'),
+    requiredUris: SOFTWARE_URIS,
+  },
+  {
+    id: 'design-4-mechatronics-manufacturing',
+    html: path.join(__dirname, 'design-4-mechatronics-manufacturing.html'),
+    pdf: path.join(outDir, 'Manvith_Dayam_Resume_Mechatronics_Manufacturing.pdf'),
+    requiredUris: MECHATRONICS_URIS,
   },
 ];
 
@@ -102,7 +125,7 @@ for (const d of designs) {
     [
       '-c',
       `
-import sys, zlib, re
+import sys, zlib, re, json
 from PIL import Image
 import numpy as np
 
@@ -114,11 +137,9 @@ for m in re.finditer(rb'stream\\r?\\n(.*?)\\r?\\nendstream', pdf_bytes, re.S):
     except Exception:
         pass
 decoded = [u.decode() for u in uris]
-assert 'https://github.com/ukn0wdawae' in decoded, f'Missing exact GitHub URI in {decoded}'
-assert 'https://www.cryptography-textbook.com/' in decoded, f'Missing cryptography textbook URI in {decoded}'
-assert 'https://ukn0wdawae.github.io/suspended-anatomy/' in decoded, f'Missing live Suspended Anatomy URI in {decoded}'
-assert 'https://vasavi-portal-demo.vercel.app/' in decoded, f'Missing live Vasavi Demo URI in {decoded}'
-assert 'https://github.com/ukn0wdawae/vasavi-admin-new' in decoded, f'Missing Vasavi GitHub URI in {decoded}'
+required = json.loads(sys.argv[3])
+for req in required:
+    assert req in decoded, f'Missing expected URI {req} in {decoded}'
 assert not any('uknowdawae' in u.lower() for u in decoded), f'Typo GitHub URI in {decoded}'
 
 im = Image.open(sys.argv[2]).convert('L')
@@ -131,13 +152,10 @@ print(f'Margins -> top: {top_in:.2f}in | bottom: {bot_in:.2f}in | URIs verified:
 `,
       d.pdf,
       `${pngPrefix}-1.png`,
+      JSON.stringify(d.requiredUris || []),
     ],
     { encoding: 'utf8' }
   );
   process.stdout.write(marginReport);
 
-  if (d.publish && !process.exitCode) {
-    fs.copyFileSync(d.pdf, d.publish);
-    console.log(`Published ${path.relative(path.join(__dirname, '..'), d.publish)}`);
-  }
 }

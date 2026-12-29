@@ -102,4 +102,6 @@ for the pan-tilt camera to take over and photograph the frog.
 
 The simulator that plays the frogs knows where they are; the robot must not. The answer key stays
 on the simulator side, and a test scans every robot-side package to check that none of them reads
-it. Every run also places the frogs in new spots, so the localizer can't be tuned to one layout.
+it. I randomize frog positions for exploration runs. For the
+[four-world navigation comparison](/projects/detail/autonomous-ugv-coqui-survey#four-world-survey-results),
+I kept the same six positions in each pair of runs so both terrain planners faced the same search.
